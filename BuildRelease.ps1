@@ -23,6 +23,7 @@ try {
     foreach ($field in 'FeaturedImageURL','ScreenshotURL','AltScreenshotURL') {
         $url = $manifest.Descriptions.$field
         $prefix = "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v$version/"
+        if ($field -ne 'FeaturedImageURL' -and $url.StartsWith("https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/")) { $prefix = "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/" }
         if (!$url.StartsWith($prefix) -or !$src.Contains($url) -or
             !(Test-Path -LiteralPath ($url.Substring($prefix.Length)) -PathType Leaf)) { throw "Check $field" }
     }

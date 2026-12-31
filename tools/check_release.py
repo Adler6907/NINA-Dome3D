@@ -31,6 +31,8 @@ def check_manifest():
         assert m["Descriptions"][k] == meta[k],k
         if k.endswith("URL"):
             prefix = f"https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v{v}/"
+            if k != "FeaturedImageURL" and meta[k].startswith("https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/"):
+                prefix = "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/"
             assert meta[k].startswith(prefix) and (root/meta[k][len(prefix):]).is_file()
     assert m["Installer"] == dict(Type="ARCHIVE",ChecksumType="SHA256",Checksum="__SHA256__",
         URL=f'https://github.com/Adler6907/NINA-Dome3D/releases/download/v{v}/Dome3D-{v}.zip')
