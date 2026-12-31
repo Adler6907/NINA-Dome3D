@@ -89,6 +89,29 @@ namespace NINA.Dome3D {
                     "PiggyHint" => Culture.TwoLetterISOLanguageName == "de" ? "Sitzt oben auf dem Hauptteleskop oder, bei zwei Teleskopen nebeneinander, wahlweise auf dem zweiten. Die Verschiebung zählt ab dem tragenden Teleskop. Bei einem Newton nach hinten schieben, damit es dessen Kamera nicht berührt." : "Sits on top of the main telescope or, in a side-by-side setup, optionally on the second one. The shift is relative to the telescope below. On a Newtonian, shift it back to clear the camera.",
                     "PiggyColour" => this["Piggyback"] + " – " + this["ModelColour"],
                     "SecondColour" => this["SecondTube"] + " – " + this["ModelColour"],
+                    "RollOffRoof" => Culture.TwoLetterISOLanguageName == "de" ? "Rolldach" : "Roll-off roof",
+                    "RoofLength" => Culture.TwoLetterISOLanguageName == "de" ? "Gebäudelänge (in Rollrichtung)" : "Building length (roll direction)",
+                    "RoofWidth" => Culture.TwoLetterISOLanguageName == "de" ? "Gebäudebreite" : "Building width",
+                    "RoofWall" => Culture.TwoLetterISOLanguageName == "de" ? "Wandhöhe" : "Wall height",
+                    "RoofAzimuth" => Culture.TwoLetterISOLanguageName == "de" ? "Rollrichtung (Azimut)" : "Roll direction (azimuth)",
+                    "RoofTravel" => Culture.TwoLetterISOLanguageName == "de" ? "Maximale Öffnung (Verfahrweg)" : "Maximum opening (travel)",
+                    "RoofShape" => Culture.TwoLetterISOLanguageName == "de" ? "Dachform" : "Roof type",
+                    "RoofGable" => Culture.TwoLetterISOLanguageName == "de" ? "Satteldach (Giebel)" : "Gable",
+                    "RoofPent" => Culture.TwoLetterISOLanguageName == "de" ? "Pultdach (geneigt)" : "Tilted",
+                    "RoofFlat" => Culture.TwoLetterISOLanguageName == "de" ? "Flachdach" : "Flat",
+                    "RoofColour" => Culture.TwoLetterISOLanguageName == "de" ? "Dachfarbe" : "Roof colour",
+                    "RoofPitch" => Culture.TwoLetterISOLanguageName == "de" ? "Dachneigung" : "Roof pitch",
+                    "RoofSide" => Culture.TwoLetterISOLanguageName == "de" ? "Seitenhöhe am Dach" : "Side height below the eaves",
+                    "RoofOverhang" => Culture.TwoLetterISOLanguageName == "de" ? "Dachüberstand" : "Roof overhang",
+                    "RoofThickness" => Culture.TwoLetterISOLanguageName == "de" ? "Dachdicke" : "Roof thickness",
+                    "RoofTurned" => Culture.TwoLetterISOLanguageName == "de" ? "First bzw. Neigung um 90° drehen" : "Turn ridge or slope by 90°",
+                    "RoofReversed" => Culture.TwoLetterISOLanguageName == "de" ? "Hohe Seite tauschen (Pultdach)" : "Swap high side (tilted roof)",
+                    "RoofTrack" => Culture.TwoLetterISOLanguageName == "de" ? "Schienen und Ausleger" : "Track and outriggers",
+                    "RoofTrackLength" => Culture.TwoLetterISOLanguageName == "de" ? "Länge Ausleger (0 = automatisch)" : "Outrigger length (0 = automatic)",
+                    "RoofPosts" => Culture.TwoLetterISOLanguageName == "de" ? "Stützenpaare" : "Pairs of posts",
+                    "RoofBeam" => Culture.TwoLetterISOLanguageName == "de" ? "Breite Balken und Stützen" : "Beam and post width",
+                    "ClearOpening" => Culture.TwoLetterISOLanguageName == "de" ? "Freie Öffnung" : "Clear opening",
+                    "RoofHint" => Culture.TwoLetterISOLanguageName == "de" ? "Die Gebäudemitte liegt im Zentrum des Kompasses. Die horizontalen Versätze im N.I.N.A.-Profil verschieben das Teleskop. Azimut 0 rollt nach Norden, 90 nach Osten. Die Seitenhöhe ist der senkrechte Teil, der mit dem Dach fährt. Wandfarbe und Deckkraft stehen im Bereich Kuppel, die Deckkraft der Kuppel gilt auch für das Dach." : "The building is centred on the compass. The horizontal offsets of the N.I.N.A. profile move the telescope. Azimuth 0 rolls to the north, 90 to the east. The side height is the vertical part that moves with the roof. Wall colour and opacity are in the dome section, and the dome opacity also applies to the roof.",
                     "PickColor" => DomeManual.PickerTooltip(Culture),
                     "Geometry" => Loc.Instance["LblDomeMountGeometry"],
                     "Dome" => Loc.Instance["LblDome"],
@@ -122,6 +145,8 @@ namespace NINA.Dome3D {
                 };
             }
         }
+        internal string ClearOpening(double mm,double percent) =>
+            this["ClearOpening"] + " " + mm.ToString("0",Culture) + " mm (" + percent.ToString("0",Culture) + " %)";
         public string InvalidField(string key) => this["Invalid"] + ": " + this[key];
     }
 
@@ -137,8 +162,9 @@ namespace NINA.Dome3D {
 
     public partial class Dome3DPlugin {
         public DomeStrings DomeText => new DomeStrings(_profileService.ActiveProfile?.ApplicationSettings?.Language);
-        private DomeChoice<string>[] _tubeChoices, _observatoryChoices, _pierChoices;
+        private DomeChoice<string>[] _tubeChoices, _observatoryChoices, _pierChoices, _roofChoices;
         private DomeChoice<Model3DType>[] _domeStyles;
+        private DomeChoice<RoofType>[] _roofForms;
         private const string CustomColorKey = "Custom";
 
         // Keep original preset colours (including locally added Takahashi yellow).
@@ -159,6 +185,8 @@ namespace NINA.Dome3D {
         public DomeChoice<string>[] ObservatoryColorChoices => _observatoryChoices ??= ColorChoices(DomePreviewOptions.DefaultObservatoryColor);
 
         public DomeChoice<string>[] PierColorChoices => _pierChoices ??= ColorChoices(DomePreviewOptions.DefaultPierColor);
+
+        public DomeChoice<string>[] RoofColorChoices => _roofChoices ??= ColorChoices(DomePreviewOptions.DefaultRoofColor);
 
         private static string FormatColor(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
@@ -251,6 +279,33 @@ namespace NINA.Dome3D {
             RaisePropertyChanged(nameof(DomePiggyBrush));
         }
 
+        public Color DomeRoofColor {
+            get => _pluginOptions.GetValueColor(DomePreviewOptions.DomeRoofColor, DomePreviewOptions.DefaultRoofColor);
+            set {
+                _pluginOptions.SetValueColor(DomePreviewOptions.DomeRoofColor, Color.FromRgb(value.R,value.G,value.B));
+                NotifyRoofColorChanged();
+            }
+        }
+        public string DomeRoofColorPreset {
+            get => PresetFor(DomeRoofColor, DomePreviewOptions.DefaultRoofColor);
+            set {
+                if (value != null && Palette(DomePreviewOptions.DefaultRoofColor).TryGetValue(value, out var c))
+                    DomeRoofColor = c;
+            }
+        }
+        public string DomeRoofHex {
+            get => FormatColor(DomeRoofColor);
+            set => DomeRoofColor = ParseHexColor(value);
+        }
+        public Brush DomeRoofBrush => new SolidColorBrush(DomeRoofColor);
+
+        private void NotifyRoofColorChanged() {
+            RaisePropertyChanged(nameof(DomeRoofColor));
+            RaisePropertyChanged(nameof(DomeRoofHex));
+            RaisePropertyChanged(nameof(DomeRoofColorPreset));
+            RaisePropertyChanged(nameof(DomeRoofBrush));
+        }
+
         public Color DomeObservatoryColor {
             get => _pluginOptions.GetValueColor(DomePreviewOptions.DomeObservatoryColor,
                 DomePreviewOptions.DefaultObservatoryColor);
@@ -310,12 +365,17 @@ namespace NINA.Dome3D {
         public DomeChoice<Model3DType>[] DomeStyles => _domeStyles ??=
             OTAStyles.Select(p => new DomeChoice<Model3DType>(p.Value, () => DomeText[p.Key])).ToArray();
 
+        public DomeChoice<RoofType>[] DomeRoofForms => _roofForms ??=
+            Enum.GetValues<RoofType>().Select(form => new DomeChoice<RoofType>(form, () => DomeText["Roof" + form])).ToArray();
+
         private void DomeLocaleChanged(object sender, EventArgs e) {
             RaisePropertyChanged(nameof(DomeText));
             RaisePropertyChanged(nameof(Descriptions));
             if (_tubeChoices != null) foreach (var choice in _tubeChoices) choice.Refresh();
             if (_observatoryChoices != null) foreach (var choice in _observatoryChoices) choice.Refresh();
             if (_pierChoices != null) foreach (var choice in _pierChoices) choice.Refresh();
+            if (_roofChoices != null) foreach (var choice in _roofChoices) choice.Refresh();
+            if (_roofForms != null) foreach (var choice in _roofForms) choice.Refresh();
             if (_domeStyles != null) foreach (var choice in _domeStyles) choice.Refresh();
         }
     }

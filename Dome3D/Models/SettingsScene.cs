@@ -2,13 +2,14 @@
 // equipment, compass, dome and transforms are used in Imaging.
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows.Media.Media3D;
 
 namespace NINA.Dome3D.Classes {
     internal sealed class SettingsScene : INotifyPropertyChanged {
         private readonly EquipmentScene equipment=new EquipmentScene();
         private RigSettings? built;
-        private DomeScene dome;
+        private EnclosureScene dome;
         private Material compass;
         private double compassRadius;
         private bool fit=true;
@@ -37,7 +38,7 @@ namespace NINA.Dome3D.Classes {
         // zoom are private to this control and survive all subsequent edits.
         public Point3D Position {
             get => position;
-            set { if (position!=value) { position=value; fit=false; } }
+            set { if (position!=value) { position=value; fit=false; dome?.ViewFrom(value); } }
         }
         public Vector3D LookDirection {
             get => look;
@@ -60,7 +61,7 @@ namespace NINA.Dome3D.Classes {
 
         internal void Apply(RigSettings settings,Vector3D pivot,double x,double y,
                 DomeAppearance appearance,double radius,bool visible,double azimuth,string shutter,
-                Material rose,string status) {
+                Material rose,string status,RoofSettings? roof=null) {
             if (built!=settings) {
                 var parts=equipment.Build(settings);
                 SupportModel=parts.Stand;
@@ -83,9 +84,13 @@ namespace NINA.Dome3D.Classes {
                 Notify(nameof(DomeGroundCompass));
             }
             if (visible) {
-                if (dome==null || dome.Radius!=radius || dome.Appearance!=appearance) {
+                bool current=dome!=null && dome.Appearance==appearance && (roof.HasValue
+                    ? dome is RoofScene building && building.Settings==roof.Value
+                    : dome is DomeScene round && round.Radius==radius);
+                if (!current) {
                     Stop();
-                    dome=new DomeScene(radius,appearance);
+                    dome=roof.HasValue ? new RoofScene(roof.Value,appearance) : new DomeScene(radius,appearance);
+                    dome.ViewFrom(position);
                 }
                 dome.Update(azimuth,shutter);
             }
@@ -113,9 +118,8 @@ namespace NINA.Dome3D.Classes {
             Rect3D[] parts={Bounds(SupportModel,false,false),Bounds(DriveModel,true,false),Bounds(Model,true,true)};
             var box=parts[0];
             box.Union(parts[1]); box.Union(parts[2]);
-            double r=DomeModel==null ? 0 : dome.Radius;
-            double wall=r==0 ? 0 : dome.Appearance.WallHeight;
-            if (r>0) box.Union(new Rect3D(-r,-r,0,2*r,2*r,wall+r));
+            var outline=DomeModel==null ? Array.Empty<Point3D>() : dome.Outline().ToArray();
+            foreach (var p in outline) box.Union(p);
             var center=new Point3D(box.X+box.SizeX/2,box.Y+box.SizeY/2,box.Z+box.SizeZ/2);
             var back=new Vector3D(-.49,-.86,.28);
             back.Normalize();
@@ -138,17 +142,7 @@ namespace NINA.Dome3D.Classes {
                 for (int i=0;i<8;i++) Include(new Point3D(
                     b.X+((i&1)==0?0:b.SizeX), b.Y+((i&2)==0?0:b.SizeY), b.Z+((i&4)==0?0:b.SizeZ)));
             }
-            if (r>0) {
-                for (int i=0;i<48;i++) {
-                    double a=i*Math.PI/24;
-                    double dx=Math.Cos(a)*r,dy=Math.Sin(a)*r;
-                    Include(new Point3D(dx,dy,0));
-                    for (int j=0;j<=12;j++) {
-                        double t=j*Math.PI/24;
-                        Include(new Point3D(dx*Math.Cos(t),dy*Math.Cos(t),wall+r*Math.Sin(t)));
-                    }
-                }
-            }
+            foreach (var p in outline) Include(p);
             // Centre the projected bounds, including the near edge of the floor.
             center+=right*((east-west)/(2*k))+vertical*((north-south)/(2*k*aspect));
             double distance=Math.Max(100,Math.Max(east+west,north+south)*.5);
@@ -157,6 +151,7 @@ namespace NINA.Dome3D.Classes {
             position=dest;
             look=center-dest;
             up=vertical;
+            dome?.ViewFrom(position);
             Notify(nameof(Position)); Notify(nameof(LookDirection)); Notify(nameof(UpDirection));
         }
     }

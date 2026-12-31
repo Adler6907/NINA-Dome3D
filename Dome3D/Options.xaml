@@ -460,30 +460,30 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding DomeText[WallHeight]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding DomeText[WallHeight]}" IsEnabled="{Binding DomeHasSlit}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
                                 <controls:DomeSlider Grid.Row="0" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
                                     Minimum="100" Maximum="10000" TickFrequency="10" SmallChange="10" LargeChange="100"
-                                    Editor="{Binding ElementName=DomeWallHeightField}" ToolTip="100–10000 mm"
+                                    Editor="{Binding ElementName=DomeWallHeightField}" IsEnabled="{Binding DomeHasSlit}" ToolTip="100–10000 mm"
                                     AutomationProperties.Name="{Binding DomeText[WallHeight]}"/>
-                                <TextBox x:Name="DomeWallHeightField" Grid.Row="0" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                <TextBox x:Name="DomeWallHeightField" IsEnabled="{Binding DomeHasSlit}" Grid.Row="0" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
                                     AutomationProperties.Name="{Binding DomeText[WallHeight]}" ToolTip="100–10000 mm"
                                     Text="{Binding DomeWallHeight, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
                                 <TextBlock Grid.Row="0" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding DomeText[SlitWidth]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding DomeText[SlitWidth]}" IsEnabled="{Binding DomeHasSlit}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
                                 <controls:DomeSlider Grid.Row="1" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
                                     Minimum="50" Maximum="10000" TickFrequency="10" SmallChange="10" LargeChange="100"
-                                    Editor="{Binding ElementName=DomeSlitWidthField}" ToolTip="50–10000 mm"
+                                    Editor="{Binding ElementName=DomeSlitWidthField}" IsEnabled="{Binding DomeHasSlit}" ToolTip="50–10000 mm"
                                     AutomationProperties.Name="{Binding DomeText[SlitWidth]}"/>
-                                <TextBox x:Name="DomeSlitWidthField" Grid.Row="1" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                <TextBox x:Name="DomeSlitWidthField" IsEnabled="{Binding DomeHasSlit}" Grid.Row="1" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
                                     AutomationProperties.Name="{Binding DomeText[SlitWidth]}" ToolTip="50–10000 mm"
                                     Text="{Binding DomeSlitWidth, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
                                 <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding DomeText[BehindZenith]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding DomeText[BehindZenith]}" IsEnabled="{Binding DomeHasSlit}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
                                 <controls:DomeSlider Grid.Row="2" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
                                     Minimum="0" Maximum="85" TickFrequency="1" SmallChange="1" LargeChange="10"
-                                    Editor="{Binding ElementName=DomeSlitEndField}" ToolTip="0–85 °"
+                                    Editor="{Binding ElementName=DomeSlitEndField}" IsEnabled="{Binding DomeHasSlit}" ToolTip="0–85 °"
                                     AutomationProperties.Name="{Binding DomeText[BehindZenith]}"/>
-                                <TextBox x:Name="DomeSlitEndField" Grid.Row="2" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                <TextBox x:Name="DomeSlitEndField" IsEnabled="{Binding DomeHasSlit}" Grid.Row="2" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
                                     AutomationProperties.Name="{Binding DomeText[BehindZenith]}" ToolTip="0–85 °"
                                     Text="{Binding DomeSlitEnd, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
                                 <TextBlock Grid.Row="2" Grid.Column="3" Text="°" Margin="6,3,0,3" VerticalAlignment="Center"/>
@@ -516,6 +516,210 @@
                                 <TextBlock Grid.Row="5" Grid.Column="3" Text="%" Margin="6,3,0,3" VerticalAlignment="Center"/>
                             </Grid>
                             <TextBlock Text="{Binding DomeText[OpacityHint]}" TextWrapping="Wrap" Margin="0,8,0,2"/>
+                        </StackPanel>
+                    </Expander>
+                    <Separator Margin="0,0,0,5"/>
+                    <Expander IsExpanded="False" Margin="0,0,0,6" HorizontalContentAlignment="Stretch">
+                        <Expander.Header>
+                            <TextBlock Text="{Binding DomeText[RollOffRoof]}" FontWeight="SemiBold" Margin="4,4,0,4"/>
+                        </Expander.Header>
+                        <StackPanel Margin="4,3,4,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding DomeText[RollOffRoof]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <CheckBox Grid.Column="1" IsChecked="{Binding DomeRollOffRoof, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[RollOffRoof]}"/>
+                            </Grid>
+                            <StackPanel IsEnabled="{Binding DomeRollOffRoof}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                        <ColumnDefinition Width="*" MinWidth="94" MaxWidth="260"/>
+                                        <ColumnDefinition Width="86"/>
+                                        <ColumnDefinition Width="37"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding DomeText[RoofLength]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="0" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="1000" Maximum="20000" TickFrequency="10" SmallChange="10" LargeChange="100"
+                                        Editor="{Binding ElementName=DomeRoofLengthField}" ToolTip="1000–20000 mm"
+                                        AutomationProperties.Name="{Binding DomeText[RoofLength]}"/>
+                                    <TextBox x:Name="DomeRoofLengthField" Grid.Row="0" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofLength]}" ToolTip="1000–20000 mm"
+                                        Text="{Binding DomeRoofLength, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding DomeText[RoofWidth]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="1" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="1000" Maximum="20000" TickFrequency="10" SmallChange="10" LargeChange="100"
+                                        Editor="{Binding ElementName=DomeRoofWidthField}" ToolTip="1000–20000 mm"
+                                        AutomationProperties.Name="{Binding DomeText[RoofWidth]}"/>
+                                    <TextBox x:Name="DomeRoofWidthField" Grid.Row="1" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofWidth]}" ToolTip="1000–20000 mm"
+                                        Text="{Binding DomeRoofWidth, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding DomeText[RoofWall]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="2" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="100" Maximum="10000" TickFrequency="10" SmallChange="10" LargeChange="100"
+                                        Editor="{Binding ElementName=DomeRoofWallField}" ToolTip="100–10000 mm"
+                                        AutomationProperties.Name="{Binding DomeText[RoofWall]}"/>
+                                    <TextBox x:Name="DomeRoofWallField" Grid.Row="2" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofWall]}" ToolTip="100–10000 mm"
+                                        Text="{Binding DomeRoofWall, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding DomeText[RoofAzimuth]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="3" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="0" Maximum="360" TickFrequency="1" SmallChange="1" LargeChange="10"
+                                        Editor="{Binding ElementName=DomeRoofAzimuthField}" ToolTip="0–360 °"
+                                        AutomationProperties.Name="{Binding DomeText[RoofAzimuth]}"/>
+                                    <TextBox x:Name="DomeRoofAzimuthField" Grid.Row="3" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofAzimuth]}" ToolTip="0–360 °"
+                                        Text="{Binding DomeRoofAzimuth, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="3" Text="°" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding DomeText[RoofTravel]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="4" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="0" Maximum="20000" TickFrequency="10" SmallChange="10" LargeChange="100"
+                                        Editor="{Binding ElementName=DomeRoofTravelField}" ToolTip="0–20000 mm"
+                                        AutomationProperties.Name="{Binding DomeText[RoofTravel]}"/>
+                                    <TextBox x:Name="DomeRoofTravelField" Grid.Row="4" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofTravel]}" ToolTip="0–20000 mm"
+                                        Text="{Binding DomeRoofTravel, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="{Binding DomeText[RoofShape]}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                                <WrapPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Label Content="{Binding DomeText[RoofShape]}"/>
+                                    <ComboBox Margin="5,0,0,0" MinWidth="120" ItemsSource="{Binding DomeRoofForms}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DomeRoofForm}" AutomationProperties.Name="{Binding DomeText[RoofShape]}"/>
+                                </WrapPanel>
+                                <WrapPanel Orientation="Horizontal" Margin="0,5,0,5">
+                                    <Label Content="{Binding DomeText[RoofColour]}"/>
+                                    <ComboBox Margin="5,0,0,0" MinWidth="100" ItemsSource="{Binding RoofColorChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DomeRoofColorPreset, Mode=TwoWay}"/>
+                                    <TextBox Margin="8,0,0,0" MinWidth="90" VerticalContentAlignment="Center" ToolTip="#RRGGBB" AutomationProperties.Name="{Binding DomeText[RoofColour]}" Text="{Binding DomeRoofHex, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                                    <Button Style="{StaticResource Dome3D_ColorSwatchButton}" Background="{Binding DomeRoofBrush}" ToolTip="{Binding DomeText[PickColor]}" AutomationProperties.Name="{Binding DomeText[PickColor]}" Click="RoofColor_Click"/>
+                                </WrapPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                        <ColumnDefinition Width="*" MinWidth="94" MaxWidth="260"/>
+                                        <ColumnDefinition Width="86"/>
+                                        <ColumnDefinition Width="37"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding DomeText[RoofPitch]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="0" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="0" Maximum="60" TickFrequency="1" SmallChange="1" LargeChange="10"
+                                        Editor="{Binding ElementName=DomeRoofPitchField}" ToolTip="0–60 °"
+                                        AutomationProperties.Name="{Binding DomeText[RoofPitch]}"/>
+                                    <TextBox x:Name="DomeRoofPitchField" Grid.Row="0" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofPitch]}" ToolTip="0–60 °"
+                                        Text="{Binding DomeRoofPitch, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="°" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding DomeText[RoofSide]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="1" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="0" Maximum="3000" TickFrequency="10" SmallChange="10" LargeChange="100"
+                                        Editor="{Binding ElementName=DomeRoofSideField}" ToolTip="0–3000 mm"
+                                        AutomationProperties.Name="{Binding DomeText[RoofSide]}"/>
+                                    <TextBox x:Name="DomeRoofSideField" Grid.Row="1" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofSide]}" ToolTip="0–3000 mm"
+                                        Text="{Binding DomeRoofSide, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding DomeText[RoofOverhang]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="2" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="0" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="100"
+                                        Editor="{Binding ElementName=DomeRoofOverhangField}" ToolTip="0–1000 mm"
+                                        AutomationProperties.Name="{Binding DomeText[RoofOverhang]}"/>
+                                    <TextBox x:Name="DomeRoofOverhangField" Grid.Row="2" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofOverhang]}" ToolTip="0–1000 mm"
+                                        Text="{Binding DomeRoofOverhang, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding DomeText[RoofThickness]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="3" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="20" Maximum="500" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                        Editor="{Binding ElementName=DomeRoofThicknessField}" ToolTip="20–500 mm"
+                                        AutomationProperties.Name="{Binding DomeText[RoofThickness]}"/>
+                                    <TextBox x:Name="DomeRoofThicknessField" Grid.Row="3" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofThickness]}" ToolTip="20–500 mm"
+                                        Text="{Binding DomeRoofThickness, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding DomeText[RoofTurned]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <CheckBox Grid.Column="1" IsChecked="{Binding DomeRoofTurned, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[RoofTurned]}"/>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding DomeText[RoofReversed]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <CheckBox Grid.Column="1" IsChecked="{Binding DomeRoofReversed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[RoofReversed]}"/>
+                                </Grid>
+                                <TextBlock Text="{Binding DomeText[RoofTrack]}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding DomeText[RoofTrack]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <CheckBox Grid.Column="1" IsChecked="{Binding DomeRoofTrack, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[RoofTrack]}"/>
+                                </Grid>
+                                <Grid IsEnabled="{Binding DomeRoofTrack}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                        <ColumnDefinition Width="*" MinWidth="94" MaxWidth="260"/>
+                                        <ColumnDefinition Width="86"/>
+                                        <ColumnDefinition Width="37"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding DomeText[RoofTrackLength]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="0" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="0" Maximum="20000" TickFrequency="10" SmallChange="10" LargeChange="100"
+                                        Editor="{Binding ElementName=DomeRoofTrackLengthField}" ToolTip="0–20000 mm"
+                                        AutomationProperties.Name="{Binding DomeText[RoofTrackLength]}"/>
+                                    <TextBox x:Name="DomeRoofTrackLengthField" Grid.Row="0" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofTrackLength]}" ToolTip="0–20000 mm"
+                                        Text="{Binding DomeRoofTrackLength, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding DomeText[RoofPosts]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="1" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="0" Maximum="10" TickFrequency="1" SmallChange="1" LargeChange="10"
+                                        Editor="{Binding ElementName=DomeRoofPostsField}" ToolTip="0–10"
+                                        AutomationProperties.Name="{Binding DomeText[RoofPosts]}"/>
+                                    <TextBox x:Name="DomeRoofPostsField" Grid.Row="1" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofPosts]}" ToolTip="0–10"
+                                        Text="{Binding DomeRoofPosts, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding DomeText[RoofBeam]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <controls:DomeSlider Grid.Row="2" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                        Minimum="40" Maximum="400" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                        Editor="{Binding ElementName=DomeRoofBeamField}" ToolTip="40–400 mm"
+                                        AutomationProperties.Name="{Binding DomeText[RoofBeam]}"/>
+                                    <TextBox x:Name="DomeRoofBeamField" Grid.Row="2" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                        AutomationProperties.Name="{Binding DomeText[RoofBeam]}" ToolTip="40–400 mm"
+                                        Text="{Binding DomeRoofBeam, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                            <TextBlock Text="{Binding DomeText[RoofHint]}" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" Margin="0,4,0,2"/>
                         </StackPanel>
                     </Expander>
                     <Separator Margin="0,0,0,5"/>

@@ -3,9 +3,9 @@
 using System;
 using System.Windows;
 using System.Linq;
+using System.Collections.Generic;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
-using System.Windows.Threading;
 
 namespace NINA.Dome3D.Classes {
     internal readonly record struct DomeAppearance(
@@ -14,9 +14,8 @@ namespace NINA.Dome3D.Classes {
         bool CardinalLetters, bool AzimuthTicks, bool SouthernHemisphere, Color ObservatoryColor,
         string WallFontFamily, double WallLetterHeight);
 
-    internal sealed class DomeScene {
+    internal sealed class DomeScene : EnclosureScene {
         private readonly double _equatorZ;
-        internal DomeAppearance Appearance { get; }
         private readonly AxisAngleRotation3D _rotation;
         private readonly Model3DGroup _backDome;
         private readonly Model3DGroup _frontDome;
@@ -24,28 +23,21 @@ namespace NINA.Dome3D.Classes {
         private readonly GeometryModel3D _shutterFront;
         private readonly GeometryModel3D _halfShutterBack;
         private readonly GeometryModel3D _halfShutterFront;
-        private readonly Material _warningOn;
-        private readonly Material _warningOff;
-        private readonly DispatcherTimer _blinkTimer;
-        private bool _blinkOn;
         private readonly Material _closedMaterial;
         private readonly Material _uncertainMaterial;
         private readonly Material _closingMaterial;
-        private string _lastShutter;
 
         internal double Radius { get; }
-        internal Model3DGroup Model { get; }
+        internal override double FloorRadius => Radius;
 
-        internal DomeScene(double radius, DomeAppearance appearance) {
+        internal DomeScene(double radius, DomeAppearance appearance) : base(appearance) {
             if (!double.IsFinite(radius) || radius <= 0) {
                 throw new ArgumentOutOfRangeException(nameof(radius));
             }
-            Appearance = appearance;
             _equatorZ = appearance.WallHeight;
             if (appearance.SlitWidth <= 0 || appearance.SlitWidth >= 2.0*radius)
                 throw new ArgumentOutOfRangeException(nameof(appearance.SlitWidth));
             Radius = radius;
-            Model = new Model3DGroup();
 
             // Render a convex transparent enclosure in two passes: all inner/
             // back-facing surfaces before any outer/front-facing surfaces.
@@ -103,13 +95,6 @@ namespace NINA.Dome3D.Classes {
             _halfShutterBack = BackGeometry(halfMesh,_uncertainMaterial);
             _halfShutterFront = FrontGeometry(halfMesh,_uncertainMaterial);
 
-            _warningOn = EmissiveMaterialFor(230, 255, 25, 30);
-            _warningOff = EmissiveMaterialFor(85, 180, 0, 0);
-            _blinkTimer = new DispatcherTimer(DispatcherPriority.Render) {
-                Interval = TimeSpan.FromMilliseconds(500)
-            };
-            _blinkTimer.Tick += BlinkTick;
-
             // The wall marks are paint on the *outside* of the cylinder.
             // Draw the far paint BEFORE the far wall; otherwise the depth
             // buffer (even on translucent walls) rejects the paint behind it.
@@ -128,18 +113,15 @@ namespace NINA.Dome3D.Classes {
             if (frontMarks.Children.Count > 0) Model.Children.Add(frontMarks);
         }
 
-        internal void Update(double azimuth, string shutter) {
+        internal override void Update(double azimuth, string shutter) {
             double angle = -(azimuth % 360.0) + (Appearance.SouthernHemisphere ? 180.0 : 0.0);
             if (_rotation.Angle != angle) {
                 _rotation.Angle = angle;
             }
+            ApplyShutter(shutter);
+        }
 
-            if (_lastShutter == shutter) {
-                if (shutter != "ShutterOpen" && shutter != "ShutterClosed" && shutter != "ShutterOpening" && shutter != "ShutterClosing" && !_blinkTimer.IsEnabled) _blinkTimer.Start();
-                return;
-            }
-            _lastShutter = shutter;
-            StopBlink();
+        protected override void ShowShutter(string shutter) {
             _backDome.Children.Remove(_shutterBack);
             _frontDome.Children.Remove(_shutterFront);
             _backDome.Children.Remove(_halfShutterBack);
@@ -152,42 +134,29 @@ namespace NINA.Dome3D.Classes {
                     _backDome.Children.Add(_shutterBack);
                     _frontDome.Children.Add(_shutterFront);
                     return;
-                case "ShutterOpening":
-                case "ShutterClosing":
-                    SetHalfMaterial(shutter == "ShutterClosing" ? _closingMaterial : _uncertainMaterial);
+                default: // Moving. The base class paints unknown states and errors red.
+                    PaintMoving(shutter == "ShutterClosing" ? _closingMaterial : _uncertainMaterial);
                     _backDome.Children.Add(_halfShutterBack);
                     _frontDome.Children.Add(_halfShutterFront);
-                    return;
-                default: // ShutterError, ShutterNone and unknown enum values
-                    _blinkOn = true;
-                    SetHalfMaterial(_warningOn);
-                    _backDome.Children.Add(_halfShutterBack);
-                    _frontDome.Children.Add(_halfShutterFront);
-                    _blinkTimer.Start();
                     return;
             }
         }
 
-        private void SetHalfMaterial(Material material) {
+        protected override void PaintMoving(Material material) {
             _halfShutterFront.Material = material;
             _halfShutterBack.BackMaterial = material;
         }
 
-        private void BlinkTick(object sender, EventArgs e) {
-            _blinkOn = !_blinkOn;
-            SetHalfMaterial(_blinkOn ? _warningOn : _warningOff);
-        }
-
-        internal void StopBlink() {
-            _blinkTimer.Stop();
-        }
-
-        private static Material EmissiveMaterialFor(byte alpha, byte r, byte g, byte b) {
-            var brush = new SolidColorBrush(Color.FromArgb(alpha,r,g,b));
-            brush.Freeze();
-            var material = new EmissiveMaterial(brush);
-            material.Freeze();
-            return material;
+        internal override IEnumerable<Point3D> Outline() {
+            for (int i=0;i<48;i++) {
+                double a=i*Math.PI/24;
+                double dx=Math.Cos(a)*Radius,dy=Math.Sin(a)*Radius;
+                yield return new Point3D(dx,dy,0);
+                for (int j=0;j<=12;j++) {
+                    double t=j*Math.PI/24;
+                    yield return new Point3D(dx*Math.Cos(t),dy*Math.Cos(t),_equatorZ+Radius*Math.Sin(t));
+                }
+            }
         }
 
         // Fixed wall marks in astronomical azimuth (N=0, E=90, S=180, W=270).
@@ -304,23 +273,6 @@ namespace NINA.Dome3D.Classes {
             // Flat ends: the ticks are single non-overlapping curved strips.
             // No translucent round caps, which previously produced bright dots.
         }
-        private static GeometryModel3D FrontGeometry(MeshGeometry3D mesh,Material mat) {
-            if(!mesh.IsFrozen) mesh.Freeze();
-            // Outward faces only. Far faces are handled by BackGeometry in
-            // the separate transparent render pass.
-            return new GeometryModel3D(mesh,mat);
-        }
-
-        private static byte Alpha(double percent) => (byte)Math.Round(255.0 * Math.Clamp(percent, 0.0, 100.0) / 100.0);
-
-        private static Material MaterialFor(byte alpha, byte r, byte g, byte b) {
-            var brush = new SolidColorBrush(Color.FromArgb(alpha, r, g, b));
-            brush.Freeze();
-            var material = new DiffuseMaterial(brush);
-            material.Freeze();
-            return material;
-        }
-
         // Create one contiguous hemisphere with a rectangular cutout in (u,v).
         // Both slit boundaries and the rear edge are shared grid lines. The
         // rear strip is triangulated for every v >= end, regardless of state.
@@ -359,13 +311,6 @@ namespace NINA.Dome3D.Classes {
                     samples.Add(boundaries[k]+(boundaries[k+1]-boundaries[k])*i/counts[k]);
             samples.Add(boundaries[boundaries.Length-1]);
             return samples.ToArray();
-        }
-
-        // Two separate one-sided models can share the frozen geometry.
-        // WPF culls front faces on BackGeometry and back faces on FrontGeometry.
-        private static GeometryModel3D BackGeometry(MeshGeometry3D mesh,Material mat) {
-            if(!mesh.IsFrozen) mesh.Freeze();
-            return new GeometryModel3D { Geometry=mesh, Material=null, BackMaterial=mat };
         }
 
         // u is latitude across a pair of planes parallel to the slit:
@@ -410,12 +355,6 @@ namespace NINA.Dome3D.Classes {
                 Triangle(mesh, p, p+3, p+1);
             }
             return mesh;
-        }
-
-        private static void Triangle(MeshGeometry3D mesh, int a, int b, int c) {
-            mesh.TriangleIndices.Add(a);
-            mesh.TriangleIndices.Add(b);
-            mesh.TriangleIndices.Add(c);
         }
     }
 }

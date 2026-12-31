@@ -1,6 +1,6 @@
 ﻿# Dome3D
 
-Dome3D is designed as a full replacement for the Point3D imaging panel. You can use it without a dome. Customize tube dimensions, camera diameter, pier geometry and polar altitude, then preview your setup without connecting equipment.
+Dome3D is designed as a full replacement for the Point3D imaging panel. You can use it without a dome, or show a roll-off roof instead. Customize tube dimensions, camera diameter, pier geometry and polar altitude, then preview your setup without connecting equipment.
 
 [Point3D](https://github.com/FlyingKiwis/Nina.Point3D) and Dome3D have separate plugin IDs and settings. Based on Point3D by Drew McDermott and Green Swamp Server by Rob Morgan. Developed with AI assistance.
 
@@ -16,7 +16,7 @@ Dome3D is designed as a full replacement for the Point3D imaging panel. You can 
 
 Opening is amber, closing is green. Flashing red signals an error or unknown state. The half-open position is symbolic. Always check actual clearance and device status.
 
-**1.0.0.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
+**1.1.0.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
 
 Open the Dome3D panel in Imaging. Drag to orbit and use the mouse wheel to zoom. The telescope follows mount telemetry. Connecting a dome adds the enclosure, azimuth and shutter state. The half-open shutter indicates movement or an unknown state rather than a measured travel distance.
 
@@ -24,7 +24,7 @@ This is a visual aid. Never infer mechanical clearance or safe operation from th
 
 ## Offline preview
 
-Open **Plugins → Dome3D → Settings** without connecting any device. Expand the model, side-by-side, piggyback, pier, dome, orientation or display section. The 3D view uses the same scene builders and viewport as Imaging. The left column scrolls independently. In a narrow settings area the preview moves above the controls.
+Open **Plugins → Dome3D → Settings** without connecting any device. Expand the model, side-by-side, piggyback, pier, dome, roll-off roof, orientation or display section. The 3D view uses the same scene builders and viewport as Imaging. The left column scrolls independently. In a narrow settings area the preview moves above the controls.
 
 Valid drafts are previewed while dragging or typing. The original profile bindings still own commits. The camera, dome visibility, simulated azimuth and shutter selector in the preview are temporary. Orbit and zoom as in Imaging. **Reset view** restores automatic framing. The preview always shows a simulated telescope pose. It never follows live pointing or sends hardware commands.
 
@@ -77,6 +77,33 @@ The preview shows the gap between the two drawn tubes and flags an overlap. It i
 Open **Piggyback telescope** and tick the option to carry another telescope on top of the main one, for example a guide scope. It is off by default and works with a single telescope or a side-by-side setup. With side-by-side telescopes, **On the second telescope** puts it on the other tube instead. It has its own optical design, colour, tube length, tube diameter, camera diameter, shift and image train length.
 
 It sits on a saddle that clears the rings and rails of the telescope below and moves with it. The shift is relative to that telescope. The camera of a Newtonian points in the same direction, so shift the piggyback telescope back to clear it. The gap in the preview also covers the piggyback telescope and the tube next to it.
+
+### Roll-off roof
+
+Open **Roll-off roof** in the settings and tick the option to show a rectangular building with a sliding roof instead of the dome. It is off by default. The roof follows the shutter state of the connected dome driver: closed, open at the maximum opening, or half-way and coloured while moving. It needs neither the dome radius nor an azimuth. As with the dome, the Imaging panel shows it only while a dome device is connected.
+
+| Setting | Default | Meaning |
+| --- | ---: | --- |
+| Building length | 3000 mm | Outside of the walls, along the roll direction (1000–20000 mm). |
+| Building width | 3000 mm | Outside of the walls, across the roll direction (1000–20000 mm). |
+| Wall height | 1200 mm | Floor to the top of the fixed walls (100–10000 mm). |
+| Roll direction | 0° | Azimuth towards which the roof opens. 0 is north, 90 is east. |
+| Maximum opening | 3000 mm | Travel of the roof when open (0–20000 mm). |
+| Roof type | Gable | Gable, tilted (one slope) or flat. |
+| Roof pitch | 25° | Slope of a gable or tilted roof (0–60°). |
+| Side height below the eaves | 150 mm | Vertical part that moves with the roof (0–3000 mm). |
+| Roof overhang | 200 mm | On all four sides (0–1000 mm). |
+| Roof thickness | 80 mm | 20–500 mm. |
+| Turn ridge or slope by 90° | off | The ridge normally runs along the roll direction. |
+| Swap high side | off | Tilted roof only. |
+| Track and outriggers | on | Rails on the walls and the frame that carries the open roof outside. |
+| Outrigger length | 0 | 0 follows the maximum opening. The preview flags a shorter length. |
+| Pairs of posts | 2 | Evenly spaced, the last pair at the end (0–10). |
+| Beam and post width | 100 mm | 40–400 mm. |
+
+The preview and the status line show the clear opening in millimetres and as a share of the building length. It is the travel minus the overhang, because the rear overhang still covers the interior at first. It does not consider the height of the telescope or the roof passing over it.
+
+The building is centred on the compass, and the horizontal profile offsets move the telescope inside it. The wall height of the building replaces the dome wall height in the pier calculation. The roof has its own colour. Wall colour and all opacities are shared with the dome section, and the dome opacity applies to the roof.
 
 ### Bent pier
 

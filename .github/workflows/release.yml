@@ -15,5 +15,5 @@ jobs:
         with:
           name: Dome3D
           path: |
-            Dome3D-1.0.0.0.zip
+            Dome3D-1.1.0.0.zip
             manifest.json

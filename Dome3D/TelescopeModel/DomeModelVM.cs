@@ -189,6 +189,7 @@ namespace NINA.Dome3D.TelescopeModel {
             get { return _position; }
             set {
                 _position = value;
+                _domeScene?.ViewFrom(value);
                 _pluginOptions.SetValueString(PluginOptions.Position, value.ToString());
                 RaisePropertyChanged(nameof(Position));
             }

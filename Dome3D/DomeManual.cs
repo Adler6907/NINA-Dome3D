@@ -95,7 +95,7 @@ namespace NINA.Dome3D {
     // PluginBase.Descriptions is not virtual. Reimplement the interface so both
     // NINA's interface consumer and WPF's concrete property binding get localized text.
     public partial class Dome3DPlugin : IPluginManifest {
-        public new IPluginDescription Descriptions => DomeManual.Describe(DomeText,base.Descriptions,"https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.0.0/Dome3D/Resources/Dome3D_Logo.png");
+        public new IPluginDescription Descriptions => DomeManual.Describe(DomeText,base.Descriptions,"https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.1.0.0/Dome3D/Resources/Dome3D_Logo.png");
         IPluginDescription IPluginManifest.Descriptions => Descriptions;
     }
 }

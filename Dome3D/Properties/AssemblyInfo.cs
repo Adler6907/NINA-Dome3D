@@ -4,8 +4,8 @@ using System.Runtime.InteropServices;
 // Original: Point3D by Drew McDermott (GPL-3.0), based on Green Swamp Server.
 // See LICENSE and UPSTREAM-README.md in the repository root.
 [assembly: Guid("dce7efdb-0ece-4abf-8021-975a3c14a36c")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 [assembly: AssemblyTitle("Dome3D")]
 [assembly: AssemblyDescription("Live 3D telescope and mount visualization with optional dome support.")]
 [assembly: AssemblyCompany("Andreas Schminder @adler_69")]
@@ -14,9 +14,9 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyMetadata("MinimumApplicationVersion", "3.0.0.1085")]
 [assembly: AssemblyMetadata("License", "GPL-3.0")]
 [assembly: AssemblyMetadata("LicenseURL", "https://www.gnu.org/licenses/gpl-3.0.en.html")]
-[assembly: AssemblyMetadata("FeaturedImageURL", "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.0.0/Dome3D/Resources/Dome3D_Logo.png")]
-[assembly: AssemblyMetadata("ScreenshotURL", "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.0.0/docs/showcase/Imaging.png")]
-[assembly: AssemblyMetadata("AltScreenshotURL", "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.0.0/docs/showcase/Settings.png")]
+[assembly: AssemblyMetadata("FeaturedImageURL", "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.1.0.0/Dome3D/Resources/Dome3D_Logo.png")]
+[assembly: AssemblyMetadata("ScreenshotURL", "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.1.0.0/docs/showcase/Imaging.png")]
+[assembly: AssemblyMetadata("AltScreenshotURL", "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.1.0.0/docs/showcase/Settings.png")]
 [assembly: AssemblyMetadata("Homepage", "https://github.com/Adler6907/NINA-Dome3D")]
 [assembly: AssemblyMetadata("Repository", "https://github.com/Adler6907/NINA-Dome3D")]
 [assembly: AssemblyMetadata("Issues", "https://github.com/Adler6907/NINA-Dome3D/issues")]

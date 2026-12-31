@@ -19,6 +19,8 @@ Telescope dimensions describe the nominal length and outside diameter, excluding
 
 The geometry in each file is local to its motion group. Negative Y is the optical direction at zero rotation. Group names encode motion and finish. The loader reads an extra comment with format version 2 and optional nominal dimensions. Mixing old and new models is unsupported. The tube and pier have separate profile colours. Pier paint affects Body_White, Foot_White and Cap_White. The metal plate and fasteners keep their own finishes. Metallic details and optical surfaces have separate materials. The stand has no tracking rotation. The drive follows RA. The saddle, telescope and imaging train follow both axes. Tilt applies to both rotating assemblies and the fixed polar housing.
 
+The dome and the roll-off roof are not OBJ files. [DomeScene.cs](../Dome3D/Models/DomeScene.cs) and [RoofScene.cs](../Dome3D/Models/RoofScene.cs) build them from the settings.
+
 ## Reproducible checks
 
 Run in the solution directory using Python 3.9 or later.

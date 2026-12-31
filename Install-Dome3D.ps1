@@ -1,6 +1,6 @@
-﻿# Dome3D 1.0.0.0 – Installer 2, Windows PowerShell 5.1
+﻿# Dome3D 1.1.0.0 – Installer 2, Windows PowerShell 5.1
 $ErrorActionPreference = 'Stop'
-$expected = '1.0.0.0'
+$expected = '1.1.0.0'
 $projectDir = Join-Path $PSScriptRoot 'Dome3D'
 $project = Join-Path $projectDir 'Dome3D.csproj'
 $info = Join-Path $projectDir 'Properties\AssemblyInfo.cs'

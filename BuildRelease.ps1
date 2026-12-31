@@ -5,7 +5,7 @@ if ($LASTEXITCODE) {throw 'Build failed'}
 dotnet run --project tools/EquipmentCheck/EquipmentCheck.csproj -c Release
 if ($LASTEXITCODE) {throw 'WPF checks failed'}
 $out=Join-Path $PSScriptRoot 'Dome3D/bin/Release/net8.0-windows'
-if ([Reflection.AssemblyName]::GetAssemblyName("$out/Dome3D.dll").Version.ToString() -ne '1.0.0.0'){throw 'Version mismatch'}
+if ([Reflection.AssemblyName]::GetAssemblyName("$out/Dome3D.dll").Version.ToString() -ne '1.1.0.0'){throw 'Version mismatch'}
 $stage=New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
 Copy-Item "$out/Dome3D.dll","$out/HelixToolkit.Wpf.dll","$out/Resources","LICENSE","UPSTREAM-README.md" -Destination $stage.FullName -Recurse
 if (@(Get-ChildItem "$stage/Resources/*.obj").Count -ne 10){throw 'Missing models'}
@@ -22,7 +22,7 @@ try {
   [IO.File]::WriteAllBytes("$stage/HelixToolkit-LICENSE.txt",[Convert]::FromBase64String($lic.content))
  }
 } finally {$pkg.Dispose()}
-$zip="$PSScriptRoot/Dome3D-1.0.0.0.zip"
+$zip="$PSScriptRoot/Dome3D-1.1.0.0.zip"
 if(Test-Path $zip){throw 'Use a fresh build directory'}
 [IO.Compression.ZipFile]::CreateFromDirectory($stage.FullName,$zip)
 $hash=(Get-FileHash $zip -Algorithm SHA256).Hash

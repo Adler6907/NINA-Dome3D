@@ -47,6 +47,25 @@ namespace NINA.Dome3D {
         internal const string DomePiggyCamera = "DomePiggyCamera";
         internal const string DomePiggyShift = "DomePiggyShift";
         internal const string DomePiggyTrain = "DomePiggyTrain";
+        internal const string DomeRollOffRoof = "DomeRollOffRoof";
+        internal const string DomeRoofTurned = "DomeRoofTurned";
+        internal const string DomeRoofReversed = "DomeRoofReversed";
+        internal const string DomeRoofTrack = "DomeRoofTrack";
+        internal const string DomeRoofForm = "DomeRoofForm";
+        internal const string DomeRoofColor = "DomeRoofColor";
+        internal const string DomeRoofLength = "DomeRoofLength";
+        internal const string DomeRoofWidth = "DomeRoofWidth";
+        internal const string DomeRoofWall = "DomeRoofWall";
+        internal const string DomeRoofAzimuth = "DomeRoofAzimuth";
+        internal const string DomeRoofTravel = "DomeRoofTravel";
+        internal const string DomeRoofPitch = "DomeRoofPitch";
+        internal const string DomeRoofSide = "DomeRoofSide";
+        internal const string DomeRoofOverhang = "DomeRoofOverhang";
+        internal const string DomeRoofThickness = "DomeRoofThickness";
+        internal const string DomeRoofTrackLength = "DomeRoofTrackLength";
+        internal const string DomeRoofPosts = "DomeRoofPosts";
+        internal const string DomeRoofBeam = "DomeRoofBeam";
+        internal static readonly Color DefaultRoofColor = Color.FromRgb(128,134,140);
         internal static readonly Color DefaultSecondColor = Colors.White;
         internal const string DomeShowStatus = "DomeShowStatus";
         internal const string DomeShowCardinals = "DomeShowCardinals";
@@ -291,6 +310,110 @@ namespace NINA.Dome3D {
             set => SetDomeOption(DomePreviewOptions.DomePiggyTrain, value, 100, 2000);
         }
 
+        public bool DomeRollOffRoof {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRollOffRoof, false);
+            set {
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomeRollOffRoof, value);
+                RaisePropertyChanged();
+                RaisePropertyChanged(nameof(DomeHasSlit));
+            }
+        }
+
+        public bool DomeRoofTurned {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoofTurned, false);
+            set {
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomeRoofTurned, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public bool DomeRoofReversed {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoofReversed, false);
+            set {
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomeRoofReversed, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public bool DomeRoofTrack {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoofTrack, true);
+            set {
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomeRoofTrack, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        // Wall height, slit and zenith opening of the round dome only.
+        public bool DomeHasSlit => !DomeRollOffRoof;
+
+        public RoofType DomeRoofForm {
+            get => _pluginOptions.GetValueEnum(DomePreviewOptions.DomeRoofForm, RoofType.Gable);
+            set {
+                _pluginOptions.SetValueEnum(DomePreviewOptions.DomeRoofForm, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public double DomeRoofLength {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofLength, 3000);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofLength, value, 1000, 20000);
+        }
+
+        public double DomeRoofWidth {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofWidth, 3000);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofWidth, value, 1000, 20000);
+        }
+
+        public double DomeRoofWall {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofWall, 1200);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofWall, value, 100, 10000);
+        }
+
+        public double DomeRoofAzimuth {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofAzimuth, 0);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofAzimuth, value, 0, 360);
+        }
+
+        public double DomeRoofTravel {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofTravel, 3000);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofTravel, value, 0, 20000);
+        }
+
+        public double DomeRoofPitch {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofPitch, 25);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofPitch, value, 0, 60);
+        }
+
+        public double DomeRoofSide {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofSide, 150);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofSide, value, 0, 3000);
+        }
+
+        public double DomeRoofOverhang {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofOverhang, 200);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofOverhang, value, 0, 1000);
+        }
+
+        public double DomeRoofThickness {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofThickness, 80);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofThickness, value, 20, 500);
+        }
+
+        public double DomeRoofTrackLength {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofTrackLength, 0);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofTrackLength, value, 0, 20000);
+        }
+
+        public double DomeRoofPosts {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofPosts, 2);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofPosts, Math.Round(value), 0, 10);
+        }
+
+        public double DomeRoofBeam {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeRoofBeam, 100);
+            set => SetDomeOption(DomePreviewOptions.DomeRoofBeam, value, 40, 400);
+        }
+
         public bool DomeShowStatus {
             get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeShowStatus, true);
             set {
@@ -392,6 +515,25 @@ namespace NINA.Dome3D {
             RaisePropertyChanged(nameof(DomePiggyShift));
             RaisePropertyChanged(nameof(DomePiggyTrain));
             NotifyPiggyColorChanged();
+            RaisePropertyChanged(nameof(DomeRollOffRoof));
+            RaisePropertyChanged(nameof(DomeRoofTurned));
+            RaisePropertyChanged(nameof(DomeRoofReversed));
+            RaisePropertyChanged(nameof(DomeRoofTrack));
+            RaisePropertyChanged(nameof(DomeRoofForm));
+            RaisePropertyChanged(nameof(DomeRoofLength));
+            RaisePropertyChanged(nameof(DomeRoofWidth));
+            RaisePropertyChanged(nameof(DomeRoofWall));
+            RaisePropertyChanged(nameof(DomeRoofAzimuth));
+            RaisePropertyChanged(nameof(DomeRoofTravel));
+            RaisePropertyChanged(nameof(DomeRoofPitch));
+            RaisePropertyChanged(nameof(DomeRoofSide));
+            RaisePropertyChanged(nameof(DomeRoofOverhang));
+            RaisePropertyChanged(nameof(DomeRoofThickness));
+            RaisePropertyChanged(nameof(DomeRoofTrackLength));
+            RaisePropertyChanged(nameof(DomeRoofPosts));
+            RaisePropertyChanged(nameof(DomeRoofBeam));
+            RaisePropertyChanged(nameof(DomeHasSlit));
+            NotifyRoofColorChanged();
         }
     }
 }
