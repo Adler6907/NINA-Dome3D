@@ -55,6 +55,7 @@ namespace NINA.Dome3D.Classes {
         }
 
         internal void ResetView() { fit=true; Frame(); }
+        internal double TubeGap(RigSettings settings) => equipment.TubeGap(settings);
         internal void Stop() => dome?.StopBlink();
 
         internal void Apply(RigSettings settings,Vector3D pivot,double x,double y,

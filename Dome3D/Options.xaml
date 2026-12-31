@@ -63,6 +63,8 @@
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding DomeText[TubeLength]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
                                 <controls:DomeSlider Grid.Row="0" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
@@ -82,8 +84,241 @@
                                     AutomationProperties.Name="{Binding DomeText[TubeDiameter]}" ToolTip="0–10000 mm"
                                     Text="{Binding DomeOtaDiameter, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
                                 <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding DomeText[TubeShift]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="2" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="-1000" Maximum="1000" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomeOtaShiftField}" ToolTip="−1000–1000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[TubeShift]}"/>
+                                <TextBox x:Name="DomeOtaShiftField" Grid.Row="2" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[TubeShift]}" ToolTip="−1000–1000 mm"
+                                    Text="{Binding DomeOtaShift, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="2" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding DomeText[TrainLength]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="3" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="100" Maximum="2000" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomeTrainLengthField}" ToolTip="100–2000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[TrainLength]}"/>
+                                <TextBox x:Name="DomeTrainLengthField" Grid.Row="3" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[TrainLength]}" ToolTip="100–2000 mm"
+                                    Text="{Binding DomeTrainLength, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="3" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
                             </Grid>
                             <TextBlock Text="{Binding DomeText[TubeHint]}" TextWrapping="Wrap" Margin="0,0,0,2"/>
+                        </StackPanel>
+                    </Expander>
+                    <Separator Margin="0,0,0,5"/>
+                    <Expander IsExpanded="False" Margin="0,0,0,6" HorizontalContentAlignment="Stretch">
+                        <Expander.Header>
+                            <TextBlock Text="{Binding DomeText[SideBySide]}" FontWeight="SemiBold" Margin="4,4,0,4"/>
+                        </Expander.Header>
+                        <StackPanel Margin="4,3,4,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding DomeText[SideBySide]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <CheckBox Grid.Column="1" IsChecked="{Binding DomeSideBySide, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[SideBySide]}"/>
+                            </Grid>
+                            <StackPanel IsEnabled="{Binding DomeSideBySide}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding DomeText[SwapSides]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <CheckBox Grid.Column="1" IsChecked="{Binding DomeSideSwap, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[SwapSides]}"/>
+                                </Grid>
+                                <TextBlock Text="{Binding DomeText[SecondTube]}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                                <WrapPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Label Content="{Binding DomeText[OpticalDesign]}"/>
+                                    <ComboBox Margin="5,0,0,0" ItemsSource="{Binding DomeStyles}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DomeOta2Style}"/>
+                                </WrapPanel>
+                                <WrapPanel Orientation="Horizontal" Margin="0,5,0,5">
+                                    <Label Content="{Binding DomeText[ModelColour]}"/>
+                                    <ComboBox Margin="5,0,0,0" MinWidth="100" ItemsSource="{Binding TubeColorChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DomeOta2ColorPreset, Mode=TwoWay}"/>
+                                    <TextBox Margin="8,0,0,0" MinWidth="90" VerticalContentAlignment="Center" ToolTip="#RRGGBB" AutomationProperties.Name="{Binding DomeText[SecondColour]}" Text="{Binding DomeOta2Hex, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                                    <Button Style="{StaticResource Dome3D_ColorSwatchButton}" Background="{Binding DomeOta2Brush}" ToolTip="{Binding DomeText[PickColor]}" AutomationProperties.Name="{Binding DomeText[PickColor]}" Click="SecondColor_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                            <Grid IsEnabled="{Binding DomeSideBySide}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                    <ColumnDefinition Width="*" MinWidth="94" MaxWidth="260"/>
+                                    <ColumnDefinition Width="86"/>
+                                    <ColumnDefinition Width="37"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding DomeText[MainOffset]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="0" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="0" Maximum="2000" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomeOtaOffsetField}" ToolTip="0–2000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[MainOffset]}"/>
+                                <TextBox x:Name="DomeOtaOffsetField" Grid.Row="0" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[MainOffset]}" ToolTip="0–2000 mm"
+                                    Text="{Binding DomeOtaOffset, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="0" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding DomeText[SecondOffset]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="1" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="0" Maximum="2000" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomeOta2OffsetField}" ToolTip="0–2000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[SecondOffset]}"/>
+                                <TextBox x:Name="DomeOta2OffsetField" Grid.Row="1" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[SecondOffset]}" ToolTip="0–2000 mm"
+                                    Text="{Binding DomeOta2Offset, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding DomeText[TubeLength]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="2" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="0" Maximum="10000" TickFrequency="10" SmallChange="10" LargeChange="100"
+                                    Editor="{Binding ElementName=DomeOta2LengthField}" ToolTip="0–10000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[TubeLength]}"/>
+                                <TextBox x:Name="DomeOta2LengthField" Grid.Row="2" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[TubeLength]}" ToolTip="0–10000 mm"
+                                    Text="{Binding DomeOta2Length, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="2" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding DomeText[TubeDiameter]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="3" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="0" Maximum="10000" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomeOta2DiameterField}" ToolTip="0–10000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[TubeDiameter]}"/>
+                                <TextBox x:Name="DomeOta2DiameterField" Grid.Row="3" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[TubeDiameter]}" ToolTip="0–10000 mm"
+                                    Text="{Binding DomeOta2Diameter, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="3" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding DomeText[CameraDiameter]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="4" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="40" Maximum="220" TickFrequency="1" SmallChange="1" LargeChange="10"
+                                    Editor="{Binding ElementName=DomeOta2CameraField}" ToolTip="40–220 mm"
+                                    AutomationProperties.Name="{Binding DomeText[CameraDiameter]}"/>
+                                <TextBox x:Name="DomeOta2CameraField" Grid.Row="4" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[CameraDiameter]}" ToolTip="40–220 mm"
+                                    Text="{Binding DomeOta2Camera, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="4" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="{Binding DomeText[TubeShift]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="5" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="-1000" Maximum="1000" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomeOta2ShiftField}" ToolTip="−1000–1000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[TubeShift]}"/>
+                                <TextBox x:Name="DomeOta2ShiftField" Grid.Row="5" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[TubeShift]}" ToolTip="−1000–1000 mm"
+                                    Text="{Binding DomeOta2Shift, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="5" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="6" Grid.Column="0" Text="{Binding DomeText[TrainLength]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="6" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="100" Maximum="2000" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomeOta2TrainField}" ToolTip="100–2000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[TrainLength]}"/>
+                                <TextBox x:Name="DomeOta2TrainField" Grid.Row="6" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[TrainLength]}" ToolTip="100–2000 mm"
+                                    Text="{Binding DomeOta2Train, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="6" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="{Binding DomeText[SideHint]}" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" Margin="0,4,0,2"/>
+                        </StackPanel>
+                    </Expander>
+                    <Separator Margin="0,0,0,5"/>
+                    <Expander IsExpanded="False" Margin="0,0,0,6" HorizontalContentAlignment="Stretch">
+                        <Expander.Header>
+                            <TextBlock Text="{Binding DomeText[Piggyback]}" FontWeight="SemiBold" Margin="4,4,0,4"/>
+                        </Expander.Header>
+                        <StackPanel Margin="4,3,4,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding DomeText[Piggyback]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <CheckBox Grid.Column="1" IsChecked="{Binding DomePiggyback, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[Piggyback]}"/>
+                            </Grid>
+                            <StackPanel IsEnabled="{Binding DomePiggyback}">
+                                <Grid IsEnabled="{Binding DomeSideBySide}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding DomeText[PiggyOnSecond]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                    <CheckBox Grid.Column="1" IsChecked="{Binding DomePiggyOnSecond, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[PiggyOnSecond]}"/>
+                                </Grid>
+                                <WrapPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Label Content="{Binding DomeText[OpticalDesign]}"/>
+                                    <ComboBox Margin="5,0,0,0" ItemsSource="{Binding DomeStyles}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DomePiggyStyle}"/>
+                                </WrapPanel>
+                                <WrapPanel Orientation="Horizontal" Margin="0,5,0,5">
+                                    <Label Content="{Binding DomeText[ModelColour]}"/>
+                                    <ComboBox Margin="5,0,0,0" MinWidth="100" ItemsSource="{Binding TubeColorChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DomePiggyColorPreset, Mode=TwoWay}"/>
+                                    <TextBox Margin="8,0,0,0" MinWidth="90" VerticalContentAlignment="Center" ToolTip="#RRGGBB" AutomationProperties.Name="{Binding DomeText[PiggyColour]}" Text="{Binding DomePiggyHex, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}"/>
+                                    <Button Style="{StaticResource Dome3D_ColorSwatchButton}" Background="{Binding DomePiggyBrush}" ToolTip="{Binding DomeText[PickColor]}" AutomationProperties.Name="{Binding DomeText[PickColor]}" Click="PiggyColor_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                            <Grid IsEnabled="{Binding DomePiggyback}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                    <ColumnDefinition Width="*" MinWidth="94" MaxWidth="260"/>
+                                    <ColumnDefinition Width="86"/>
+                                    <ColumnDefinition Width="37"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding DomeText[TubeLength]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="0" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="0" Maximum="10000" TickFrequency="10" SmallChange="10" LargeChange="100"
+                                    Editor="{Binding ElementName=DomePiggyLengthField}" ToolTip="0–10000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[TubeLength]}"/>
+                                <TextBox x:Name="DomePiggyLengthField" Grid.Row="0" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[TubeLength]}" ToolTip="0–10000 mm"
+                                    Text="{Binding DomePiggyLength, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="0" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding DomeText[TubeDiameter]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="1" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="0" Maximum="10000" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomePiggyDiameterField}" ToolTip="0–10000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[TubeDiameter]}"/>
+                                <TextBox x:Name="DomePiggyDiameterField" Grid.Row="1" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[TubeDiameter]}" ToolTip="0–10000 mm"
+                                    Text="{Binding DomePiggyDiameter, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding DomeText[CameraDiameter]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="2" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="40" Maximum="220" TickFrequency="1" SmallChange="1" LargeChange="10"
+                                    Editor="{Binding ElementName=DomePiggyCameraField}" ToolTip="40–220 mm"
+                                    AutomationProperties.Name="{Binding DomeText[CameraDiameter]}"/>
+                                <TextBox x:Name="DomePiggyCameraField" Grid.Row="2" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[CameraDiameter]}" ToolTip="40–220 mm"
+                                    Text="{Binding DomePiggyCamera, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="2" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding DomeText[TubeShift]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="3" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="-1000" Maximum="1000" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomePiggyShiftField}" ToolTip="−1000–1000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[TubeShift]}"/>
+                                <TextBox x:Name="DomePiggyShiftField" Grid.Row="3" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[TubeShift]}" ToolTip="−1000–1000 mm"
+                                    Text="{Binding DomePiggyShift, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="3" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding DomeText[TrainLength]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="4" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="100" Maximum="2000" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomePiggyTrainField}" ToolTip="100–2000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[TrainLength]}"/>
+                                <TextBox x:Name="DomePiggyTrainField" Grid.Row="4" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[TrainLength]}" ToolTip="100–2000 mm"
+                                    Text="{Binding DomePiggyTrain, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="4" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="{Binding DomeText[PiggyHint]}" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" Margin="0,4,0,2"/>
                         </StackPanel>
                     </Expander>
                     <Separator Margin="0,0,0,5"/>
@@ -290,7 +525,14 @@
                         </Expander.Header>
                         <StackPanel Margin="4,3,4,8">
                             <TextBlock Text="{Binding DomeText[PolarAltitude]}" FontWeight="SemiBold" Margin="0,4,0,3"/>
-                            <CheckBox Content="{Binding DomeText[PolarAuto]}" IsChecked="{Binding DomePolarAuto, Mode=TwoWay}" Margin="0,3,0,3"/>
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding DomeText[PolarAuto]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <CheckBox Grid.Column="1" IsChecked="{Binding DomePolarAuto, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[PolarAuto]}"/>
+                            </Grid>
                             <StackPanel Orientation="Horizontal" IsEnabled="{Binding DomePolarManual}" Margin="0,3,0,6">
                                 <TextBlock Text="{Binding DomeText[PolarManual]}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBox Width="86" Text="{Binding DomePolarAltitude, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>

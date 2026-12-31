@@ -75,6 +75,20 @@ namespace NINA.Dome3D {
                     "PierArm" => Culture.TwoLetterISOLanguageName == "de" ? "Armlänge" : "Arm length",
                     "PierArmWidth" => Culture.TwoLetterISOLanguageName == "de" ? "Armbreite an der Montierung" : "Arm width at mount",
                     "PivotHeight" => Culture.TwoLetterISOLanguageName == "de" ? "Höhe Achsenschnittpunkt" : "Axis intersection height",
+                    "SideBySide" => Culture.TwoLetterISOLanguageName == "de" ? "Zwei Teleskope nebeneinander" : "Side-by-side telescopes",
+                    "MainOffset" => Culture.TwoLetterISOLanguageName == "de" ? "Hauptteleskop ab DEC-Achse" : "Main telescope from DEC axis",
+                    "SecondOffset" => Culture.TwoLetterISOLanguageName == "de" ? "Zweites Teleskop ab DEC-Achse" : "Second telescope from DEC axis",
+                    "SwapSides" => Culture.TwoLetterISOLanguageName == "de" ? "Seiten tauschen" : "Swap sides",
+                    "TubeGap" => Culture.TwoLetterISOLanguageName == "de" ? "Abstand zwischen den Tuben" : "Gap between tubes",
+                    "SecondTube" => Culture.TwoLetterISOLanguageName == "de" ? "Zweites Teleskop" : "Second telescope",
+                    "SideHint" => Culture.TwoLetterISOLanguageName == "de" ? "Das Hauptteleskop steht links, das zweite rechts, von den Kameras aus gesehen mit der Platte unten. Beide Abstände zählen von der DEC-Achse bis zur Tubusmitte und ersetzen den seitlichen Versatz des N.I.N.A.-Profils in der Darstellung." : "The main telescope is on the left and the second on the right, seen from the cameras with the plate below. Both distances run from the DEC axis to the tube centre. They replace the lateral offset of the N.I.N.A. profile in the display.",
+                    "TubeShift" => Culture.TwoLetterISOLanguageName == "de" ? "Verschiebung auf dem Sattel (+ = vorn)" : "Shift on saddle (+ = forward)",
+                    "TrainLength" => Culture.TwoLetterISOLanguageName == "de" ? "Länge Kamerastrang (Okularauszug bis Kamera)" : "Image train length (focuser to camera)",
+                    "Piggyback" => Culture.TwoLetterISOLanguageName == "de" ? "Huckepack-Teleskop" : "Piggyback telescope",
+                    "PiggyOnSecond" => Culture.TwoLetterISOLanguageName == "de" ? "Auf dem zweiten Teleskop" : "On the second telescope",
+                    "PiggyHint" => Culture.TwoLetterISOLanguageName == "de" ? "Sitzt oben auf dem Hauptteleskop oder, bei zwei Teleskopen nebeneinander, wahlweise auf dem zweiten. Die Verschiebung zählt ab dem tragenden Teleskop. Bei einem Newton nach hinten schieben, damit es dessen Kamera nicht berührt." : "Sits on top of the main telescope or, in a side-by-side setup, optionally on the second one. The shift is relative to the telescope below. On a Newtonian, shift it back to clear the camera.",
+                    "PiggyColour" => this["Piggyback"] + " – " + this["ModelColour"],
+                    "SecondColour" => this["SecondTube"] + " – " + this["ModelColour"],
                     "PickColor" => DomeManual.PickerTooltip(Culture),
                     "Geometry" => Loc.Instance["LblDomeMountGeometry"],
                     "Dome" => Loc.Instance["LblDome"],
@@ -181,6 +195,60 @@ namespace NINA.Dome3D {
             RaisePropertyChanged(nameof(DomeTubeHex));
             RaisePropertyChanged(nameof(DomeTubeColorPreset));
             RaisePropertyChanged(nameof(DomeTubeBrush));
+        }
+
+        public Color DomeOta2Color {
+            get => _pluginOptions.GetValueColor(DomePreviewOptions.DomeOta2Color, DomePreviewOptions.DefaultSecondColor);
+            set {
+                _pluginOptions.SetValueColor(DomePreviewOptions.DomeOta2Color, Color.FromRgb(value.R,value.G,value.B));
+                NotifySecondColorChanged();
+            }
+        }
+        public string DomeOta2ColorPreset {
+            get => PresetFor(DomeOta2Color, null);
+            set {
+                if (value != null && Palette(null).TryGetValue(value, out var c))
+                    DomeOta2Color = c;
+            }
+        }
+        public string DomeOta2Hex {
+            get => FormatColor(DomeOta2Color);
+            set => DomeOta2Color = ParseHexColor(value);
+        }
+        public Brush DomeOta2Brush => new SolidColorBrush(DomeOta2Color);
+
+        private void NotifySecondColorChanged() {
+            RaisePropertyChanged(nameof(DomeOta2Color));
+            RaisePropertyChanged(nameof(DomeOta2Hex));
+            RaisePropertyChanged(nameof(DomeOta2ColorPreset));
+            RaisePropertyChanged(nameof(DomeOta2Brush));
+        }
+
+        public Color DomePiggyColor {
+            get => _pluginOptions.GetValueColor(DomePreviewOptions.DomePiggyColor, DomePreviewOptions.DefaultSecondColor);
+            set {
+                _pluginOptions.SetValueColor(DomePreviewOptions.DomePiggyColor, Color.FromRgb(value.R,value.G,value.B));
+                NotifyPiggyColorChanged();
+            }
+        }
+        public string DomePiggyColorPreset {
+            get => PresetFor(DomePiggyColor, null);
+            set {
+                if (value != null && Palette(null).TryGetValue(value, out var c))
+                    DomePiggyColor = c;
+            }
+        }
+        public string DomePiggyHex {
+            get => FormatColor(DomePiggyColor);
+            set => DomePiggyColor = ParseHexColor(value);
+        }
+        public Brush DomePiggyBrush => new SolidColorBrush(DomePiggyColor);
+
+        private void NotifyPiggyColorChanged() {
+            RaisePropertyChanged(nameof(DomePiggyColor));
+            RaisePropertyChanged(nameof(DomePiggyHex));
+            RaisePropertyChanged(nameof(DomePiggyColorPreset));
+            RaisePropertyChanged(nameof(DomePiggyBrush));
         }
 
         public Color DomeObservatoryColor {

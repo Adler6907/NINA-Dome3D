@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+- Neue Option Huckepack-Teleskop auf dem Haupt- oder dem zweiten Teleskop, mit eigenem Optiktyp, Farbe, Tubusmaßen, Kameradurchmesser, Verschiebung und Kamerastrang.
+- Jedes Teleskop lässt sich auf dem Sattel nach vorn und hinten verschieben (±1000 mm).
+- Länge des Kamerastrangs je Teleskop einstellbar, vom Tubusende bis zur Kamerarückseite (100–2000 mm, Standard 245 mm).
+- Neue Option Zwei Teleskope nebeneinander, zum Beispiel RC und APO auf gemeinsamer Platte. Das zweite Teleskop hat eigenen Optiktyp, Farbe, Tubusmaße und Kameradurchmesser. Die Abstände beider Tubusmitten ab DEC-Achse sind einstellbar, die Seiten lassen sich tauschen. Die Vorschau zeigt den Abstand zwischen den Tuben und meldet Überschneidungen. Standard bleibt ein Teleskop.
 - Neue Option Runde Säule mit kreisförmigem statt achteckigem Querschnitt, für gerade Säule und Knicksäule.
 - Neue Option Knicksäule. Der Knick hat immer 90°. Der obere Arm liegt in der Polachse, die untere Säule ist um die Polhöhe (Standortbreitengrad oder manueller Wert) aus der Senkrechten geneigt. Armlänge und Armbreite sind einstellbar. Die gerade Säule bleibt Standard.
 
