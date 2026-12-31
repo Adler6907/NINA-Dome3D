@@ -1,5 +1,10 @@
 namespace NINA.Dome3D.Helpers {
     internal static class MountPose {
+        // RA and sidereal time are in hours, declination and latitude in degrees.
+        internal static bool HasCoordinates(double ra,double dec,double siderealTime,double latitude) =>
+            ra>=0 && ra<=24 && siderealTime>=0 && siderealTime<=24 &&
+            dec>=-90 && dec<=90 && latitude>=-90 && latitude<=90;
+
         // Rotation about the DEC and RA axis of the model, in degrees. The scene
         // has north at -Y, or south at -Y for a southern site. Seen from the
         // elevated pole the sky turns the other way in the south, so both

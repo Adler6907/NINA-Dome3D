@@ -17,7 +17,7 @@ namespace NINA.Dome3D.TelescopeModel {
 
     public partial class DomeModelVM {
         private readonly ICameraMediator _cameraMediator;
-        private bool _telescopeConnected;
+        private bool _hasTelescopePosition;
         private object _viewState;
 
         public IReadOnlyList<TelescopeView> TelescopeViews { get; private set; } = Array.Empty<TelescopeView>();
@@ -63,7 +63,8 @@ namespace NINA.Dome3D.TelescopeModel {
             if (_domeDisposed) return;
             try {
                 var scene=_domeScene;
-                bool show=ShowTelescopeView && scene != null && _telescopeConnected && _shown.HasValue;
+                bool show=ShowTelescopeView && scene != null && _hasTelescopePosition &&
+                    _mountCalibration.HasValue && _shown.HasValue;
                 if (!show) {
                     _viewState=null;
                     ShowViews(Array.Empty<TelescopeView>());
@@ -100,6 +101,8 @@ namespace NINA.Dome3D.TelescopeModel {
                 ShowViews(views);
                 _viewState=state;
             } catch (Exception ex) {
+                // Retry a failed refresh even if the mount is still parked.
+                _viewState=null;
                 Logger.Error(ex);
                 ShowViews(Array.Empty<TelescopeView>());
             }

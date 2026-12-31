@@ -25,7 +25,16 @@ namespace NINA.Dome3D.Classes {
         // Pier centre from the centre of the floor plan: in the roll direction
         // and to the right of it, seen from above.
         double PierAlong=0, double PierAcross=0) {
-        internal bool PierInside => Math.Abs(PierAlong)<Length/2 && Math.Abs(PierAcross)<Width/2;
+        // Use the rendered foot centre, including the profile and roof offsets.
+        // This is a point check only. It cannot establish mechanical clearance.
+        internal bool ContainsPierCentre(Vector3D pivot,RigSettings rig,bool south) {
+            double a=(-Azimuth+(south ? 180 : 0))*Math.PI/180;
+            double y=pivot.Y+EquipmentScene.PierFootY(rig);
+            double across=pivot.X*Math.Cos(a)+y*Math.Sin(a);
+            double along=y*Math.Cos(a)-pivot.X*Math.Sin(a);
+            const double tolerance=1e-7; // mm, avoid classifying a rotated boundary as inside
+            return Math.Abs(across)<Width/2-tolerance && Math.Abs(along)<Length/2-tolerance;
+        }
         // The same shift in the scene, where the building is turned to the azimuth.
         internal Vector3D PierShift(bool south) {
             double a=(-Azimuth+(south ? 180 : 0))*Math.PI/180;

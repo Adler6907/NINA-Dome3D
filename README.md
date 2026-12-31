@@ -2,7 +2,7 @@
 
 Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is designed to fully replace the Point3D imaging panel. **No dome is required.** A connected dome adds its azimuth and shutter state.
 
-**New in 1.0.2.0** · Show a building with a roll-off roof instead of the dome, with a gable, tilted or flat roof and an adjustable maximum opening. Open the dome or roof from front to back like a section drawing in the Imaging panel to see the telescope better. An optional telescope view shows how much of each mirror or lens the dome or roof covers. The dome opening can now also end before the zenith.
+**New in 1.1.0.0** · Show a building with a roll-off roof instead of the dome, with a gable, tilted or flat roof and an adjustable maximum opening. Open the dome or roof from front to back like a section drawing in the Imaging panel to see the telescope better. An optional telescope view shows how much of each mirror or lens the dome or roof covers. The dome opening can now also end before the zenith.
 
 [Releases](https://github.com/Adler6907/NINA-Dome3D/releases) · [Installation](#installation) · [Showcase](#showcase) · [Release notes](CHANGELOG.md) · [Anleitung auf Deutsch](INSTALLATION.txt)
 
@@ -32,7 +32,7 @@ Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is desi
 
 Opening is amber, closing is green. Flashing red signals an error or unknown state. The half-open position is symbolic. Always check actual clearance and device status.
 
-**1.0.2.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
+**1.1.0.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
 
 Open the Dome3D panel in Imaging. Drag to orbit and use the mouse wheel to zoom. The telescope follows mount telemetry. Connecting a dome adds the enclosure, azimuth and shutter state. The half-open shutter indicates movement or an unknown state rather than a measured travel distance.
 
@@ -46,7 +46,7 @@ This is a visual aid. Never infer mechanical clearance or safe operation from th
 
 ## Installation
 
-Download **Dome3D-1.0.2.0.zip** from the release assets. The two automatically generated source archives are for developers. Close N.I.N.A., back up any existing Dome3D folder outside the plugin directory and extract the contents of the release ZIP into `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D`. The folder should contain `Dome3D.dll`, `HelixToolkit.Wpf.dll` and `Resources` directly. Restart N.I.N.A. and check the version under Plugins.
+Download **Dome3D-1.1.0.0.zip** from the release assets. The two automatically generated source archives are for developers. Close N.I.N.A., back up any existing Dome3D folder outside the plugin directory and extract the contents of the release ZIP into `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D`. The folder should contain `Dome3D.dll`, `HelixToolkit.Wpf.dll` and `Resources` directly. Restart N.I.N.A. and check the version under Plugins.
 
 The stable plugin ID keeps existing Dome3D profiles. Side-by-side, piggyback, round and bent pier and roll-off roof options are initially off. The developer build procedure is [below](#local-build-and-test-installation).
 

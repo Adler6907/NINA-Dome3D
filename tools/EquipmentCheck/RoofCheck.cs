@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using NINA.Dome3D.Classes;
 using NINA.Dome3D.Helpers;
+using NINA.Dome3D.TelescopeModel;
 
 internal static class RoofCheck {
     private static void Verify(bool value,string label) {
@@ -41,7 +42,23 @@ internal static class RoofCheck {
         Pier(0,false,-100,-300);   // north and east
         Pier(90,false,-300,100);   // east and south
         Pier(0,true,100,300);
-        Verify((spec with { PierAlong=1999, PierAcross=-1499 }).PierInside && !(spec with { PierAcross=1500 }).PierInside,"Pier inside the walls");
+        var pierRig=new RigSettings(1000,300,0,330,110,0,0,0,0,-47,Colors.White,Colors.Silver,path);
+        bool Inside(RoofSettings building, bool southern=false, double east=0, double northShift=0, double arm=0) {
+            double sign=southern ? -1 : 1;
+            var profile=new PreviewMountGeometry(building.Wall,sign*east,sign*northShift,0,0,0,true);
+            var layout=PreviewMountGeometry.Place(profile,pierRig.Height,pierRig.Rise,pierRig.Tilt,arm);
+            var pivot=layout.Pivot+building.PierShift(southern);
+            return building.ContainsPierCentre(pivot,pierRig with { Arm=arm },southern);
+        }
+        foreach (bool southern in new[]{false,true}) {
+            Verify(Inside(spec with { PierAlong=1999, PierAcross=-1499 },southern),"Just inside");
+            Verify(!Inside(spec with { PierAcross=1500, Azimuth=37 },southern),"On the rotated wall");
+            Verify(!Inside(spec with { PierAcross=1400 },southern,east:200),"Profile moves pier outside");
+            Verify(Inside(spec with { PierAcross=1600 },southern,east:-200),"Profile brings pier inside");
+            Verify(!Inside(spec with { PierAlong=1900, Azimuth=90 },southern,east:200),"Opening to the east");
+            Verify(!Inside(spec with { PierAcross=-1400, Azimuth=90 },southern,northShift:200),"Across after rotation");
+        }
+        Verify(!Inside(spec with { PierAlong=1950 },arm:600),"Bent pier foot beyond the wall");
 
         Verify(spec.ClearOpening==3400 && spec.ClearPercent==85,"Clear opening");
         Verify((spec with { Travel=9000 }).ClearOpening==4000 && (spec with { Travel=50 }).ClearOpening==0,"Opening limits");

@@ -257,7 +257,7 @@ namespace NINA.Dome3D.Controls {
             }
             if (rollOff && roof.Value.Track && roof.Value.Outrigger<roof.Value.Travel)
                 Note.Text+="   ·   "+text["RoofTrackLength"]+" < "+text["RoofTravel"];
-            if (rollOff && !roof.Value.PierInside)
+            if (rollOff && !roof.Value.ContainsPierCentre(layout.Pivot,rig,south))
                 Note.Text+="   ·   "+text.InvalidField("RoofPierAlong")+" / "+text["RoofPierAcross"];
             if (!rollOff && invalidSlit && show) Note.Text+="   ·   "+text.InvalidField("SlitWidth")+" → "+Mm(slit);
             if (!exampleRadius && !m.HasValue) Note.Text+="   ·   "+text.InvalidField("Geometry");

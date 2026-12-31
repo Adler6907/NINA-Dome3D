@@ -11,6 +11,10 @@ internal static class ViewCheck {
 
     // Spherical astronomy against the drawn tube, on both hemispheres.
     private static void CheckPointing() {
+        Verify(MountPose.HasCoordinates(0,-90,24,90) && MountPose.HasCoordinates(24,90,0,-90),"Coordinate limits");
+        Verify(!MountPose.HasCoordinates(double.NaN,0,10,48) && !MountPose.HasCoordinates(3,91,10,48) &&
+               !MountPose.HasCoordinates(3,0,double.NegativeInfinity,48) && !MountPose.HasCoordinates(3,0,10,double.NaN),
+               "Missing or invalid pointing");
         const double rad=Math.PI/180;
         foreach (double lat in new[]{70,47,5,0,-5,-33,-70.0})
             foreach (bool west in new[]{false,true})

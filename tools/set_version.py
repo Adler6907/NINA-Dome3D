@@ -7,7 +7,7 @@ import sys
 root=Path(__file__).resolve().parents[1]
 def main(value):
     if not re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){3}",value):
-        raise SystemExit("Pass four decimal components, e.g. 1.0.2.0.")
+        raise SystemExit("Pass four decimal components, e.g. 1.1.0.0.")
     new=tuple(map(int,value.split(".")))
     f=root/"manifest.template.json"
     manifest=json.loads(f.read_text(encoding="utf-8-sig"))
@@ -38,5 +38,5 @@ def main(value):
     print("Update the feature description in README.md, CHANGELOG.md, docs/Verlauf.md, illustrations and all guides. Run both source checks.")
 
 if __name__=="__main__":
-    if len(sys.argv)!=2: raise SystemExit("python tools/set_version.py 1.0.2.0")
+    if len(sys.argv)!=2: raise SystemExit("python tools/set_version.py 1.1.0.0")
     main(sys.argv[1])

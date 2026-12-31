@@ -203,6 +203,13 @@ namespace NINA.Dome3D.Classes {
 
         internal static double PierNorthSouthOffset(double tilt) => 190*Math.Cos(tilt*Math.PI/180);
 
+        // Centre of the foot relative to the pivot, shared with the roof preview.
+        internal static double PierFootY(RigSettings s) {
+            if (!(s.Arm>0)) return PierNorthSouthOffset(s.Tilt);
+            double angle=s.Tilt*Math.PI/180;
+            return (s.Arm+s.Rise)*Math.Cos(angle)+s.Height*Math.Sin(angle);
+        }
+
         // Automatic base width: tapered, or uniform for a leaning column.
         internal static double BaseWidth(RigSettings s) =>
             s.Foot>0 ? s.Foot : s.Arm>0 ? s.Top : s.Top+200*(s.Height-72)/928;
@@ -413,7 +420,7 @@ namespace NINA.Dome3D.Classes {
             // trunnions, 190 mm behind the intersection along the polar axis.
             double angle=s.Tilt*Math.PI/180;
             bool bent=s.Arm>0;
-            double pierY=bent ? (s.Arm+s.Rise)*Math.Cos(angle)+s.Height*Math.Sin(angle) : PierNorthSouthOffset(s.Tilt);
+            double pierY=PierFootY(s);
             double hubZ=190*Math.Sin(angle);
             double forkScale=(s.Rise+hubZ-44)/126;
             var tilt=new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(1,0,0),s.Tilt));

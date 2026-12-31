@@ -1,4 +1,4 @@
-# Dome3D 1.0.2.0
+# Dome3D 1.1.0.0
 
 - Show a building with a roll-off roof instead of the dome. Set its size, wall height, roll direction and maximum opening. Choose a gable, tilted or flat roof and adjust the track with its outriggers.
 - Shift the pier from the centre of the building, along and across the roll direction.
