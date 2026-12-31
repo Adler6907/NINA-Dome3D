@@ -24,7 +24,7 @@ This is a visual aid. Never infer mechanical clearance or safe operation from th
 
 ## Offline preview
 
-Open **Plugins → Dome3D → Settings** without connecting any device. Expand the model, pier, dome, orientation or display section. The 3D view uses the same scene builders and viewport as Imaging. The left column scrolls independently. In a narrow settings area the preview moves above the controls.
+Open **Plugins → Dome3D → Settings** without connecting any device. Expand the model, side-by-side, piggyback, pier, dome, orientation or display section. The 3D view uses the same scene builders and viewport as Imaging. The left column scrolls independently. In a narrow settings area the preview moves above the controls.
 
 Valid drafts are previewed while dragging or typing. The original profile bindings still own commits. The camera, dome visibility, simulated azimuth and shutter selector in the preview are temporary. Orbit and zoom as in Imaging. **Reset view** restores automatic framing. The preview always shows a simulated telescope pose. It never follows live pointing or sends hardware commands.
 
@@ -42,7 +42,9 @@ The optics menu offers a generic telescope, Newtonian reflector, refractor, clos
 
 | Setting in mm | Default | Meaning |
 | --- | ---: | --- |
-| Tube length and diameter | 0 | Use the model dimensions. Length now excludes the 245 mm imaging train. |
+| Tube length and diameter | 0 | Use the model dimensions. Length excludes the imaging train. |
+| Shift on saddle | 0 | Moves the telescope along the saddle (−1000 to 1000 mm). Positive is towards the front. |
+| Image train length | 245 | Tube end to the back of the camera, with focuser, filter wheel and adapters (100–2000 mm). A longer train extends the drawtube. The camera keeps its size. |
 | Pier height | 1000 | Floor to top of plate including the 72 mm levelling assembly. Use 0 for automatic sizing. |
 | Upper width | 300 | Nominal flat-to-flat size of the octagonal body. The circular top plate is 290 mm at this setting. |
 | Base width | 0 | Compute the taper. About 500 mm for the default pier. A positive width overrides the calculation. |
@@ -56,6 +58,25 @@ The optics menu offers a generic telescope, Newtonian reflector, refractor, clos
 The connected dome profile supplies the horizontal pier placement, pivot height and GEM axis offset for visualization. The local polar-axis displacement is compensated so that zero horizontal offsets centre the pier on the compass at any polar altitude. The dome, compass and grid always share Z=0. An explicit pier height always takes precedence. Only height 0 enables automatic sizing from wall height plus vertical offset minus mount rise (limited to 300–5000 mm); without valid calibration automatic height uses 1000 mm. In manual mode the displayed pivot height is pier height plus mount rise, so it may differ from the NINA vertical offset. Telescope dimensions remain available offline.
 
 Existing profile keys and the plugin identifier are preserved. If you previously compensated for an attached camera in your tube length, enter just the length of the tube or reset that value to 0.
+
+### Side-by-side telescopes
+
+Open **Side-by-side telescopes** in the settings and tick the option to show a second telescope, for example an RC and an APO, on a common plate. It is off by default. The second telescope has its own optical design, colour, tube length, tube diameter, camera diameter, shift on the saddle and image train length. The model section still describes the main telescope.
+
+| Setting in mm | Default | Meaning |
+| --- | ---: | --- |
+| Main telescope from DEC axis | 150 | DEC axis to the centre of the main tube (0–2000 mm). |
+| Second telescope from DEC axis | 270 | DEC axis to the centre of the second tube, on the opposite side (0–2000 mm). |
+
+Seen from the cameras with the plate below, the main telescope is on the left and the second on the right. **Swap sides** exchanges them. Both saddles stand on the same plane, so tubes of different diameters have their axes at different heights. The GEM axis length of the N.I.N.A. profile, if set, locates the axis of the main telescope and includes the plate. The two distances replace the lateral offset of the profile in the display only. Dome slaving in N.I.N.A. keeps using its own values.
+
+The preview shows the gap between the two drawn tubes and flags an overlap. It includes the rings and dew shield of the model, which add to the entered tube diameter, but not cameras and focusers. It is an estimate, not a clearance check. The plate has a fixed depth of 306 mm and thickness of 60 mm, and its width follows the two distances.
+
+### Piggyback telescope
+
+Open **Piggyback telescope** and tick the option to carry another telescope on top of the main one, for example a guide scope. It is off by default and works with a single telescope or a side-by-side setup. With side-by-side telescopes, **On the second telescope** puts it on the other tube instead. It has its own optical design, colour, tube length, tube diameter, camera diameter, shift and image train length.
+
+It sits on a saddle that clears the rings and rails of the telescope below and moves with it. The shift is relative to that telescope. The camera of a Newtonian points in the same direction, so shift the piggyback telescope back to clear it. The gap in the preview also covers the piggyback telescope and the tube next to it.
 
 ### Bent pier
 

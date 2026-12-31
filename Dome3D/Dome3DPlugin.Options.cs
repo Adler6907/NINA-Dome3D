@@ -1,6 +1,7 @@
 ﻿// Dome3D 0.0.3.7 - profile-specific appearance and model dimensions.
 using System;
 using System.Windows.Media;
+using NINA.Dome3D.Helpers;
 using NINA.Profile;
 using NINA.Profile.Interfaces;
 namespace NINA.Dome3D {
@@ -24,6 +25,29 @@ namespace NINA.Dome3D {
         internal const string DomeShutterOpacity = "DomeShutterOpacity";
         internal const string DomeOtaLength = "DomeOtaLength";
         internal const string DomeOtaDiameter = "DomeOtaDiameter";
+        internal const string DomeSideBySide = "DomeSideBySide";
+        internal const string DomeSideSwap = "DomeSideSwap";
+        internal const string DomeOta2Style = "DomeOta2Style";
+        internal const string DomeOta2Color = "DomeOta2Color";
+        internal const string DomeOtaOffset = "DomeOtaOffset";
+        internal const string DomeOta2Offset = "DomeOta2Offset";
+        internal const string DomeOta2Length = "DomeOta2Length";
+        internal const string DomeOta2Diameter = "DomeOta2Diameter";
+        internal const string DomeOta2Camera = "DomeOta2Camera";
+        internal const string DomeOtaShift = "DomeOtaShift";
+        internal const string DomeTrainLength = "DomeTrainLength";
+        internal const string DomeOta2Shift = "DomeOta2Shift";
+        internal const string DomeOta2Train = "DomeOta2Train";
+        internal const string DomePiggyback = "DomePiggyback";
+        internal const string DomePiggyOnSecond = "DomePiggyOnSecond";
+        internal const string DomePiggyStyle = "DomePiggyStyle";
+        internal const string DomePiggyColor = "DomePiggyColor";
+        internal const string DomePiggyLength = "DomePiggyLength";
+        internal const string DomePiggyDiameter = "DomePiggyDiameter";
+        internal const string DomePiggyCamera = "DomePiggyCamera";
+        internal const string DomePiggyShift = "DomePiggyShift";
+        internal const string DomePiggyTrain = "DomePiggyTrain";
+        internal static readonly Color DefaultSecondColor = Colors.White;
         internal const string DomeShowStatus = "DomeShowStatus";
         internal const string DomeShowCardinals = "DomeShowCardinals";
         internal const string DomeShowAzimuthTicks = "DomeShowAzimuthTicks";
@@ -149,6 +173,124 @@ namespace NINA.Dome3D {
             get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOtaDiameter, 0);
             set => SetDomeOption(DomePreviewOptions.DomeOtaDiameter, value, 0, 10000);
         }
+        public bool DomeSideBySide {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeSideBySide, false);
+            set {
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomeSideBySide, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public bool DomeSideSwap {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeSideSwap, false);
+            set {
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomeSideSwap, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public Model3DType DomeOta2Style {
+            get => _pluginOptions.GetValueEnum(DomePreviewOptions.DomeOta2Style, Model3DType.Refractor);
+            set {
+                _pluginOptions.SetValueEnum(DomePreviewOptions.DomeOta2Style, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public double DomeOtaOffset {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOtaOffset, 150);
+            set => SetDomeOption(DomePreviewOptions.DomeOtaOffset, value, 0, 2000);
+        }
+
+        public double DomeOta2Offset {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOta2Offset, 270);
+            set => SetDomeOption(DomePreviewOptions.DomeOta2Offset, value, 0, 2000);
+        }
+
+        public double DomeOta2Length {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOta2Length, 0);
+            set => SetDomeOption(DomePreviewOptions.DomeOta2Length, value, 0, 10000);
+        }
+
+        public double DomeOta2Diameter {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOta2Diameter, 0);
+            set => SetDomeOption(DomePreviewOptions.DomeOta2Diameter, value, 0, 10000);
+        }
+
+        public double DomeOta2Camera {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOta2Camera, 110);
+            set => SetDomeOption(DomePreviewOptions.DomeOta2Camera, value, 40, 220);
+        }
+
+        public double DomeOtaShift {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOtaShift, 0);
+            set => SetDomeOption(DomePreviewOptions.DomeOtaShift, value, -1000, 1000);
+        }
+
+        public double DomeTrainLength {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeTrainLength, 245);
+            set => SetDomeOption(DomePreviewOptions.DomeTrainLength, value, 100, 2000);
+        }
+
+        public double DomeOta2Shift {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOta2Shift, 0);
+            set => SetDomeOption(DomePreviewOptions.DomeOta2Shift, value, -1000, 1000);
+        }
+
+        public double DomeOta2Train {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOta2Train, 245);
+            set => SetDomeOption(DomePreviewOptions.DomeOta2Train, value, 100, 2000);
+        }
+
+        public bool DomePiggyback {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomePiggyback, false);
+            set {
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomePiggyback, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public bool DomePiggyOnSecond {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomePiggyOnSecond, false);
+            set {
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomePiggyOnSecond, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public Model3DType DomePiggyStyle {
+            get => _pluginOptions.GetValueEnum(DomePreviewOptions.DomePiggyStyle, Model3DType.Refractor);
+            set {
+                _pluginOptions.SetValueEnum(DomePreviewOptions.DomePiggyStyle, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public double DomePiggyLength {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePiggyLength, 0);
+            set => SetDomeOption(DomePreviewOptions.DomePiggyLength, value, 0, 10000);
+        }
+
+        public double DomePiggyDiameter {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePiggyDiameter, 0);
+            set => SetDomeOption(DomePreviewOptions.DomePiggyDiameter, value, 0, 10000);
+        }
+
+        public double DomePiggyCamera {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePiggyCamera, 110);
+            set => SetDomeOption(DomePreviewOptions.DomePiggyCamera, value, 40, 220);
+        }
+
+        public double DomePiggyShift {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePiggyShift, 0);
+            set => SetDomeOption(DomePreviewOptions.DomePiggyShift, value, -1000, 1000);
+        }
+
+        public double DomePiggyTrain {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePiggyTrain, 245);
+            set => SetDomeOption(DomePreviewOptions.DomePiggyTrain, value, 100, 2000);
+        }
+
         public bool DomeShowStatus {
             get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeShowStatus, true);
             set {
@@ -228,6 +370,28 @@ namespace NINA.Dome3D {
             RaisePropertyChanged(nameof(DomeShutterOpacity));
             RaisePropertyChanged(nameof(DomeOtaLength));
             RaisePropertyChanged(nameof(DomeOtaDiameter));
+            RaisePropertyChanged(nameof(DomeSideBySide));
+            RaisePropertyChanged(nameof(DomeSideSwap));
+            RaisePropertyChanged(nameof(DomeOta2Style));
+            RaisePropertyChanged(nameof(DomeOtaOffset));
+            RaisePropertyChanged(nameof(DomeOta2Offset));
+            RaisePropertyChanged(nameof(DomeOta2Length));
+            RaisePropertyChanged(nameof(DomeOta2Diameter));
+            RaisePropertyChanged(nameof(DomeOta2Camera));
+            RaisePropertyChanged(nameof(DomeOtaShift));
+            RaisePropertyChanged(nameof(DomeTrainLength));
+            RaisePropertyChanged(nameof(DomeOta2Shift));
+            RaisePropertyChanged(nameof(DomeOta2Train));
+            NotifySecondColorChanged();
+            RaisePropertyChanged(nameof(DomePiggyback));
+            RaisePropertyChanged(nameof(DomePiggyOnSecond));
+            RaisePropertyChanged(nameof(DomePiggyStyle));
+            RaisePropertyChanged(nameof(DomePiggyLength));
+            RaisePropertyChanged(nameof(DomePiggyDiameter));
+            RaisePropertyChanged(nameof(DomePiggyCamera));
+            RaisePropertyChanged(nameof(DomePiggyShift));
+            RaisePropertyChanged(nameof(DomePiggyTrain));
+            NotifyPiggyColorChanged();
         }
     }
 }

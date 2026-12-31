@@ -43,6 +43,12 @@ internal static class Program {
                 spec with { Round=true, Arm=860, ArmWidth=265, Tilt=-47 },
                 spec with { Arm=600, ArmWidth=240, Tilt=-47 },
                 spec with { Arm=300, ArmWidth=160, Tilt=0, Top=600, Height=300, Rise=260 },
+                spec with { Side=SideTube.Place(Path.Combine(dir,"Refractor.obj"),Colors.White,0,0,110,150,270,false) },
+                spec with { Diameter=565, Length=1100, Axis=700, Lateral=20, Side=SideTube.Place(Path.Combine(dir,"Reflector.obj"),Colors.Navy,900,225,90,146,269,true) },
+                spec with { Shift=-180, Train=600, Side=SideTube.Place(Path.Combine(dir,"Refractor.obj"),Colors.White,0,0,110,150,270,false,220,150) },
+                spec with { Piggy=new PiggyTube(Path.Combine(dir,"Refractor.obj"),Colors.White,400,80,90,-60,200) },
+                spec with { Shift=50, Side=SideTube.Place(Path.Combine(dir,"Refractor.obj"),Colors.White,0,0,110,150,270,false,-80),
+                    Piggy=new PiggyTube(Path.Combine(dir,name+".obj"),Colors.Navy,0,0,110,0,245,true) },
                 spec with { Arm=1500, ArmWidth=300, Tilt=-65, Height=1500, Rise=650 },
                 spec
             }) {
@@ -60,6 +66,38 @@ internal static class Program {
                 if(Math.Abs(rig.Stand.Bounds.Z+EquipmentScene.PivotHeight(setup.Height,setup.Rise,setup.Arm,setup.Tilt))>.01)
                     throw new Exception("Unexpected pier foot height for "+name);
                 ++count;
+            }
+        }
+        // RC 565 mm and APO 225 mm on a common plate: both rest on the same
+        // plane. The axes are 415 mm apart sideways and 229 mm in height.
+        var pair=new RigSettings(1000,300,0,330,110,1100,565,700,0,-47,Colors.Red,Colors.Teal,
+            Path.Combine(dir,"RitcheyChretien.obj"),
+            Side:SideTube.Place(Path.Combine(dir,"SchmidtCassegrain.obj"),Colors.White,900,225,110,146,269,false));
+        double gap=scene.TubeGap(pair);
+        if(gap<68 || gap>76) throw new Exception("Unexpected tube gap "+gap);
+        if(scene.TubeGap(pair with { Side=pair.Side.Value with { X=-100 } })>=0) throw new Exception("Missed overlap");
+        var both=scene.Build(pair).Tube.Bounds;
+        if(Math.Abs(both.X+269+112.5)>4 || Math.Abs(both.X+both.SizeX-146-282.5)>4)
+            throw new Exception("Unexpected side-by-side extent "+both);
+        // A piggyback telescope raises the top and never widens the check
+        // against the tube that carries it.
+        var rider=new PiggyTube(Path.Combine(dir,"Refractor.obj"),Colors.White,400,100,90);
+        if(!double.IsPositiveInfinity(scene.TubeGap(pair with { Side=null, Piggy=rider }))) throw new Exception("Unexpected single gap");
+        if(Math.Abs(scene.TubeGap(pair with { Piggy=rider })-gap)>1e-6) throw new Exception("Unexpected piggyback gap");
+        if(scene.TubeGap(pair with { Piggy=rider with { OnSecond=true, Diameter=300 } })>=gap) throw new Exception("Missed piggyback neighbour");
+        var carried=scene.Build(pair with { Piggy=rider }).Tube.Bounds;
+        if(carried.Z+carried.SizeZ<both.Z+both.SizeZ+100 || Math.Abs(carried.X-both.X)>.01) throw new Exception("Unexpected piggyback position");
+        // The shift moves the telescope only. A longer train moves the camera
+        // back by the difference and leaves the front of the tube in place.
+        foreach (var name in new[]{"Refractor","Reflector"}) {
+            var plain=new RigSettings(1000,300,0,330,110,0,0,0,0,-47,Colors.Red,Colors.Teal,Path.Combine(dir,name+".obj"));
+            var start=scene.Build(plain).Tube.Bounds;
+            var moved=scene.Build(plain with { Shift=150 }).Tube.Bounds;
+            if(Math.Abs(moved.Y-start.Y+150)>.01) throw new Exception("Unexpected shift for "+name);
+            foreach (double train in new[]{100.0,245,700}) {
+                var b=scene.Build(plain with { Train=train }).Tube.Bounds;
+                double back=name=="Reflector" ? b.Z+b.SizeZ-start.Z-start.SizeZ : b.Y+b.SizeY-start.Y-start.SizeY;
+                if(Math.Abs(b.Y-start.Y)>.01 || Math.Abs(back-train+245)>.01) throw new Exception("Unexpected train for "+name+" "+back);
             }
         }
         Console.WriteLine($"Passed {count} WPF equipment assemblies.");

@@ -59,12 +59,38 @@ namespace NINA.Dome3D.TelescopeModel {
                 ? PreviewValue(DomePreviewOptions.DomePierArm,600,300,3000) : 0;
             double armWidth=PreviewValue(DomePreviewOptions.DomePierArmWidth,240,160,600);
             var (height,pivot,axis,lateral)=PreviewMountGeometry.Place(_mountCalibration,requested,rise,tilt,arm);
+            SideTube? side=null;
+            if (_pluginOptions.GetValueBoolean(DomePreviewOptions.DomeSideBySide,false))
+                side=SideTube.Place(
+                    ModelFiles.GetModelFile(_pluginOptions.GetValueEnum(DomePreviewOptions.DomeOta2Style,Model3DType.Refractor)),
+                    _pluginOptions.GetValueColor(DomePreviewOptions.DomeOta2Color,DomePreviewOptions.DefaultSecondColor),
+                    PreviewValue(DomePreviewOptions.DomeOta2Length,0,0,10000),
+                    PreviewValue(DomePreviewOptions.DomeOta2Diameter,0,0,10000),
+                    PreviewValue(DomePreviewOptions.DomeOta2Camera,110,40,220),
+                    PreviewValue(DomePreviewOptions.DomeOtaOffset,150,0,2000),
+                    PreviewValue(DomePreviewOptions.DomeOta2Offset,270,0,2000),
+                    _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeSideSwap,false),
+                    PreviewValue(DomePreviewOptions.DomeOta2Shift,0,-1000,1000),
+                    PreviewValue(DomePreviewOptions.DomeOta2Train,245,100,2000));
+            PiggyTube? piggy=null;
+            if (_pluginOptions.GetValueBoolean(DomePreviewOptions.DomePiggyback,false))
+                piggy=new PiggyTube(
+                    ModelFiles.GetModelFile(_pluginOptions.GetValueEnum(DomePreviewOptions.DomePiggyStyle,Model3DType.Refractor)),
+                    _pluginOptions.GetValueColor(DomePreviewOptions.DomePiggyColor,DomePreviewOptions.DefaultSecondColor),
+                    PreviewValue(DomePreviewOptions.DomePiggyLength,0,0,10000),
+                    PreviewValue(DomePreviewOptions.DomePiggyDiameter,0,0,10000),
+                    PreviewValue(DomePreviewOptions.DomePiggyCamera,110,40,220),
+                    PreviewValue(DomePreviewOptions.DomePiggyShift,0,-1000,1000),
+                    PreviewValue(DomePreviewOptions.DomePiggyTrain,245,100,2000),
+                    _pluginOptions.GetValueBoolean(DomePreviewOptions.DomePiggyOnSecond,false));
             var settings=new RigSettings(height,top,foot>=240 ? foot : 0,rise,
                 PreviewValue(DomePreviewOptions.DomeCameraDiameter,110,40,220),
                 PreviewValue(DomePreviewOptions.DomeOtaLength,0,0,10000),
                 PreviewValue(DomePreviewOptions.DomeOtaDiameter,0,0,10000),
                 axis,lateral,tilt,paint,pierPaint,ModelFiles.GetModelFile(style),arm,armWidth,
-                _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoundPier,false));
+                _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoundPier,false),side,
+                PreviewValue(DomePreviewOptions.DomeOtaShift,0,-1000,1000),
+                PreviewValue(DomePreviewOptions.DomeTrainLength,245,100,2000),piggy);
             // Dome, compass and grid share the fixed floor at Z=0.
             double ground=0;
             if (MountTranslation!=pivot) {

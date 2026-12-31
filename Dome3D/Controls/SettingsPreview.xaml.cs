@@ -168,6 +168,26 @@ namespace NINA.Dome3D.Controls {
             double tilt=-polar+Number(nameof(p.ZOffset),p.ZOffset,double.MinValue,double.MaxValue)%360;
             double arm=p.DomeBentPier ? Number(nameof(p.DomePierArm),p.DomePierArm,300,3000) : 0;
             var layout=PreviewMountGeometry.Place(m,requested,rise,tilt,arm);
+            SideTube? side=null;
+            if (p.DomeSideBySide)
+                side=SideTube.Place(ModelFiles.GetModelFile(p.DomeOta2Style),
+                    Paint(nameof(p.DomeOta2Hex),p.DomeOta2Color),
+                    Number(nameof(p.DomeOta2Length),p.DomeOta2Length,0,10000),
+                    Number(nameof(p.DomeOta2Diameter),p.DomeOta2Diameter,0,10000),
+                    Number(nameof(p.DomeOta2Camera),p.DomeOta2Camera,40,220),
+                    Number(nameof(p.DomeOtaOffset),p.DomeOtaOffset,0,2000),
+                    Number(nameof(p.DomeOta2Offset),p.DomeOta2Offset,0,2000),p.DomeSideSwap,
+                    Number(nameof(p.DomeOta2Shift),p.DomeOta2Shift,-1000,1000),
+                    Number(nameof(p.DomeOta2Train),p.DomeOta2Train,100,2000));
+            PiggyTube? piggy=null;
+            if (p.DomePiggyback)
+                piggy=new PiggyTube(ModelFiles.GetModelFile(p.DomePiggyStyle),
+                    Paint(nameof(p.DomePiggyHex),p.DomePiggyColor),
+                    Number(nameof(p.DomePiggyLength),p.DomePiggyLength,0,10000),
+                    Number(nameof(p.DomePiggyDiameter),p.DomePiggyDiameter,0,10000),
+                    Number(nameof(p.DomePiggyCamera),p.DomePiggyCamera,40,220),
+                    Number(nameof(p.DomePiggyShift),p.DomePiggyShift,-1000,1000),
+                    Number(nameof(p.DomePiggyTrain),p.DomePiggyTrain,100,2000),p.DomePiggyOnSecond);
             var rig=new RigSettings(layout.Height,
                 Number(nameof(p.DomePierTop),p.DomePierTop,240,600),
                 Number(nameof(p.DomePierFoot),p.DomePierFoot,240,2000,true),rise,
@@ -176,7 +196,9 @@ namespace NINA.Dome3D.Controls {
                 Number(nameof(p.DomeOtaDiameter),p.DomeOtaDiameter,0,10000),
                 layout.Axis,layout.Lateral,tilt,Paint(nameof(p.DomeTubeHex),p.ModelColor),
                 Paint(nameof(p.DomePierHex),p.DomePierColor),ModelFiles.GetModelFile(p.OTAStyle),
-                arm,Number(nameof(p.DomePierArmWidth),p.DomePierArmWidth,160,600),p.DomeRoundPier);
+                arm,Number(nameof(p.DomePierArmWidth),p.DomePierArmWidth,160,600),p.DomeRoundPier,side,
+                Number(nameof(p.DomeOtaShift),p.DomeOtaShift,-1000,1000),
+                Number(nameof(p.DomeTrainLength),p.DomeTrainLength,100,2000),piggy);
             double x=-52+Number(nameof(p.XOffset),p.XOffset,double.MinValue,double.MaxValue)%360;
             double y=45+Number(nameof(p.YOffset),p.YOffset,double.MinValue,double.MaxValue)%360;
             if (p.DomeShowGroundCompass && (compass==null || southern!=south)) {
@@ -198,6 +220,10 @@ namespace NINA.Dome3D.Controls {
             Note.Text=text["Radius"]+" "+Mm(radius)+(exampleRadius ? " ("+text["Default"]+")" : "")+
                 "   ·   "+text["PierHeight"]+" "+Mm(rig.Height)+"   ·   "+text["PierFoot"]+" "+Mm(foot);
             if (arm>0) Note.Text+="   ·   "+text["PivotHeight"]+" "+Mm(layout.Pivot.Z);
+            if (side.HasValue) {
+                double gap=scene.TubeGap(rig);
+                Note.Text+="   ·   "+(gap<0 ? text.InvalidField("TubeGap") : text["TubeGap"])+" "+Mm(gap);
+            }
             if (invalidSlit && show) Note.Text+="   ·   "+text.InvalidField("SlitWidth")+" → "+Mm(slit);
             if (!exampleRadius && !m.HasValue) Note.Text+="   ·   "+text.InvalidField("Geometry");
         }

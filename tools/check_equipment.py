@@ -105,7 +105,10 @@ def main():
     view=(root/'Options.xaml').read_text(encoding='utf-8-sig')
     options=(root/'Dome3DPlugin.Options.cs').read_text(encoding='utf-8-sig')
     rig=(root/'TelescopeModel/DomeModelVM.Mount.cs').read_text(encoding='utf-8-sig')
-    for field in ('PierHeight','PierTop','PierFoot','MountRise','CameraDiameter','PierArm','PierArmWidth'):
+    for field in ('PierHeight','PierTop','PierFoot','MountRise','CameraDiameter','PierArm','PierArmWidth',
+                  'OtaOffset','Ota2Offset','Ota2Length','Ota2Diameter','Ota2Camera',
+                  'OtaShift','TrainLength','Ota2Shift','Ota2Train',
+                  'PiggyLength','PiggyDiameter','PiggyCamera','PiggyShift','PiggyTrain'):
         assert 'Binding Dome'+field+',' in view
         assert 'public double Dome'+field in options
         assert 'nameof(Dome'+field+')' in options and 'DomePreviewOptions.Dome'+field in rig
@@ -119,7 +122,13 @@ def main():
         'DomePierTop':(240,600,5), 'DomePierFoot':(240,2000,10),
         'DomeMountRise':(260,650,5), 'DomeCameraDiameter':(40,220,1),
         'DomePierArm':(300,3000,10), 'DomePierArmWidth':(160,600,5),
-        'DomeWallLetterHeight':(10,5000,5)
+        'DomeWallLetterHeight':(10,5000,5),
+        'DomeOtaOffset':(0,2000,5), 'DomeOta2Offset':(0,2000,5), 'DomeOta2Length':(0,10000,10),
+        'DomeOta2Diameter':(0,10000,5), 'DomeOta2Camera':(40,220,1),
+        'DomeOtaShift':(-1000,1000,5), 'DomeOta2Shift':(-1000,1000,5),
+        'DomeTrainLength':(100,2000,5), 'DomeOta2Train':(100,2000,5),
+        'DomePiggyLength':(0,10000,10), 'DomePiggyDiameter':(0,10000,5), 'DomePiggyCamera':(40,220,1),
+        'DomePiggyShift':(-1000,1000,5), 'DomePiggyTrain':(100,2000,5)
     }
     template=ET.fromstring(view)
     xname='{http://schemas.microsoft.com/winfx/2006/xaml}Name'
@@ -144,7 +153,9 @@ def main():
     viewport=(root/'Controls/HelixViewport3D.xaml').read_text(encoding='utf-8-sig')
     assert 'BoxVisual3D' not in viewport and 'DomeGroundCompass' in viewport and 'GridLinesVisual3D' in viewport
     # Offline settings share the viewport with Imaging but use a separate camera.
-    assert sum(e.tag.endswith('}Expander') for e in template.iter())==5
+    # The N.I.N.A. toggle style does not show the content of a check box.
+    assert not any(e.get('Content') for e in template.iter() if e.tag.endswith('}CheckBox'))
+    assert sum(e.tag.endswith('}Expander') for e in template.iter())==7
     preview=(root/'Controls/SettingsPreview.xaml.cs').read_text(encoding='utf-8-sig')
     page=(root/'Controls/SettingsPreview.xaml').read_text(encoding='utf-8-sig')
     model=(root/'Models/SettingsScene.cs').read_text(encoding='utf-8-sig')
@@ -153,11 +164,13 @@ def main():
         prop=box.get('Text').split()[1].split(',')[0]
         assert 'nameof(p.'+prop+')' in preview,prop
     for key in ('DomeShowStatus','DomeShowCardinals','DomeShowAzimuthTicks',
-                'DomeShowGroundCompass','DomeWallFontFamily','OTAStyle','DomeBentPier','DomeRoundPier'):
+                'DomeShowGroundCompass','DomeWallFontFamily','OTAStyle','DomeBentPier','DomeRoundPier',
+                'DomeSideBySide','DomeSideSwap','DomeOta2Style',
+                'DomePiggyback','DomePiggyOnSecond','DomePiggyStyle'):
         assert 'p.'+key in preview,key
     for key in re.findall(r'[{]Binding (\w+)',viewport):
         assert re.search(r'public [\w<>]+ '+key+r'\b',model),key
     for method in ('RegisterConsumer','SetValueString','SetValueDouble','SetValueBoolean','SetValueColor','GetInfo('):
         assert method not in preview+model
-    print('Passed dimensions, profiles, XML, 36 language rows, 19 slider pairs, compass and preview bindings.')
+    print('Passed dimensions, profiles, XML, 36 language rows, 33 slider pairs, compass and preview bindings.')
 if __name__=='__main__': main()
