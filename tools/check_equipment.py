@@ -122,7 +122,7 @@ def main():
         assert 'nameof(Dome'+field+')' in options and 'DomePreviewOptions.Dome'+field in rig
     dome=(root/'TelescopeModel/DomeModelVM.Dome.cs').read_text(encoding='utf-8-sig')
     for field in ('Length','Width','Wall','Azimuth','Travel','Pitch','Side','Overhang','Thickness',
-                  'TrackLength','Posts','Beam','Form','Turned','Reversed','Track'):
+                  'TrackLength','Posts','Beam','PierAlong','PierAcross','Form','Turned','Reversed','Track'):
         assert 'nameof(DomeRoof'+field+')' in options and 'DomePreviewOptions.DomeRoof'+field+',' in dome
     # Match each numeric field with exactly one slider and the intended range.
     expected={
@@ -151,8 +151,11 @@ def main():
         'DomeRoofTrackLength':(0,20000,10),
         'DomeRoofPosts':(0,10,1),
         'DomeRoofBeam':(40,400,5),
+        'DomeRoofPierAlong':(-10000,10000,10), 'DomeRoofPierAcross':(-10000,10000,10),
         'DomePiggyLength':(0,10000,10), 'DomePiggyDiameter':(0,10000,5), 'DomePiggyCamera':(40,220,1),
-        'DomePiggyShift':(-1000,1000,5), 'DomePiggyTrain':(100,2000,5)
+        'DomePiggyShift':(-1000,1000,5), 'DomePiggyTrain':(100,2000,5),
+        'DomeAperture':(0,3000,1), 'DomeOta2Aperture':(0,3000,1), 'DomePiggyAperture':(0,3000,1),
+        'DomeField':(0,60,.5), 'DomeOta2Field':(0,60,.5), 'DomePiggyField':(0,60,.5)
     }
     template=ET.fromstring(view)
     xname='{http://schemas.microsoft.com/winfx/2006/xaml}Name'
@@ -167,9 +170,9 @@ def main():
         assert slider.get('Grid.Row')==box.get('Grid.Row')
         zero=slider.get('ZeroAtMinimum')=='True'
         assert zero==(key in ('DomePierHeight','DomePierFoot'))
-        lower,upper,step=(int(slider.get(k)) for k in ('Minimum','Maximum','TickFrequency'))
+        lower,upper,step=(float(slider.get(k)) for k in ('Minimum','Maximum','TickFrequency'))
         assert (lower+zero*step,upper,step)==expected.pop(key)
-        assert (upper-lower)%step==0 and int(slider.get('SmallChange'))==step
+        assert (upper-lower)%step==0 and float(slider.get('SmallChange'))==step
     assert not fields and not expected
     assert 'DomePierColor' in rig and 'NotifyPierColorChanged()' in options
     assert 'PierColour' in keys and 'PierColor_Click' in view and 'DomePierHex' in view
@@ -184,8 +187,14 @@ def main():
     page=(root/'Controls/SettingsPreview.xaml').read_text(encoding='utf-8-sig')
     model=(root/'Models/SettingsScene.cs').read_text(encoding='utf-8-sig')
     assert '<local:HelixViewport3D' in page and 'SceneView.DataContext=scene' in preview
+    views=(root/'TelescopeModel/DomeModelVM.View.cs').read_text(encoding='utf-8-sig')
     for box in (e for e in template.iter() if e.tag.endswith('}TextBox')):
         prop=box.get('Text').split()[1].split(',')[0]
+        # Aperture and field only affect the telescope view in Imaging.
+        assert 'RaisePropertyChanged(nameof('+prop+'))' in options or prop.endswith('Offset') or prop.endswith('Hex'),prop
+        if re.fullmatch(r'Dome(Ota2|Piggy)?(Aperture|Field)',prop):
+            assert 'DomePreviewOptions.'+prop in views,prop
+            continue
         assert 'nameof(p.'+prop+')' in preview,prop
     for key in ('DomeShowStatus','DomeShowCardinals','DomeShowAzimuthTicks',
                 'DomeShowGroundCompass','DomeWallFontFamily','OTAStyle','DomeBentPier','DomeRoundPier',
@@ -193,9 +202,14 @@ def main():
                 'DomePiggyback','DomePiggyOnSecond','DomePiggyStyle',
                 'DomeRollOffRoof','DomeRoofForm','DomeRoofTurned','DomeRoofReversed','DomeRoofTrack'):
         assert 'p.'+key in preview,key
+    # The panel around the viewport binds to the Imaging view model only.
+    imaging=''.join(f.read_text(encoding='utf-8-sig') for f in sorted((root/'TelescopeModel').glob('*.cs')))
+    panel=(root/'TelescopeModel/DataTemplate.xaml').read_text(encoding='utf-8-sig')
+    for key in re.findall(r'[{]Binding (\w+)',panel):
+        assert re.search(r'public [\w<>]+ '+key+r'\b',imaging) or re.search(r'record \w+\([^)]*\b'+key+r'\b',imaging),key
     for key in re.findall(r'[{]Binding (\w+)',viewport):
         assert re.search(r'public [\w<>]+ '+key+r'\b',model),key
     for method in ('RegisterConsumer','SetValueString','SetValueDouble','SetValueBoolean','SetValueColor','GetInfo('):
         assert method not in preview+model
-    print('Passed dimensions, profiles, XML, 36 language rows, 45 slider pairs, compass and preview bindings.')
+    print('Passed dimensions, profiles, XML, 36 language rows, 53 slider pairs, compass and preview bindings.')
 if __name__=='__main__': main()

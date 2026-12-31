@@ -49,7 +49,13 @@ namespace NINA.Dome3D.Classes {
         internal const double DefaultTrain=245;
     }
 
+    // Optical axis of a drawn telescope in the frame of the RA/DEC intersection.
+    // Pupil is the local Y of the lens, corrector plate or primary mirror.
+    internal readonly record struct OpticalAxis(double X, double Z, double Pupil, double Diameter);
+
     internal sealed class EquipmentScene {
+        // Main telescope, then the second and the piggyback one if present.
+        internal IReadOnlyList<OpticalAxis> Axes { get; private set; } = Array.Empty<OpticalAxis>();
         private readonly Dictionary<string,RigAsset> assets = new();
         private readonly Dictionary<string,Material> materials = new();
         private RigAsset Get(string file) {
@@ -303,6 +309,7 @@ namespace NINA.Dome3D.Classes {
             var stand=new Model3DGroup();
             var drive=new Model3DGroup();
             var tube=new Model3DGroup();
+            var axes=new List<OpticalAxis>();
             var pierFinish=Coated(s.PierPaint);
             var d=Telescope(s.Tube).Dimensions;
             double sd=s.Diameter>0 ? s.Diameter/d[0] : 1;
@@ -325,6 +332,11 @@ namespace NINA.Dome3D.Classes {
                 var size=ota.Dimensions;
                 double across=diameter>0 ? diameter/size[0] : 1;
                 double along=length>0 ? length/(size[1]+size[2]) : 1;
+                // Light enters at the front of lens telescopes. On mirror
+                // telescopes the primary at the rear limits the beam.
+                string design=Path.GetFileNameWithoutExtension(file);
+                bool front=design=="Refractor" || design=="SchmidtCassegrain";
+                axes.Add(new OpticalAxis(x,z,(front ? -size[1] : size[2])*along-shift,size[0]*across));
                 materials["Paint"]=new DiffuseMaterial(new SolidColorBrush(paint));
                 materials["Paint"].Freeze();
                 var shell=Map(across,along,across,x,-shift,z);
@@ -457,6 +469,7 @@ namespace NINA.Dome3D.Classes {
                     Add(Loft(48,240,146,s.Rise-18,Math.Max(146,width*.8)),Finish("Graphite"));
             }
             stand.Freeze(); drive.Freeze(); tube.Freeze();
+            Axes=axes;
             return (stand,drive,tube);
         }
     }

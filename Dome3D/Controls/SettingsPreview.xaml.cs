@@ -164,7 +164,9 @@ namespace NINA.Dome3D.Controls {
                 Number(nameof(p.DomeRoofTrackLength),p.DomeRoofTrackLength,0,20000),
                 (int)Math.Round(Number(nameof(p.DomeRoofPosts),p.DomeRoofPosts,0,10)),
                 Number(nameof(p.DomeRoofBeam),p.DomeRoofBeam,40,400),
-                Paint(nameof(p.DomeRoofHex),p.DomeRoofColor));
+                Paint(nameof(p.DomeRoofHex),p.DomeRoofColor),
+                Number(nameof(p.DomeRoofPierAlong),p.DomeRoofPierAlong,-10000,10000),
+                Number(nameof(p.DomeRoofPierAcross),p.DomeRoofPierAcross,-10000,10000));
                 // The building replaces the dome radius of the profile.
                 exampleRadius=false;
                 radius=roof.Value.Reach;
@@ -192,6 +194,7 @@ namespace NINA.Dome3D.Controls {
             double tilt=-polar+Number(nameof(p.ZOffset),p.ZOffset,double.MinValue,double.MaxValue)%360;
             double arm=p.DomeBentPier ? Number(nameof(p.DomePierArm),p.DomePierArm,300,3000) : 0;
             var layout=PreviewMountGeometry.Place(m,requested,rise,tilt,arm);
+            if (roof.HasValue) layout.Pivot+=roof.Value.PierShift(south);
             SideTube? side=null;
             if (p.DomeSideBySide)
                 side=SideTube.Place(ModelFiles.GetModelFile(p.DomeOta2Style),
@@ -254,6 +257,8 @@ namespace NINA.Dome3D.Controls {
             }
             if (rollOff && roof.Value.Track && roof.Value.Outrigger<roof.Value.Travel)
                 Note.Text+="   ·   "+text["RoofTrackLength"]+" < "+text["RoofTravel"];
+            if (rollOff && !roof.Value.PierInside)
+                Note.Text+="   ·   "+text.InvalidField("RoofPierAlong")+" / "+text["RoofPierAcross"];
             if (!rollOff && invalidSlit && show) Note.Text+="   ·   "+text.InvalidField("SlitWidth")+" → "+Mm(slit);
             if (!exampleRadius && !m.HasValue) Note.Text+="   ·   "+text.InvalidField("Geometry");
         }

@@ -21,7 +21,16 @@ namespace NINA.Dome3D.Classes {
         double Azimuth, double Travel,
         // Track with outriggers. A length of 0 follows the maximum opening.
         bool Track, double TrackLength, int Posts, double Beam,
-        Color Paint) {
+        Color Paint,
+        // Pier centre from the centre of the floor plan: in the roll direction
+        // and to the right of it, seen from above.
+        double PierAlong=0, double PierAcross=0) {
+        internal bool PierInside => Math.Abs(PierAlong)<Length/2 && Math.Abs(PierAcross)<Width/2;
+        // The same shift in the scene, where the building is turned to the azimuth.
+        internal Vector3D PierShift(bool south) {
+            double a=(-Azimuth+(south ? 180 : 0))*Math.PI/180;
+            return new Vector3D(PierAlong*Math.Sin(a)-PierAcross*Math.Cos(a),-PierAlong*Math.Cos(a)-PierAcross*Math.Sin(a),0);
+        }
         internal double Slope => Form==RoofType.Flat ? 0 : Math.Tan(Pitch*Math.PI/180);
         internal double Outrigger => TrackLength>0 ? TrackLength : Travel;
         // The rear overhang still covers the interior at the start of the travel.
@@ -38,6 +47,7 @@ namespace NINA.Dome3D.Classes {
         private readonly Model3DGroup sides=new Model3DGroup(), cover=new Model3DGroup();
         private readonly Func<double,Material> paint,openingPaint,closingPaint;
         private (bool,bool)? order;
+        private readonly double[] wallFaces,roofFaces;
 
         internal RoofSettings Settings { get; }
         internal override double FloorRadius => Math.Min(w,l);
@@ -58,6 +68,9 @@ namespace NINA.Dome3D.Classes {
             openingPaint=Tint(appearance.ShutterOpacity,229,164,77);
             closingPaint=Tint(appearance.ShutterOpacity,55,190,85);
             roof.Transform=travel;
+            wallFaces=Faces(WallBand(0,0,h));
+            roofFaces=sides.Children.Concat(cover.Children).Cast<GeometryModel3D>()
+                .Select(m=>(MeshGeometry3D)m.Geometry).Distinct().SelectMany(Faces).ToArray();
 
             // The opaque track comes first, so it shows through all surfaces.
             if (settings.Track) Model.Children.Add(FrontGeometry(TrackMesh(),MaterialFor(255,142,150,158)));
@@ -108,6 +121,48 @@ namespace NINA.Dome3D.Classes {
             Model.Children.Remove(roof);
             Model.Children.Add(next.Item1 ? walls : roof);
             Model.Children.Add(next.Item1 ? roof : walls);
+        }
+
+        // Corner and two edges of every triangle, without WPF objects.
+        private static double[] Faces(MeshGeometry3D mesh) {
+            var list=new List<double>();
+            for (int i=0;i<mesh.TriangleIndices.Count;i+=3) {
+                var a=mesh.Positions[mesh.TriangleIndices[i]];
+                var u=mesh.Positions[mesh.TriangleIndices[i+1]]-a;
+                var v=mesh.Positions[mesh.TriangleIndices[i+2]]-a;
+                list.AddRange(new[]{a.X,a.Y,a.Z,u.X,u.Y,u.Z,v.X,v.Y,v.Z});
+            }
+            return list.ToArray();
+        }
+
+        private static double Nearest(double[] f,double px,double py,double pz,double dx,double dy,double dz) {
+            double best=double.PositiveInfinity;
+            for (int i=0;i<f.Length;i+=9) {
+                double nx=dy*f[i+8]-dz*f[i+7], ny=dz*f[i+6]-dx*f[i+8], nz=dx*f[i+7]-dy*f[i+6];
+                double det=f[i+3]*nx+f[i+4]*ny+f[i+5]*nz;
+                if (Math.Abs(det)<1e-9) continue;
+                double x=px-f[i], y=py-f[i+1], z=pz-f[i+2];
+                double u=(x*nx+y*ny+z*nz)/det;
+                if (u<0 || u>1) continue;
+                double qx=y*f[i+5]-z*f[i+4], qy=z*f[i+3]-x*f[i+5], qz=x*f[i+4]-y*f[i+3];
+                double v=(dx*qx+dy*qy+dz*qz)/det;
+                if (v<0 || u+v>1) continue;
+                double t=(f[i+6]*qx+f[i+7]*qy+f[i+8]*qz)/det;
+                if (t>0 && t<best) best=t;
+            }
+            return best;
+        }
+
+        internal override (string,double) State => (Shutter,travel.OffsetY);
+
+        internal override Obstacle Meet(Point3D p,Vector3D d) {
+            double a=(-Settings.Azimuth+(Appearance.SouthernHemisphere ? 180 : 0))*Math.PI/180;
+            double cos=Math.Cos(a), sin=Math.Sin(a);
+            double x=p.X*cos+p.Y*sin, y=p.Y*cos-p.X*sin, dx=d.X*cos+d.Y*sin, dy=d.Y*cos-d.X*sin;
+            double wall=Nearest(wallFaces,x,y,p.Z,dx,dy,d.Z);
+            double cover=Nearest(roofFaces,x,y-travel.OffsetY,p.Z,dx,dy,d.Z);
+            if (double.IsInfinity(wall) && double.IsInfinity(cover)) return d.Z<0 ? Obstacle.Wall : Obstacle.None;
+            return wall<=cover ? Obstacle.Wall : Obstacle.Cover;
         }
 
         internal override IEnumerable<Point3D> Outline() {

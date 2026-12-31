@@ -31,9 +31,10 @@ namespace NINA.Dome3D.TelescopeModel {
         private static DateTime _lastDebugLog = DateTime.Now;
 
         [ImportingConstructor]
-        public DomeModelVM(ITelescopeMediator telescopeMediator, IProfileService profileService, IDomeMediator domeMediator) : base(profileService) {
+        public DomeModelVM(ITelescopeMediator telescopeMediator, IProfileService profileService, IDomeMediator domeMediator, ICameraMediator cameraMediator) : base(profileService) {
             _telescopeMediator = telescopeMediator;
             _profileService = profileService;
+            _cameraMediator = cameraMediator;
             Title = "Dome3D";
             ImageGeometry = global::NINA.Dome3D.DomeBranding.CreateToolbarIcon();
 
@@ -242,6 +243,7 @@ namespace NINA.Dome3D.TelescopeModel {
             if (double.IsFinite(xPos + XAxisOffset)) XAxis = xPos + XAxisOffset;
             if (double.IsFinite(yPos + YAxisOffset)) YAxis = yPos + YAxisOffset;
             if (deviceInfo.Connected && double.IsFinite(zPos + ZAxisOffset)) ZAxis = zPos + ZAxisOffset;
+            _telescopeConnected = deviceInfo.Connected;
             LoadModel();
 
             var msg = "Device position: ";
@@ -302,7 +304,7 @@ namespace NINA.Dome3D.TelescopeModel {
             var dispatcher=Application.Current?.Dispatcher;
             if (_domeDisposed || dispatcher==null || dispatcher.HasShutdownStarted) return;
             dispatcher.BeginInvoke(new Action(() => {
-                try { UpdateEquipment(force); }
+                try { UpdateEquipment(force); UpdateViews(); }
                 catch (Exception ex) { Logger.Error(ex); }
             }));
         }

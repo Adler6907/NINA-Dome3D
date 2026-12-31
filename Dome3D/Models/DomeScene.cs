@@ -120,6 +120,34 @@ namespace NINA.Dome3D.Classes {
             ApplyShutter(shutter);
         }
 
+        internal override (string,double) State => (Shutter, _rotation.Angle);
+
+        // Exact counterpart of ShellSurface: wall cylinder, sphere and slit.
+        internal override Obstacle Meet(Point3D p, Vector3D d) {
+            double Next(double a, double b, double c, bool far) {
+                double root = b*b - a*c;
+                if (a < 1e-15 || root < 0) return double.NaN;
+                double t = (-b + (far ? 1 : -1)*Math.Sqrt(root))/a;
+                return t > 0 ? t : double.NaN;
+            }
+            double z = p.Z - _equatorZ;
+            double flat = d.X*d.X + d.Y*d.Y, side = p.X*d.X + p.Y*d.Y, out2 = p.X*p.X + p.Y*p.Y - Radius*Radius;
+            foreach (bool far in new[] { false, true }) {
+                double t = Next(flat, side, out2, far);
+                if (t > 0 && z + t*d.Z <= 0) return Obstacle.Wall;
+                t = Next(flat + d.Z*d.Z, side + z*d.Z, out2 + z*z, far);
+                if (!(t > 0) || z + t*d.Z < 0) continue;
+                double angle = _rotation.Angle*Math.PI/180, cos = Math.Cos(angle), sin = Math.Sin(angle);
+                double x = p.X + t*d.X, y = p.Y + t*d.Y;
+                double across = Math.Asin(Math.Clamp((x*cos + y*sin)/Radius, -1, 1));
+                double along = Math.Atan2(z + t*d.Z, x*sin - y*cos);
+                double end = (90 + Appearance.SlitBeyondZenith)*Math.PI/180;
+                if (Math.Abs(across) >= Math.Asin(Appearance.SlitWidth/(2*Radius)) || along >= end) return Obstacle.Cover;
+                if (Shutter == "ShutterClosed" || (Symbolic && along >= end/2)) return Obstacle.Shutter;
+            }
+            return d.Z < 0 ? Obstacle.Wall : Obstacle.None;
+        }
+
         protected override void ShowShutter(string shutter) {
             _backDome.Children.Remove(_shutterBack);
             _frontDome.Children.Remove(_shutterFront);

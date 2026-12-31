@@ -81,7 +81,7 @@ Unter Plugins → Dome3D → Säule und Montierung kannst du die Säulenfarbe
 über Liste, Farbfeld oder HEX-Code auswählen. Standard ist #E8EBEE.
 Die Montageplatte, Schrauben und Öffnungen behalten ihre Farben.
 
-Die 45 Regler stehen neben den bisherigen Zahlenfeldern. Zum genauen
+Die 53 Regler stehen neben den bisherigen Zahlenfeldern. Zum genauen
 Einstellen eine Zahl ohne Tausendertrennzeichen eingeben. Punkt und
 Komma sind als Dezimalzeichen möglich. Eingabe oder Tab übernimmt den
 Wert. Esc stellt vor dem Übernehmen den gespeicherten Wert wieder her.
@@ -117,10 +117,17 @@ Rolldach und Kuppel
 • „Rolldach“ zeigt statt der Kuppel ein Gebäude mit verschiebbarem Dach.
   Länge, Breite und Wandhöhe sind Außenmaße. Die maximale Öffnung ist der
   Verfahrweg. Azimut 0 rollt nach Norden, 90 nach Osten.
+• Steht die Säule nicht in der Gebäudemitte, gib den Abstand in
+  Rollrichtung und nach rechts dazu ein. Negative Werte gelten für die
+  Gegenrichtung. Horizontale Versätze im N.I.N.A.-Profil kommen dazu.
 • Das Dach folgt dem Verschlusszustand des verbundenen Kuppeltreibers.
   Kuppelradius und Azimut werden dafür nicht gebraucht.
 • „Vorderseite transparenter“ unter der 3D-Ansicht im Aufnahmepanel blendet
   die dem Betrachter zugewandte Seite von Kuppel oder Dach aus.
+• „Teleskopblick“ daneben zeigt je Teleskop einen Kreis. Er entspricht dem
+  Spiegel oder der Linse. Farbig ist der Teil, den Kuppel, Dach, Verschluss
+  oder Wand verdecken. Öffnung und Bildfeld stehen in den Einstellungen.
+  0 nutzt beim Hauptteleskop die Werte aus N.I.N.A.
 • Öffnet der Kuppelspalt nicht bis zum Zenit, gib bei „Öffnung hinter
   Zenit“ einen negativen Wert ein (−85 bis 85°).
 

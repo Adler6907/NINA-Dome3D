@@ -7,6 +7,9 @@ using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 
 namespace NINA.Dome3D.Classes {
+    // What a light ray meets on its way to the sky.
+    internal enum Obstacle { None, Wall, Cover, Shutter }
+
     internal abstract class EnclosureScene {
         private readonly Material _warningOn = EmissiveMaterialFor(230, 255, 25, 30);
         private readonly Material _warningOff = EmissiveMaterialFor(85, 180, 0, 0);
@@ -25,6 +28,13 @@ namespace NINA.Dome3D.Classes {
         internal abstract IEnumerable<Point3D> Outline();
         internal abstract void Update(double azimuth, string shutter);
         internal virtual void ViewFrom(Point3D camera) { }
+        // First obstacle in the drawn state, from a point p in direction d.
+        internal abstract Obstacle Meet(Point3D p, Vector3D d);
+        // Half open is symbolic. The true position is unknown.
+        internal bool Symbolic => _lastShutter != "ShutterOpen" && _lastShutter != "ShutterClosed";
+        protected string Shutter => _lastShutter;
+        // Changes with everything that moves the enclosure.
+        internal abstract (string,double) State { get; }
 
         protected EnclosureScene(DomeAppearance appearance) {
             Appearance = appearance;

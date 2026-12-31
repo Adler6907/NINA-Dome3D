@@ -33,6 +33,16 @@ internal static class RoofCheck {
         var south=Extent(new RoofScene(spec,look with { SouthernHemisphere=true }));
         Verify(Math.Abs(south.Y+south.SizeY-5600)<1e-6,"Southern hemisphere "+south);
 
+        // The pier shift turns with the building: roll direction, then to the right.
+        void Pier(double azimuth,bool southern,double x,double y) {
+            var shift=(spec with { Azimuth=azimuth, PierAlong=300, PierAcross=100 }).PierShift(southern);
+            Verify(Math.Abs(shift.X-x)+Math.Abs(shift.Y-y)<1e-9 && shift.Z==0,"Pier shift "+shift);
+        }
+        Pier(0,false,-100,-300);   // north and east
+        Pier(90,false,-300,100);   // east and south
+        Pier(0,true,100,300);
+        Verify((spec with { PierAlong=1999, PierAcross=-1499 }).PierInside && !(spec with { PierAcross=1500 }).PierInside,"Pier inside the walls");
+
         Verify(spec.ClearOpening==3400 && spec.ClearPercent==85,"Clear opening");
         Verify((spec with { Travel=9000 }).ClearOpening==4000 && (spec with { Travel=50 }).ClearOpening==0,"Opening limits");
         Verify(spec.Outrigger==3500 && (spec with { TrackLength=2000 }).Outrigger==2000,"Outrigger length");

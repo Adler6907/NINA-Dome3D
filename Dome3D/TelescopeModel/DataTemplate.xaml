@@ -9,23 +9,30 @@
     <DataTemplate x:Key="NINA.Dome3D.TelescopeModel.DomeModelVM_Dockable">
         <DockPanel LastChildFill="True">
             <!-- Only useful while a dome or roof is shown. -->
-            <DockPanel DockPanel.Dock="Bottom" Margin="8,4,8,6">
-                <DockPanel.Style>
-                    <Style TargetType="DockPanel">
+            <WrapPanel DockPanel.Dock="Bottom" Margin="8,4,8,6">
+                <WrapPanel.Style>
+                    <Style TargetType="WrapPanel">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding DomeModel}" Value="{x:Null}">
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </DockPanel.Style>
-                <TextBlock DockPanel.Dock="Left" Text="{Binding FrontFadeLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                <TextBlock DockPanel.Dock="Right" Text="{Binding DomeFrontFade, StringFormat={}{0:0} %}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                </WrapPanel.Style>
+                <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
+                <TextBlock Text="{Binding FrontFadeLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
                 <Slider Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True"
-                        MaxWidth="320" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                        Width="200" VerticalAlignment="Center"
                         Value="{Binding DomeFrontFade, Mode=TwoWay}" AutomationProperties.Name="{Binding FrontFadeLabel}" />
-            </DockPanel>
-            <controls:HelixViewport3D Grid.Row="1" IsEnabled="{Binding ModelOn}">
+                <TextBlock Text="{Binding DomeFrontFade, StringFormat={}{0:0} %}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding TelescopeViewLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <CheckBox IsChecked="{Binding ShowTelescopeView, Mode=TwoWay}" VerticalAlignment="Center" AutomationProperties.Name="{Binding TelescopeViewLabel}" />
+                </StackPanel>
+            </WrapPanel>
+            <Grid>
+            <controls:HelixViewport3D IsEnabled="{Binding ModelOn}">
                 <controls:HelixViewport3D.Style>
                     <Style TargetType="controls:HelixViewport3D">
                         <Style.Triggers>
@@ -39,6 +46,46 @@
                     </Style>
                 </controls:HelixViewport3D.Style>
             </controls:HelixViewport3D>
+            <!-- One circle for each telescope: its mirror or lens, seen from behind. -->
+            <ItemsControl ItemsSource="{Binding TelescopeViews}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8" IsHitTestVisible="False" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel HorizontalAlignment="Right" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="#B0222428" CornerRadius="4" Padding="10,8" Margin="6,6,0,0" MinWidth="164">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" Foreground="WhiteSmoke" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                <Ellipse Width="132" Height="132" Stroke="{Binding Ring}" StrokeThickness="2.5">
+                                    <Ellipse.Fill>
+                                        <ImageBrush ImageSource="{Binding Image}" Stretch="Fill" />
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <TextBlock Text="{Binding Light}" Foreground="WhiteSmoke" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                                <TextBlock Text="{Binding Optics}" Foreground="#B8C0C8" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                <ItemsControl ItemsSource="{Binding Obstacles}" HorizontalAlignment="Center" Focusable="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Margin="5,3,5,0">
+                                                <Rectangle Width="10" Height="10" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Text}" Foreground="WhiteSmoke" FontSize="11" Margin="5,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </Grid>
         </DockPanel>
     </DataTemplate>
     

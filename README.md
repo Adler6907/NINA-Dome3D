@@ -2,7 +2,7 @@
 
 Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is designed to fully replace the Point3D imaging panel. **No dome is required.** A connected dome adds its azimuth and shutter state.
 
-**New in 1.0.2.0** · Show a building with a roll-off roof instead of the dome, with a gable, tilted or flat roof and an adjustable maximum opening. Fade the front of the dome or roof in the Imaging panel to see the telescope better. The dome opening can now also end before the zenith.
+**New in 1.0.2.0** · Show a building with a roll-off roof instead of the dome, with a gable, tilted or flat roof and an adjustable maximum opening. Fade the front of the dome or roof in the Imaging panel to see the telescope better. An optional telescope view shows how much of each mirror or lens the dome or roof covers. The dome opening can now also end before the zenith.
 
 [Releases](https://github.com/Adler6907/NINA-Dome3D/releases) · [Installation](#installation) · [Showcase](#showcase) · [Release notes](CHANGELOG.md) · [Anleitung auf Deutsch](INSTALLATION.txt)
 
@@ -37,6 +37,10 @@ Opening is amber, closing is green. Flashing red signals an error or unknown sta
 Open the Dome3D panel in Imaging. Drag to orbit and use the mouse wheel to zoom. The telescope follows mount telemetry. Connecting a dome adds the enclosure, azimuth and shutter state. The half-open shutter indicates movement or an unknown state rather than a measured travel distance.
 
 While a dome or roof is shown, the **Front transparency** slider below the view fades the walls, dome, shutter and roof between you and the telescope. The far side keeps its opacity. The front is always the side facing you, also after orbiting. At 0 % both sides look the same, at 100 % only the frame and wall marks remain in front. Red warnings are never faded. The value is saved in the N.I.N.A. profile.
+
+Switch on **Telescope view** next to it to show one circle for each telescope. The circle is the mirror or lens, seen from behind the telescope with the zenith up. Blue is free sky. The part covered by the dome or roof, the shutter or the wall is coloured. **Centre** is the share of the aperture that a star at the image centre reaches, **Corner** the share at the worst edge of the field. The soft border between the colours is blocked for only part of the image.
+
+The main telescope takes its aperture from the focal length and f-ratio in N.I.N.A., and its field of view from the camera. Enter **Aperture** and **Field of view (diagonal)** under Plugins → Dome3D to override them, and for the second and piggyback telescopes. At 0 those use the tube diameter, marked ≈, and the image centre only. The result is only as accurate as the entered dome, mount and telescope dimensions. Central obstructions and other telescopes are not included. While the shutter moves or its state is unknown, the values are symbolic. The view needs a connected mount.
 
 This is a visual aid. Never infer mechanical clearance or safe operation from the scene. The plugin sends no equipment commands.
 
@@ -124,10 +128,12 @@ Open **Roll-off roof** in the settings and tick the option to show a rectangular
 | Outrigger length | 0 | 0 follows the maximum opening. The preview flags a shorter length. |
 | Pairs of posts | 2 | Evenly spaced, the last pair at the end (0–10). |
 | Beam and post width | 100 mm | 40–400 mm. |
+| Pier from centre (roll direction) | 0 mm | Distance of the pier from the centre of the building, positive towards the opening side (−10000 to 10000 mm). |
+| Pier from centre (to the right) | 0 mm | The same across the building, positive to the right when you look in the roll direction. With azimuth 0 this is east. |
 
 The preview and the status line show the clear opening in millimetres and as a share of the building length. It is the travel minus the overhang, because the rear overhang still covers the interior at first. It does not consider the height of the telescope or the roof passing over it.
 
-The building is centred on the compass, and the horizontal profile offsets move the telescope inside it. The wall height of the building replaces the dome wall height in the pier calculation. The roof has its own colour. Wall colour and all opacities are shared with the dome section, and the dome opacity applies to the roof.
+The building is centred on the compass, and the pier stands in its centre by default. Use the two pier settings to move it. They are measured along the walls, so they also fit a building that is not aligned with north. The preview warns if the shift puts the pier outside the walls. Horizontal offsets in the N.I.N.A. profile are added, so do not enter the same distance twice. The wall height of the building replaces the dome wall height in the pier calculation. The roof has its own colour. Wall colour and all opacities are shared with the dome section, and the dome opacity applies to the roof.
 
 ### Bent pier
 

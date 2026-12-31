@@ -59,6 +59,7 @@ namespace NINA.Dome3D.TelescopeModel {
                 ? PreviewValue(DomePreviewOptions.DomePierArm,600,300,3000) : 0;
             double armWidth=PreviewValue(DomePreviewOptions.DomePierArmWidth,240,160,600);
             var (height,pivot,axis,lateral)=PreviewMountGeometry.Place(_mountCalibration,requested,rise,tilt,arm);
+            if (_domeScene is RoofScene building) pivot+=building.Settings.PierShift(building.Appearance.SouthernHemisphere);
             SideTube? side=null;
             if (_pluginOptions.GetValueBoolean(DomePreviewOptions.DomeSideBySide,false))
                 side=SideTube.Place(

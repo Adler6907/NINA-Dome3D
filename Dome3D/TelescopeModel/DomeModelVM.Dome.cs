@@ -103,6 +103,7 @@ namespace NINA.Dome3D.TelescopeModel {
 
         private void DomeLocaleChanged(object sender, EventArgs e) {
             RaisePropertyChanged(nameof(FrontFadeLabel));
+            RaisePropertyChanged(nameof(TelescopeViewLabel));
             RefreshDomeFromMediator();
         }
 
@@ -115,6 +116,8 @@ namespace NINA.Dome3D.TelescopeModel {
             ObserveDomeSettings();
             RaisePropertyChanged(nameof(DomeFrontFade));
             RaisePropertyChanged(nameof(FrontFadeLabel));
+            RaisePropertyChanged(nameof(TelescopeViewLabel));
+            RaisePropertyChanged(nameof(ShowTelescopeView));
             RefreshDomeFromMediator();
         }
 
@@ -172,6 +175,10 @@ namespace NINA.Dome3D.TelescopeModel {
                     HideDome(connected ? LocalText["Dome"] + ": " + LocalText["Error"] : "");
                     Logger.Error(ex);
                 }
+                // Applies the pier position in the building at once.
+                try { UpdateEquipment(); }
+                catch (Exception ex) { Logger.Error(ex); }
+                UpdateViews();
             }));
         }
 
@@ -206,7 +213,9 @@ namespace NINA.Dome3D.TelescopeModel {
                 PreviewValue(DomePreviewOptions.DomeRoofTrackLength,0,0,20000),
                 (int)Math.Round(PreviewValue(DomePreviewOptions.DomeRoofPosts,2,0,10)),
                 PreviewValue(DomePreviewOptions.DomeRoofBeam,100,40,400),
-                _pluginOptions.GetValueColor(DomePreviewOptions.DomeRoofColor,DomePreviewOptions.DefaultRoofColor));
+                _pluginOptions.GetValueColor(DomePreviewOptions.DomeRoofColor,DomePreviewOptions.DefaultRoofColor),
+                PreviewValue(DomePreviewOptions.DomeRoofPierAlong,0,-10000,10000),
+                PreviewValue(DomePreviewOptions.DomeRoofPierAcross,0,-10000,10000));
         }
 
         private void ApplyDomeState(bool connected, double azimuth, string shutter) {

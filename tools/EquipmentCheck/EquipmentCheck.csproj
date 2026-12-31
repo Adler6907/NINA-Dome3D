@@ -9,7 +9,9 @@
     <Compile Include="../../Dome3D/Models/DomeScene.cs" Link="DomeScene.cs" />
     <Compile Include="../../Dome3D/Models/EnclosureScene.cs" Link="EnclosureScene.cs" />
     <Compile Include="../../Dome3D/Models/RoofScene.cs" Link="RoofScene.cs" />
+    <Compile Include="../../Dome3D/Models/ApertureView.cs" Link="ApertureView.cs" />
     <Compile Include="../../Dome3D/Helpers/Enums.cs" Link="Enums.cs" />
+    <Compile Include="../../Dome3D/Helpers/MountPose.cs" Link="MountPose.cs" />
     <Compile Include="../../Dome3D/Models/SettingsScene.cs" Link="SettingsScene.cs" />
     <Compile Include="../../Dome3D/DomeWallTypography.cs" Link="DomeWallTypography.cs" />
     <Compile Include="../../Dome3D/TelescopeModel/PreviewMountGeometry.cs" Link="PreviewMountGeometry.cs" />
