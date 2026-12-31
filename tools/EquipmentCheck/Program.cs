@@ -39,6 +39,11 @@ internal static class Program {
                 spec,
                 spec with { Height=800, PierPaint=Colors.Teal, Camera=100, Diameter=280, Length=700, Tilt=-22 },
                 spec with { Height=1400, PierPaint=Colors.DarkOrange, Top=320, Foot=640, Camera=135, Tilt=-74, Rise=390, Axis=450, Lateral=20 },
+                spec with { Round=true, Foot=600 },
+                spec with { Round=true, Arm=860, ArmWidth=265, Tilt=-47 },
+                spec with { Arm=600, ArmWidth=240, Tilt=-47 },
+                spec with { Arm=300, ArmWidth=160, Tilt=0, Top=600, Height=300, Rise=260 },
+                spec with { Arm=1500, ArmWidth=300, Tilt=-65, Height=1500, Rise=650 },
                 spec
             }) {
                 var rig=scene.Build(setup);
@@ -52,7 +57,7 @@ internal static class Program {
                             throw new Exception("Invalid geometry for "+name);
                     }
                 }
-                if(Math.Abs(rig.Stand.Bounds.Z+setup.Rise+setup.Height)>.01)
+                if(Math.Abs(rig.Stand.Bounds.Z+EquipmentScene.PivotHeight(setup.Height,setup.Rise,setup.Arm,setup.Tilt))>.01)
                     throw new Exception("Unexpected pier foot height for "+name);
                 ++count;
             }

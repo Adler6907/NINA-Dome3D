@@ -30,6 +30,14 @@ internal static class PreviewCheck {
             Verify(calibrated.Pivot.Z-calibrated.Height-330==0,"Pier must stand on fixed floor");
             Verify(calibrated.Pivot.Z==1300+offset,"Calibrated vertical offset");
         }
+        // Bent pier: the intersection stays at the profile offsets at any latitude.
+        foreach (double lat in new[]{0.0,30,47,51.18,65}) {
+            double c=Math.Cos(lat*Math.PI/180), lift=(600+330)*Math.Sin(lat*Math.PI/180);
+            var bent=PreviewMountGeometry.Place(profile,1000,330,-lat,600);
+            Verify(bent.Pivot.X==-20 && bent.Pivot.Y==30 && Math.Abs(bent.Pivot.Z-1000*c-lift)<1e-6,"Bent pier pivot");
+            var auto=PreviewMountGeometry.Place(profile with {WallHeight=2000},0,330,-lat,600);
+            Verify(Math.Abs(auto.Pivot.Z-2030)<1e-6 && Math.Abs(auto.Height*c-(2030-lift))<1e-6,"Bent pier automatic height");
+        }
         var spec=new RigSettings(1000,300,0,330,110,1100,550,340,12,-51.18,Colors.White,Colors.Silver,path);
         var appearance=new DomeAppearance(1300,600,15,14,50,50,true,true,false,
             Color.FromRgb(123,156,174),"Segoe UI",180);

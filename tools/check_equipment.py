@@ -105,7 +105,7 @@ def main():
     view=(root/'Options.xaml').read_text(encoding='utf-8-sig')
     options=(root/'Dome3DPlugin.Options.cs').read_text(encoding='utf-8-sig')
     rig=(root/'TelescopeModel/DomeModelVM.Mount.cs').read_text(encoding='utf-8-sig')
-    for field in ('PierHeight','PierTop','PierFoot','MountRise','CameraDiameter'):
+    for field in ('PierHeight','PierTop','PierFoot','MountRise','CameraDiameter','PierArm','PierArmWidth'):
         assert 'Binding Dome'+field+',' in view
         assert 'public double Dome'+field in options
         assert 'nameof(Dome'+field+')' in options and 'DomePreviewOptions.Dome'+field in rig
@@ -118,6 +118,7 @@ def main():
         'DomeOtaDiameter':(0,10000,5), 'DomePierHeight':(300,5000,10),
         'DomePierTop':(240,600,5), 'DomePierFoot':(240,2000,10),
         'DomeMountRise':(260,650,5), 'DomeCameraDiameter':(40,220,1),
+        'DomePierArm':(300,3000,10), 'DomePierArmWidth':(160,600,5),
         'DomeWallLetterHeight':(10,5000,5)
     }
     template=ET.fromstring(view)
@@ -152,11 +153,11 @@ def main():
         prop=box.get('Text').split()[1].split(',')[0]
         assert 'nameof(p.'+prop+')' in preview,prop
     for key in ('DomeShowStatus','DomeShowCardinals','DomeShowAzimuthTicks',
-                'DomeShowGroundCompass','DomeWallFontFamily','OTAStyle'):
+                'DomeShowGroundCompass','DomeWallFontFamily','OTAStyle','DomeBentPier','DomeRoundPier'):
         assert 'p.'+key in preview,key
     for key in re.findall(r'[{]Binding (\w+)',viewport):
         assert re.search(r'public [\w<>]+ '+key+r'\b',model),key
     for method in ('RegisterConsumer','SetValueString','SetValueDouble','SetValueBoolean','SetValueColor','GetInfo('):
         assert method not in preview+model
-    print('Passed dimensions, profiles, XML, 36 language rows, 17 slider pairs, compass and preview bindings.')
+    print('Passed dimensions, profiles, XML, 36 language rows, 19 slider pairs, compass and preview bindings.')
 if __name__=='__main__': main()

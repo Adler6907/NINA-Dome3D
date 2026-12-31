@@ -11,7 +11,13 @@ namespace NINA.Dome3D.Classes {
     internal readonly record struct RigSettings(
         double Height, double Top, double Foot, double Rise, double Camera,
         double Length, double Diameter, double Axis, double Lateral, double Tilt,
-        Color Paint, Color PierPaint, string Tube);
+        Color Paint, Color PierPaint, string Tube,
+        // Bent pier: a rigid right angle. Height is the length of the lower
+        // column along its centre line. Arm is the distance from the bend
+        // to the mount flange along the polar axis, ArmWidth the width there. An arm of 0 is a straight pier.
+        double Arm=0, double ArmWidth=0,
+        // Circular sections instead of the octagon. Widths are then diameters.
+        bool Round=false);
 
     internal sealed class EquipmentScene {
         private readonly Dictionary<string,RigAsset> assets = new();
@@ -48,35 +54,113 @@ namespace NINA.Dome3D.Classes {
 
         // A non-uniform radial remap preserves the eight flat sides and the
         // access recesses when the upper and lower widths are changed separately.
-        private static MeshGeometry3D Taper(MeshGeometry3D source, double h, double top, double bottom) {
+        // For a bent pier, the slopes cut the ends along the floor and the mitre.
+        private static MeshGeometry3D Taper(MeshGeometry3D source, double h, double top, double bottom, double floorSlope=0, double mitre=0) {
             var result = new MeshGeometry3D();
             Point3D Map(Point3D p) {
                 double t=p.Z/928.0;
                 double ratio=((1-t)*bottom+t*top)/(500-200*t);
-                return new Point3D(p.X*ratio,p.Y*ratio,t*(h-72));
+                double across=p.Y/(500-200*t);
+                return new Point3D(p.X*ratio,p.Y*ratio,
+                    (1-t)*across*bottom*floorSlope+t*(h+across*top*mitre));
             }
             for (int i=0;i<source.TriangleIndices.Count;i+=3) {
-                var a=Map(source.Positions[source.TriangleIndices[i]]);
-                var b=Map(source.Positions[source.TriangleIndices[i+1]]);
-                var c=Map(source.Positions[source.TriangleIndices[i+2]]);
-                var n=Vector3D.CrossProduct(b-a,c-a);
-                if (n.LengthSquared<1e-18) continue;
-                n.Normalize();
-                void Vertex(Point3D p) {
-                    result.TriangleIndices.Add(result.Positions.Count);
-                    result.Positions.Add(p);
-                    result.Normals.Add(n);
-                }
-                Vertex(a); Vertex(b); Vertex(c);
+                Facet(result,Map(source.Positions[source.TriangleIndices[i]]),
+                    Map(source.Positions[source.TriangleIndices[i+1]]),
+                    Map(source.Positions[source.TriangleIndices[i+2]]));
             }
             result.Freeze();
             return result;
         }
 
+        // WPF bounds a rotated part by its rotated box. Move the vertices instead
+        // so floor contact and automatic framing use the true extent.
+        private static MeshGeometry3D Bake(MeshGeometry3D source, Transform3D move) {
+            var result=new MeshGeometry3D();
+            foreach (var p in source.Positions) result.Positions.Add(move.Transform(p));
+            foreach (var n in source.Normals) result.Normals.Add(move.Transform(n));
+            foreach (int i in source.TriangleIndices) result.TriangleIndices.Add(i);
+            result.Freeze();
+            return result;
+        }
+
+        private static void Facet(MeshGeometry3D mesh, Point3D a, Point3D b, Point3D c,
+                Vector3D? na=null, Vector3D? nb=null, Vector3D? nc=null) {
+            var n=Vector3D.CrossProduct(b-a,c-a);
+            if (n.LengthSquared<1e-18) return;
+            n.Normalize();
+            void Vertex(Point3D p, Vector3D? smooth) {
+                mesh.TriangleIndices.Add(mesh.Positions.Count);
+                mesh.Positions.Add(p);
+                mesh.Normals.Add(smooth ?? n);
+            }
+            Vertex(a,na); Vertex(b,nb); Vertex(c,nc);
+        }
+
+        // Closed solid along +Y between two regular polygons, sized across
+        // flats. The slopes cut the ends obliquely. Many sides shade as round.
+        private static MeshGeometry3D Loft(int sides, double y0, double width0,
+                double y1, double width1, double slope1=0, double slope0=0) {
+            var result=new MeshGeometry3D();
+            double Angle(int i) => (2*i+1)*Math.PI/sides;
+            Point3D At(int i, double y, double width, double slope) {
+                double r=width/2/Math.Cos(Math.PI/sides), z=r*Math.Sin(Angle(i));
+                return new Point3D(r*Math.Cos(Angle(i)),y+z*slope,z);
+            }
+            Vector3D Radial(int i) {
+                var n=new Vector3D(Math.Cos(Angle(i)),(width0-width1)/2/(y1-y0),Math.Sin(Angle(i)));
+                n.Normalize();
+                return n;
+            }
+            for (int i=0;i<sides;i++) {
+                var a=At(i,y0,width0,slope0); var b=At(i+1,y0,width0,slope0);
+                var c=At(i,y1,width1,slope1); var d=At(i+1,y1,width1,slope1);
+                if (sides>8) {
+                    Vector3D left=Radial(i), right=Radial(i+1);
+                    Facet(result,a,c,d,left,left,right);
+                    Facet(result,a,d,b,left,right,right);
+                } else {
+                    Facet(result,a,c,d);
+                    Facet(result,a,d,b);
+                }
+                Facet(result,new Point3D(0,y0,0),a,b);
+                Facet(result,new Point3D(0,y1,0),d,c);
+            }
+            result.Freeze();
+            return result;
+        }
+
+        private const int RoundSides=72;
+        // Round solid along +Z. Turning +Y upright reverses the sign of the slopes.
+        private static MeshGeometry3D Upright(double z0, double width0, double z1, double width1,
+                double slope1=0, double slope0=0) =>
+            Bake(Loft(RoundSides,z0,width0,z1,width1,-slope1,-slope0),
+                new MatrixTransform3D(new Matrix3D(1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1)));
+
         private static Transform3D Map(double x, double y, double z, double dx, double dy, double dz) =>
             new MatrixTransform3D(new Matrix3D(x,0,0,0, 0,y,0,0, 0,0,z,0, dx,dy,dz,1));
 
         internal static double PierNorthSouthOffset(double tilt) => 190*Math.Cos(tilt*Math.PI/180);
+
+        // Automatic base width: tapered, or uniform for a leaning column.
+        internal static double BaseWidth(RigSettings s) =>
+            s.Foot>0 ? s.Foot : s.Arm>0 ? s.Top : s.Top+200*(s.Height-72)/928;
+
+        // Height of the RA/DEC intersection above the floor. A bent pier is a
+        // right angle with its arm on the polar axis, so the lower column leans
+        // from the vertical by the polar altitude.
+        internal static double PivotHeight(double height, double rise, double arm, double tilt) {
+            if (!(arm>0)) return height+rise;
+            double polar=-tilt*Math.PI/180;
+            return height*Math.Cos(polar)+(arm+rise)*Math.Sin(polar);
+        }
+
+        // Inverse of PivotHeight, for automatic sizing. Callers limit the range.
+        internal static double PierHeight(double pivot, double rise, double arm, double tilt) {
+            if (!(arm>0)) return pivot-rise;
+            double polar=-tilt*Math.PI/180;
+            return (pivot-(arm+rise)*Math.Sin(polar))/Math.Max(.05,Math.Cos(polar));
+        }
 
         internal (Model3DGroup Stand,Model3DGroup Drive,Model3DGroup Tube) Build(RigSettings s) {
             var stand=new Model3DGroup();
@@ -139,11 +223,14 @@ namespace NINA.Dome3D.Classes {
             // The physical pivot stays fixed. Mount base lies below the polar
             // trunnions, 190 mm behind the intersection along the polar axis.
             double angle=s.Tilt*Math.PI/180;
-            double pierY=PierNorthSouthOffset(s.Tilt), hubZ=190*Math.Sin(angle);
+            bool bent=s.Arm>0;
+            double pierY=bent ? (s.Arm+s.Rise)*Math.Cos(angle)+s.Height*Math.Sin(angle) : PierNorthSouthOffset(s.Tilt);
+            double hubZ=190*Math.Sin(angle);
             double forkScale=(s.Rise+hubZ-44)/126;
             var tilt=new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(1,0,0),s.Tilt));
             foreach (var part in Common("Polar").Parts) Put(stand,part,tilt);
-            foreach (var part in Common("MountBase").Parts) {
+            // The arm carries the polar housing directly, without the fork.
+            if (!bent) foreach (var part in Common("MountBase").Parts) {
                 Transform3D move=part.Motion switch {
                     "Base"=>new TranslateTransform3D(0,pierY,-s.Rise),
                     "Hub"=>new TranslateTransform3D(0,pierY,hubZ-170),
@@ -152,18 +239,47 @@ namespace NINA.Dome3D.Classes {
                 };
                 Put(stand,part,move);
             }
-            double bottom=s.Foot>0 ? s.Foot : s.Top+200*(s.Height-72)/928;
-            double floor=-s.Rise-s.Height;
-            var lower=Map(bottom/500,bottom/500,1,0,pierY,floor);
+            double bottom=BaseWidth(s);
+            double floor=-PivotHeight(s.Height,s.Rise,s.Arm,s.Tilt);
+            // Cut the leaning column level with the floor. Near the pole it would
+            // lie flat, so limit the cut to the available column length.
+            double cut=bent ? Math.Clamp(-Math.Sin(angle)/Math.Max(.05,Math.Cos(angle)),0,1.8*s.Height/bottom) : 0;
+            var lower=Map(bottom/500,bottom/500*Math.Sqrt(1+cut*cut),1,0,pierY,floor);
             var upper=Map(s.Top/300,s.Top/300,1,0,pierY,-s.Rise-1000);
-            var body=new TranslateTransform3D(0,pierY,floor);
+            Transform3D body=bent
+                ? new MatrixTransform3D(new Matrix3D(1,0,0,0, 0,Math.Cos(angle),Math.Sin(angle),0,
+                    0,-Math.Sin(angle),Math.Cos(angle),0, 0,pierY,floor,1))
+                : new TranslateTransform3D(0,pierY,floor);
+            // At a right angle both sections end on a 45 degree plane.
+            double mitre=bent ? 1 : 0;
+            double column=bent ? s.Height : s.Height-72;
             foreach (var part in Common("Pier").Parts) {
                 switch (part.Motion) {
-                    case "Body": Put(stand,part,body,Taper(part.Geometry,s.Height,s.Top,bottom)); break;
-                    case "Foot": Put(stand,part,lower); break;
-                    case "Cap": Put(stand,part,upper); break;
+                    case "Body":
+                        // The access recesses belong to the octagonal body.
+                        if (s.Round && part.Finish!="White") break;
+                        var shaft=s.Round ? Upright(0,bottom,column,s.Top,mitre,cut) : Taper(part.Geometry,column,s.Top,bottom,cut,mitre);
+                        if (bent) Put(stand,part,Transform3D.Identity,Bake(shaft,body));
+                        else Put(stand,part,body,shaft);
+                        break;
+                    case "Foot": Put(stand,part,lower,s.Round ? Upright(0,508,9,508) : null); break;
+                    case "Cap":
+                        if (!bent) Put(stand,part,upper,
+                            s.Round && part.Finish=="White" ? Upright(922,302,928,302) : null);
+                        break;
                     default: throw new InvalidDataException("Unexpected pier part " + part.Motion);
                 }
+            }
+            if (bent) {
+                // Built along the untilted polar axis, then tilted with the housing.
+                void Add(MeshGeometry3D mesh,Material material) =>
+                    stand.Children.Add(new GeometryModel3D(Bake(mesh,tilt),material));
+                double width=s.ArmWidth>0 ? s.ArmWidth : s.Top;
+                Add(Loft(s.Round ? RoundSides : 8,s.Rise,width,s.Rise+s.Arm,s.Top,mitre),pierFinish);
+                Add(Loft(48,s.Rise-18,width+16,s.Rise,width+16),Finish("Metal"));
+                // The polar housing narrows behind station 252. Bridge any gap.
+                if (s.Rise-18>240)
+                    Add(Loft(48,240,146,s.Rise-18,Math.Max(146,width*.8)),Finish("Graphite"));
             }
             stand.Freeze(); drive.Freeze(); tube.Freeze();
             return (stand,drive,tube);
