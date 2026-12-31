@@ -111,6 +111,8 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding DomeText[PierHeight]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
                                 <controls:DomeSlider Grid.Row="0" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
@@ -157,6 +159,40 @@
                                     AutomationProperties.Name="{Binding DomeText[CameraDiameter]}" ToolTip="40–220 mm"
                                     Text="{Binding DomeCameraDiameter, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
                                 <TextBlock Grid.Row="4" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="{Binding DomeText[RoundPier]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <CheckBox Grid.Row="5" Grid.Column="1" IsChecked="{Binding DomeRoundPier, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[RoundPier]}"/>
+                                <TextBlock Grid.Row="6" Grid.Column="0" Text="{Binding DomeText[BentPier]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <CheckBox Grid.Row="6" Grid.Column="1" IsChecked="{Binding DomeBentPier, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3,0,3" AutomationProperties.Name="{Binding DomeText[BentPier]}"/>
+                            </Grid>
+                            <Grid IsEnabled="{Binding DomeBentPier}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Dome3DLabel"/>
+                                    <ColumnDefinition Width="*" MinWidth="94" MaxWidth="260"/>
+                                    <ColumnDefinition Width="86"/>
+                                    <ColumnDefinition Width="37"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding DomeText[PierArm]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="0" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="300" Maximum="3000" TickFrequency="10" SmallChange="10" LargeChange="100"
+                                    Editor="{Binding ElementName=DomePierArmField}" ToolTip="300–3000 mm"
+                                    AutomationProperties.Name="{Binding DomeText[PierArm]}"/>
+                                <TextBox x:Name="DomePierArmField" Grid.Row="0" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[PierArm]}" ToolTip="300–3000 mm"
+                                    Text="{Binding DomePierArm, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="0" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding DomeText[PierArmWidth]}" TextWrapping="Wrap" MaxWidth="200" VerticalAlignment="Center" Margin="0,3,12,3"/>
+                                <controls:DomeSlider Grid.Row="1" Grid.Column="1" Margin="0,3,12,3" VerticalAlignment="Center"
+                                    Minimum="160" Maximum="600" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Editor="{Binding ElementName=DomePierArmWidthField}" ToolTip="160–600 mm"
+                                    AutomationProperties.Name="{Binding DomeText[PierArmWidth]}"/>
+                                <TextBox x:Name="DomePierArmWidthField" Grid.Row="1" Grid.Column="2" Margin="0,3,0,3" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                                    AutomationProperties.Name="{Binding DomeText[PierArmWidth]}" ToolTip="160–600 mm"
+                                    Text="{Binding DomePierArmWidth, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True, Converter={StaticResource Dome3D_Number}}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
                             </Grid>
                             <TextBlock Margin="0,4,0,3" Text="{Binding DomeText[RigHint]}" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left"/>
                         </StackPanel>

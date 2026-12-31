@@ -10,6 +10,10 @@ namespace NINA.Dome3D {
         internal const string DomePierHeight = "DomePierHeight";
         internal const string DomePierTop = "DomePierTop";
         internal const string DomePierFoot = "DomePierFoot";
+        internal const string DomeRoundPier = "DomeRoundPier";
+        internal const string DomeBentPier = "DomeBentPier";
+        internal const string DomePierArm = "DomePierArm";
+        internal const string DomePierArmWidth = "DomePierArmWidth";
         internal const string DomeMountRise = "DomeMountRise";
         internal const string DomeCameraDiameter = "DomeCameraDiameter";
         internal const string DomeWallHeight = "DomeWallHeight";
@@ -68,6 +72,32 @@ namespace NINA.Dome3D {
         public double DomePierFoot {
             get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePierFoot, 0);
             set => SetDomeOption(DomePreviewOptions.DomePierFoot, value, value == 0 ? 0 : 240, 2000);
+        }
+
+        public bool DomeRoundPier {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoundPier, false);
+            set {
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomeRoundPier, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public bool DomeBentPier {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeBentPier, false);
+            set {
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomeBentPier, value);
+                RaisePropertyChanged();
+            }
+        }
+
+        public double DomePierArm {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePierArm, 600);
+            set => SetDomeOption(DomePreviewOptions.DomePierArm, value, 300, 3000);
+        }
+
+        public double DomePierArmWidth {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePierArmWidth, 240);
+            set => SetDomeOption(DomePreviewOptions.DomePierArmWidth, value, 160, 600);
         }
 
         public double DomeMountRise {
@@ -176,6 +206,10 @@ namespace NINA.Dome3D {
             RaisePropertyChanged(nameof(DomePierHeight));
             RaisePropertyChanged(nameof(DomePierTop));
             RaisePropertyChanged(nameof(DomePierFoot));
+            RaisePropertyChanged(nameof(DomeRoundPier));
+            RaisePropertyChanged(nameof(DomeBentPier));
+            RaisePropertyChanged(nameof(DomePierArm));
+            RaisePropertyChanged(nameof(DomePierArmWidth));
             RaisePropertyChanged(nameof(DomeMountRise));
             RaisePropertyChanged(nameof(DomeCameraDiameter));
             RaisePropertyChanged(nameof(DomeWallFontFamily));

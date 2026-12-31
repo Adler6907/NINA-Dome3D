@@ -166,7 +166,8 @@ namespace NINA.Dome3D.Controls {
             double requested=Number(nameof(p.DomePierHeight),p.DomePierHeight,300,5000,true);
             double polar=p.DomePolarAuto ? Math.Abs(lat) : Number(nameof(p.DomePolarAltitude),p.DomePolarAltitude,0,90);
             double tilt=-polar+Number(nameof(p.ZOffset),p.ZOffset,double.MinValue,double.MaxValue)%360;
-            var layout=PreviewMountGeometry.Place(m,requested,rise,tilt);
+            double arm=p.DomeBentPier ? Number(nameof(p.DomePierArm),p.DomePierArm,300,3000) : 0;
+            var layout=PreviewMountGeometry.Place(m,requested,rise,tilt,arm);
             var rig=new RigSettings(layout.Height,
                 Number(nameof(p.DomePierTop),p.DomePierTop,240,600),
                 Number(nameof(p.DomePierFoot),p.DomePierFoot,240,2000,true),rise,
@@ -174,7 +175,8 @@ namespace NINA.Dome3D.Controls {
                 Number(nameof(p.DomeOtaLength),p.DomeOtaLength,0,10000),
                 Number(nameof(p.DomeOtaDiameter),p.DomeOtaDiameter,0,10000),
                 layout.Axis,layout.Lateral,tilt,Paint(nameof(p.DomeTubeHex),p.ModelColor),
-                Paint(nameof(p.DomePierHex),p.DomePierColor),ModelFiles.GetModelFile(p.OTAStyle));
+                Paint(nameof(p.DomePierHex),p.DomePierColor),ModelFiles.GetModelFile(p.OTAStyle),
+                arm,Number(nameof(p.DomePierArmWidth),p.DomePierArmWidth,160,600),p.DomeRoundPier);
             double x=-52+Number(nameof(p.XOffset),p.XOffset,double.MinValue,double.MaxValue)%360;
             double y=45+Number(nameof(p.YOffset),p.YOffset,double.MinValue,double.MaxValue)%360;
             if (p.DomeShowGroundCompass && (compass==null || southern!=south)) {
@@ -191,10 +193,11 @@ namespace NINA.Dome3D.Controls {
                 p.DomeShowGroundCompass ? compass : null,status);
             if (newProfile) scene.ResetView();
 
-            double foot=rig.Foot>0 ? rig.Foot : rig.Top+200*(rig.Height-72)/928;
+            double foot=EquipmentScene.BaseWidth(rig);
             string Mm(double value) => value.ToString("0.#",text.Culture)+" mm";
             Note.Text=text["Radius"]+" "+Mm(radius)+(exampleRadius ? " ("+text["Default"]+")" : "")+
                 "   ·   "+text["PierHeight"]+" "+Mm(rig.Height)+"   ·   "+text["PierFoot"]+" "+Mm(foot);
+            if (arm>0) Note.Text+="   ·   "+text["PivotHeight"]+" "+Mm(layout.Pivot.Z);
             if (invalidSlit && show) Note.Text+="   ·   "+text.InvalidField("SlitWidth")+" → "+Mm(slit);
             if (!exampleRadius && !m.HasValue) Note.Text+="   ·   "+text.InvalidField("Geometry");
         }

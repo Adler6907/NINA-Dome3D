@@ -1,5 +1,10 @@
 # Dome3D
 
+## Unveröffentlicht
+
+- Neue Option Runde Säule mit kreisförmigem statt achteckigem Querschnitt, für gerade Säule und Knicksäule.
+- Neue Option Knicksäule. Der Knick hat immer 90°. Der obere Arm liegt in der Polachse, die untere Säule ist um die Polhöhe (Standortbreitengrad oder manueller Wert) aus der Senkrechten geneigt. Armlänge und Armbreite sind einstellbar. Die gerade Säule bleibt Standard.
+
 ## 0.0.6.0
 
 - Eigene 3D-Vorschau in den Plugineinstellungen. Teleskop, Montierung, Säule und Kuppel erscheinen auch offline. Die Vorschau reagiert auf die Regler, gültige Eingaben und Änderungen des aktiven Profils.

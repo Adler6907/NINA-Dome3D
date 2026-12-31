@@ -47,11 +47,23 @@ The optics menu offers a generic telescope, Newtonian reflector, refractor, clos
 | Upper width | 300 | Nominal flat-to-flat size of the octagonal body. The circular top plate is 290 mm at this setting. |
 | Base width | 0 | Compute the taper. About 500 mm for the default pier. A positive width overrides the calculation. |
 | Plate to axis intersection | 330 | Estimated vertical rise. Set the measured height for your own installation. |
+| Round pier | off | Circular instead of octagonal sections, for the straight and the bent pier. Widths are diameters. The access openings are omitted. |
+| Bent pier | off | Replace the straight pier by a leaning column with an upper arm at a right angle. |
+| Arm length | 600 | Bent pier only. Bend to mount flange, along the polar axis (300–3000 mm). |
+| Arm width at mount | 240 | Bent pier only. The arm tapers from the upper width at the bend to this width (160–600 mm). |
 | Camera body diameter | 110 | Scales the transverse dimensions of the imaging train without lengthening it. |
 
 The connected dome profile supplies the horizontal pier placement, pivot height and GEM axis offset for visualization. The local polar-axis displacement is compensated so that zero horizontal offsets centre the pier on the compass at any polar altitude. The dome, compass and grid always share Z=0. An explicit pier height always takes precedence. Only height 0 enables automatic sizing from wall height plus vertical offset minus mount rise (limited to 300–5000 mm); without valid calibration automatic height uses 1000 mm. In manual mode the displayed pivot height is pier height plus mount rise, so it may differ from the NINA vertical offset. Telescope dimensions remain available offline.
 
 Existing profile keys and the plugin identifier are preserved. If you previously compensated for an attached camera in your tube length, enter just the length of the tube or reset that value to 0.
+
+### Bent pier
+
+The two sections always form a right angle. The upper arm lies on the polar axis, so the lower column leans from the vertical by the same angle. That angle is always the polar altitude used by the mount: the absolute site latitude or the manual value, plus the Z offset. The arm points towards the elevated pole in both hemispheres. The mount bolts directly to the arm, so the base plate and fork are not shown.
+
+With this option, pier height is measured along the leaning column from the floor to the bend (between centre lines), upper width is the width at the bend, base width 0 keeps that width down to the floor, and plate to axis intersection is measured from the flange along the polar axis. The axis intersection is therefore at *pier height × cos(polar altitude) + (arm length + plate to axis intersection) × sin(polar altitude)*. The settings preview shows the result. With pier height 0 the column length is calculated so that the intersection matches the profile (limited to 300–5000 mm).
+
+The horizontal profile offsets locate the axis intersection, not the column. The foot of the column stands *(arm length + plate to axis intersection) × cos(polar altitude) − pier height × sin(polar altitude)* behind it. A negative value is in front, towards the pole. This pier type is not meaningful close to the poles, where the column would lie flat.
 
 ## Local build and test installation
 

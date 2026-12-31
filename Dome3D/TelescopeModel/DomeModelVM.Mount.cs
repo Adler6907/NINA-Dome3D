@@ -55,12 +55,16 @@ namespace NINA.Dome3D.TelescopeModel {
                 ? (double.IsFinite(lat) && Math.Abs(lat)<=90 ? Math.Abs(lat) : 51)
                 : PreviewValue("DomePolarAltitude",51,0,90);
             double tilt=-polar + PreviewValue(PluginOptions.ZOffset,0,-360,360);
-            var (height,pivot,axis,lateral)=PreviewMountGeometry.Place(_mountCalibration,requested,rise,tilt);
+            double arm=_pluginOptions.GetValueBoolean(DomePreviewOptions.DomeBentPier,false)
+                ? PreviewValue(DomePreviewOptions.DomePierArm,600,300,3000) : 0;
+            double armWidth=PreviewValue(DomePreviewOptions.DomePierArmWidth,240,160,600);
+            var (height,pivot,axis,lateral)=PreviewMountGeometry.Place(_mountCalibration,requested,rise,tilt,arm);
             var settings=new RigSettings(height,top,foot>=240 ? foot : 0,rise,
                 PreviewValue(DomePreviewOptions.DomeCameraDiameter,110,40,220),
                 PreviewValue(DomePreviewOptions.DomeOtaLength,0,0,10000),
                 PreviewValue(DomePreviewOptions.DomeOtaDiameter,0,0,10000),
-                axis,lateral,tilt,paint,pierPaint,ModelFiles.GetModelFile(style));
+                axis,lateral,tilt,paint,pierPaint,ModelFiles.GetModelFile(style),arm,armWidth,
+                _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoundPier,false));
             // Dome, compass and grid share the fixed floor at Z=0.
             double ground=0;
             if (MountTranslation!=pivot) {
@@ -82,7 +86,7 @@ namespace NINA.Dome3D.TelescopeModel {
             RaisePropertyChanged(nameof(DriveModel));
             RaisePropertyChanged(nameof(Model));
             RaisePropertyChanged(nameof(RigTilt));
-            NINA.Core.Utility.Logger.Info($"Dome3D equipment: {style}, pier {height:F0} mm, camera {settings.Camera:F0} mm, pivot Z {pivot.Z:F0} mm.");
+            NINA.Core.Utility.Logger.Info($"Dome3D equipment: {style}, pier {height:F0} mm, arm {arm:F0} mm, camera {settings.Camera:F0} mm, pivot Z {pivot.Z:F0} mm.");
         }
     }
 }
