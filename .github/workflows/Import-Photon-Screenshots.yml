@@ -1,0 +1,122 @@
+name: Import Photon Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/Import-Photon-Screenshots.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  import-screenshots:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download Photon screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BASE="https://raw.githubusercontent.com/photon1503/NINA-Dome3D/0fdc10ab235e0971e98c53f25bf8f82418ab4229"
+
+          mkdir -p docs/showcase
+
+          for FILE in \
+            roof-telescope-view.png \
+            roof-cutaway.png \
+            telescope-view-partly-blocked.png
+          do
+            curl --fail --location --retry 3 \
+              "$BASE/$FILE" \
+              --output "docs/showcase/$FILE"
+
+            file --mime-type -b "docs/showcase/$FILE" \
+              | grep -qx 'image/png'
+          done
+
+      - name: Update README
+        shell: bash
+        run: |
+          if ! grep -q '<!-- photon-screenshots -->' README.md; then
+            cat >> README.md <<'EOF'
+
+          <!-- photon-screenshots -->
+
+          ## Additional screenshots by Photon
+
+          ### Roof telescope view
+
+          ![Roof telescope view](docs/showcase/roof-telescope-view.png)
+
+          ### Roof cutaway
+
+          ![Roof cutaway](docs/showcase/roof-cutaway.png)
+
+          ### Partly blocked telescope view
+
+          ![Partly blocked telescope view](docs/showcase/telescope-view-partly-blocked.png)
+
+          <!-- end-photon-screenshots -->
+          EOF
+          fi
+
+      - name: Commit screenshots and README
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add docs/showcase README.md
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Photon screenshots for Dome3D 1.1.0.0"
+            git push origin main
+          fi
+
+      - name: Update existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          TAG="v1.1.0.0"
+          BASE="https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/docs/showcase"
+
+          gh release view "$TAG" --json body --jq '.body' > /tmp/release-notes.md
+
+          if ! grep -q '<!-- photon-screenshots -->' /tmp/release-notes.md; then
+
+            cat >> /tmp/release-notes.md <<EOF
+
+          <!-- photon-screenshots -->
+
+          ## Additional screenshots by Photon
+
+          ### Roof telescope view
+
+          ![Roof telescope view]($BASE/roof-telescope-view.png)
+
+          ### Roof cutaway
+
+          ![Roof cutaway]($BASE/roof-cutaway.png)
+
+          ### Partly blocked telescope view
+
+          ![Partly blocked telescope view]($BASE/telescope-view-partly-blocked.png)
+
+          <!-- end-photon-screenshots -->
+          EOF
+
+            gh release edit "$TAG" \
+              --notes-file /tmp/release-notes.md
+          fi
