@@ -10,19 +10,25 @@ Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is desi
 
 ## Showcase
 
+### Side-by-side telescopes on a bent pier · 1.0.1.0
+
+![Dome3D 1.0.1.0 in N.I.N.A. showing two telescopes side by side on a round bent pier inside an open dome](docs/showcase/SideBySide.png)
+
+*The offline preview shows the dome at 132° with the shutter open. The estimated tube gap of −2.3 mm flags a possible overlap in the model. Check actual clearance separately. The estimate excludes cameras and focusers.*
+
 ### Three telescopes on a shared plate
 
 ![Closed-tube RC with a small telescope on top and a refractor beside it](docs/showcase/ThreeScopes.png)
 
-*Illustration rendered from Dome3D’s own models. The two N.I.N.A. screenshots below show the original single-telescope layout in 1.0.0.0.*
+*Illustration rendered from Dome3D’s own models.*
 
-### Imaging panel
+### Imaging panel · 1.0.0.0
 
 ![Live telescope and dome](docs/showcase/Imaging.png)
 
-### Settings and offline preview
+### Single-telescope settings · 1.0.0.0
 
-![Equipment configuration](docs/showcase/Settings.png)
+![Equipment configuration and offline preview for a single telescope](docs/showcase/Settings.png)
 
 Opening is amber, closing is green. Flashing red signals an error or unknown state. The half-open position is symbolic. Always check actual clearance and device status.
 
