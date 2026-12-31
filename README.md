@@ -164,3 +164,21 @@ The pier and dome share a fixed floor. Only a pier height of 0 uses the vertical
 Thanks to **`@adler` and `@photon`** for the [multi-telescope and pier extensions](https://github.com/Adler6907/NINA-Dome3D/commit/034898b1550658a33b848249d41702345113c38b).
 
 Dome3D builds on Drew McDermott’s Point3D plugin and the Green Swamp Server work by Rob Morgan. See [the upstream notes](UPSTREAM-README.md), source headers and [GNU GPL version 3](LICENSE). All telescope and mount meshes in this tree are generated from the source in this repository. No upstream OBJ models or compass images are included.
+
+<!-- photon-screenshots -->
+
+## Additional screenshots by Photon
+
+### Roof telescope view
+
+![Roof telescope view](docs/showcase/roof-telescope-view.png)
+
+### Roof cutaway
+
+![Roof cutaway](docs/showcase/roof-cutaway.png)
+
+### Partly blocked telescope view
+
+![Partly blocked telescope view](docs/showcase/telescope-view-partly-blocked.png)
+
+<!-- end-photon-screenshots -->
