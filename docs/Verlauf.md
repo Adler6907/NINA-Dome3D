@@ -1,6 +1,6 @@
 # Dome3D
 
-## 1.1.0.0
+## 1.0.2.0
 
 - Neue Option Rolldach statt Kuppel. Gebäudelänge, Gebäudebreite, Wandhöhe, Rollrichtung und maximale Öffnung sind einstellbar. Als Dachform stehen Satteldach mit Giebel, Pultdach und Flachdach zur Wahl, dazu Neigung, Seitenhöhe, Überstand, Dicke und Dachfarbe. Die Schienen laufen auf Auslegern mit Stützen weiter. Länge, Stützenzahl und Balkenbreite sind einstellbar.
 - Das Rolldach folgt dem gemeldeten Verschlusszustand. Azimut und Kuppelradius werden dafür nicht benötigt. Statuszeile und Vorschau zeigen die freie Öffnung.
