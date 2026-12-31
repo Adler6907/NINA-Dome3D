@@ -144,12 +144,38 @@ namespace NINA.Dome3D.Controls {
             double radius=calibration?.DomeRadius_mm ?? double.NaN;
             bool exampleRadius=!double.IsFinite(radius) || radius<=0 || radius>50000;
             if (exampleRadius) radius=1400;
-            double wall=Number(nameof(p.DomeWallHeight),p.DomeWallHeight,100,10000);
+            bool rollOff=p.DomeRollOffRoof;
+            double wall=rollOff ? Number(nameof(p.DomeRoofWall),p.DomeRoofWall,100,10000)
+                : Number(nameof(p.DomeWallHeight),p.DomeWallHeight,100,10000);
+            RoofSettings? roof=null;
+            if (rollOff) {
+                roof=new RoofSettings(Number(nameof(p.DomeRoofLength),p.DomeRoofLength,1000,20000),
+                Number(nameof(p.DomeRoofWidth),p.DomeRoofWidth,1000,20000),
+                wall,p.DomeRoofForm,
+                Number(nameof(p.DomeRoofPitch),p.DomeRoofPitch,0,60),
+                Number(nameof(p.DomeRoofSide),p.DomeRoofSide,0,3000),
+                Number(nameof(p.DomeRoofOverhang),p.DomeRoofOverhang,0,1000),
+                Number(nameof(p.DomeRoofThickness),p.DomeRoofThickness,20,500),
+                p.DomeRoofTurned,
+                p.DomeRoofReversed,
+                Number(nameof(p.DomeRoofAzimuth),p.DomeRoofAzimuth,0,360),
+                Number(nameof(p.DomeRoofTravel),p.DomeRoofTravel,0,20000),
+                p.DomeRoofTrack,
+                Number(nameof(p.DomeRoofTrackLength),p.DomeRoofTrackLength,0,20000),
+                (int)Math.Round(Number(nameof(p.DomeRoofPosts),p.DomeRoofPosts,0,10)),
+                Number(nameof(p.DomeRoofBeam),p.DomeRoofBeam,40,400),
+                Paint(nameof(p.DomeRoofHex),p.DomeRoofColor),
+                Number(nameof(p.DomeRoofPierAlong),p.DomeRoofPierAlong,-10000,10000),
+                Number(nameof(p.DomeRoofPierAcross),p.DomeRoofPierAcross,-10000,10000));
+                // The building replaces the dome radius of the profile.
+                exampleRadius=false;
+                radius=roof.Value.Reach;
+            }
             double slit=Number(nameof(p.DomeSlitWidth),p.DomeSlitWidth,50,10000);
             bool invalidSlit=slit>=2*radius*Math.Cos(.012);
             if (invalidSlit) slit=Math.Min(700,radius);
             var appearance=new DomeAppearance(wall,slit,
-                Number(nameof(p.DomeSlitEnd),p.DomeSlitEnd,0,85),
+                Number(nameof(p.DomeSlitEnd),p.DomeSlitEnd,-85,85),
                 Number(nameof(p.DomeWallOpacity),p.DomeWallOpacity,0,100),
                 Number(nameof(p.DomeOpacity),p.DomeOpacity,0,100),
                 Number(nameof(p.DomeShutterOpacity),p.DomeShutterOpacity,0,100),
@@ -168,6 +194,7 @@ namespace NINA.Dome3D.Controls {
             double tilt=-polar+Number(nameof(p.ZOffset),p.ZOffset,double.MinValue,double.MaxValue)%360;
             double arm=p.DomeBentPier ? Number(nameof(p.DomePierArm),p.DomePierArm,300,3000) : 0;
             var layout=PreviewMountGeometry.Place(m,requested,rise,tilt,arm);
+            if (roof.HasValue) layout.Pivot+=roof.Value.PierShift(south);
             SideTube? side=null;
             if (p.DomeSideBySide)
                 side=SideTube.Place(ModelFiles.GetModelFile(p.DomeOta2Style),
@@ -209,22 +236,30 @@ namespace NINA.Dome3D.Controls {
             bool show=ShowDome.IsChecked==true;
             string state=Shutter.SelectedIndex switch { 1=>"Open", 2=>"Opening", 3=>"Closing", 4=>"Error", _=>"Closed" };
             double az=Azimuth.Value;
-            string status=show && p.DomeShowStatus ?
+            Azimuth.IsEnabled=!rollOff;
+            EnclosureLabel.Text=text[rollOff ? "RollOffRoof" : "Dome"];
+            string status=show && p.DomeShowStatus ? rollOff ? text["RollOffRoof"]+" "+text[state] :
                 text["Dome"]+" "+az.ToString("F1",text.Culture)+"°  |  "+text["Shutter"]+" "+text[state] : "";
-            scene.Apply(rig,layout.Pivot,x,y,appearance,radius,show,az,"Shutter"+state,
-                p.DomeShowGroundCompass ? compass : null,status);
+            scene.Apply(rig,layout.Pivot,x,y,appearance,rollOff ? Math.Min(roof.Value.Length,roof.Value.Width)/2 : radius,show,az,"Shutter"+state,
+                p.DomeShowGroundCompass ? compass : null,status,roof);
             if (newProfile) scene.ResetView();
 
             double foot=EquipmentScene.BaseWidth(rig);
             string Mm(double value) => value.ToString("0.#",text.Culture)+" mm";
-            Note.Text=text["Radius"]+" "+Mm(radius)+(exampleRadius ? " ("+text["Default"]+")" : "")+
+            Note.Text=(rollOff
+                ? text.ClearOpening(roof.Value.ClearOpening,roof.Value.ClearPercent)
+                : text["Radius"]+" "+Mm(radius)+(exampleRadius ? " ("+text["Default"]+")" : ""))+
                 "   ·   "+text["PierHeight"]+" "+Mm(rig.Height)+"   ·   "+text["PierFoot"]+" "+Mm(foot);
             if (arm>0) Note.Text+="   ·   "+text["PivotHeight"]+" "+Mm(layout.Pivot.Z);
             if (side.HasValue) {
                 double gap=scene.TubeGap(rig);
                 Note.Text+="   ·   "+(gap<0 ? text.InvalidField("TubeGap") : text["TubeGap"])+" "+Mm(gap);
             }
-            if (invalidSlit && show) Note.Text+="   ·   "+text.InvalidField("SlitWidth")+" → "+Mm(slit);
+            if (rollOff && roof.Value.Track && roof.Value.Outrigger<roof.Value.Travel)
+                Note.Text+="   ·   "+text["RoofTrackLength"]+" < "+text["RoofTravel"];
+            if (rollOff && !roof.Value.ContainsPierCentre(layout.Pivot,rig,south))
+                Note.Text+="   ·   "+text.InvalidField("RoofPierAlong")+" / "+text["RoofPierAcross"];
+            if (!rollOff && invalidSlit && show) Note.Text+="   ·   "+text.InvalidField("SlitWidth")+" → "+Mm(slit);
             if (!exampleRadius && !m.HasValue) Note.Text+="   ·   "+text.InvalidField("Geometry");
         }
     }

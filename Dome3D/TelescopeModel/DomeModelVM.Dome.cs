@@ -9,12 +9,13 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media.Media3D;
 using NINA.Dome3D.Classes;
+using NINA.Dome3D.Helpers;
 
 namespace NINA.Dome3D.TelescopeModel {
     public partial class DomeModelVM : IDomeConsumer {
         private IDomeMediator _domeMediator;
         private IDomeSettings _observedDomeSettings;
-        private DomeScene _domeScene;
+        private EnclosureScene _domeScene;
         private volatile bool _domeDisposed;
         private Model3DGroup _domeModel;
         private string _domeStatusText = "";
@@ -32,9 +33,23 @@ namespace NINA.Dome3D.TelescopeModel {
             }
         }
 
+        // Slider below the view. Saved in the profile like the other settings.
+        public string FrontFadeLabel => LocalText["FrontFade"];
+        public double DomeFrontFade {
+            get => PreviewValue(DomePreviewOptions.DomeFrontFade, 0, 0, 100);
+            set {
+                if (!double.IsFinite(value)) return;
+                value = Math.Clamp(Math.Round(value), 0, 100);
+                if (value == DomeFrontFade) return;
+                _pluginOptions.SetValueDouble(DomePreviewOptions.DomeFrontFade, value);
+                if (_domeScene != null) _domeScene.Fade = value;
+                RaisePropertyChanged(nameof(DomeFrontFade));
+            }
+        }
+
         public GeometryModel3D DomeGroundCompass =>
             _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeShowGroundCompass, true)
-                ? CompassDisc.Create(Compass, _domeScene?.Radius ?? double.PositiveInfinity)
+                ? CompassDisc.Create(Compass, _domeScene?.FloorRadius ?? double.PositiveInfinity)
                 : null;
 
         public string DomeStatusText {
@@ -86,7 +101,11 @@ namespace NINA.Dome3D.TelescopeModel {
             }
         }
 
-        private void DomeLocaleChanged(object sender, EventArgs e) => RefreshDomeFromMediator();
+        private void DomeLocaleChanged(object sender, EventArgs e) {
+            RaisePropertyChanged(nameof(FrontFadeLabel));
+            RaisePropertyChanged(nameof(TelescopeViewLabel));
+            RefreshDomeFromMediator();
+        }
 
         private DomeStrings LocalText => new DomeStrings(_profileService.ActiveProfile?.ApplicationSettings?.Language);
 
@@ -95,6 +114,10 @@ namespace NINA.Dome3D.TelescopeModel {
                 return;
             }
             ObserveDomeSettings();
+            RaisePropertyChanged(nameof(DomeFrontFade));
+            RaisePropertyChanged(nameof(FrontFadeLabel));
+            RaisePropertyChanged(nameof(TelescopeViewLabel));
+            RaisePropertyChanged(nameof(ShowTelescopeView));
             RefreshDomeFromMediator();
         }
 
@@ -152,6 +175,10 @@ namespace NINA.Dome3D.TelescopeModel {
                     HideDome(connected ? LocalText["Dome"] + ": " + LocalText["Error"] : "");
                     Logger.Error(ex);
                 }
+                // Applies the pier position in the building at once.
+                try { UpdateEquipment(); }
+                catch (Exception ex) { Logger.Error(ex); }
+                UpdateViews();
             }));
         }
 
@@ -168,6 +195,29 @@ namespace NINA.Dome3D.TelescopeModel {
             DomeStatusText = status;
         }
 
+        // Null shows the round dome.
+        private RoofSettings? ReadRoof() {
+            if (!_pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRollOffRoof,false)) return null;
+            return new RoofSettings(PreviewValue(DomePreviewOptions.DomeRoofLength,3000,1000,20000),
+                PreviewValue(DomePreviewOptions.DomeRoofWidth,3000,1000,20000),
+                PreviewValue(DomePreviewOptions.DomeRoofWall,1200,100,10000),_pluginOptions.GetValueEnum(DomePreviewOptions.DomeRoofForm,RoofType.Gable),
+                PreviewValue(DomePreviewOptions.DomeRoofPitch,25,0,60),
+                PreviewValue(DomePreviewOptions.DomeRoofSide,150,0,3000),
+                PreviewValue(DomePreviewOptions.DomeRoofOverhang,200,0,1000),
+                PreviewValue(DomePreviewOptions.DomeRoofThickness,80,20,500),
+                _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoofTurned,false),
+                _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoofReversed,false),
+                PreviewValue(DomePreviewOptions.DomeRoofAzimuth,0,0,360),
+                PreviewValue(DomePreviewOptions.DomeRoofTravel,3000,0,20000),
+                _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoofTrack,true),
+                PreviewValue(DomePreviewOptions.DomeRoofTrackLength,0,0,20000),
+                (int)Math.Round(PreviewValue(DomePreviewOptions.DomeRoofPosts,2,0,10)),
+                PreviewValue(DomePreviewOptions.DomeRoofBeam,100,40,400),
+                _pluginOptions.GetValueColor(DomePreviewOptions.DomeRoofColor,DomePreviewOptions.DefaultRoofColor),
+                PreviewValue(DomePreviewOptions.DomeRoofPierAlong,0,-10000,10000),
+                PreviewValue(DomePreviewOptions.DomeRoofPierAcross,0,-10000,10000));
+        }
+
         private void ApplyDomeState(bool connected, double azimuth, string shutter) {
             bool showStatus = _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeShowStatus,true);
             if (_showDomeStatus != showStatus) {
@@ -182,6 +232,12 @@ namespace NINA.Dome3D.TelescopeModel {
             var t = LocalText;
             var settings = _profileService.ActiveProfile?.DomeSettings;
             double radius = settings?.DomeRadius_mm ?? double.NaN;
+            // A roll-off roof has neither a radius nor an azimuth to follow.
+            var roof = ReadRoof();
+            if (roof.HasValue) {
+                radius = roof.Value.Reach;
+                azimuth = 0;
+            }
             if (!double.IsFinite(radius) || radius <= 0 || radius > 50000) {
                 HideDome(t.InvalidField("Radius"));
                 return;
@@ -192,9 +248,9 @@ namespace NINA.Dome3D.TelescopeModel {
             }
             bool south = _isSouthernHem ?? (_profileService.ActiveProfile.AstrometrySettings.Latitude < 0);
             var appearance = new DomeAppearance(
-                PreviewValue(DomePreviewOptions.DomeWallHeight, 1000, 100, 10000),
+                roof?.Wall ?? PreviewValue(DomePreviewOptions.DomeWallHeight, 1000, 100, 10000),
                 PreviewValue(DomePreviewOptions.DomeSlitWidth, 700, 50, 10000),
-                PreviewValue(DomePreviewOptions.DomeSlitEnd, 15, 0, 85),
+                PreviewValue(DomePreviewOptions.DomeSlitEnd, 15, -85, 85),
                 PreviewValue(DomePreviewOptions.DomeWallOpacity, 14, 0, 100),
                 PreviewValue(DomePreviewOptions.DomeOpacity, 18, 0, 100),
                 PreviewValue(DomePreviewOptions.DomeShutterOpacity, 50, 0, 100),
@@ -205,18 +261,25 @@ namespace NINA.Dome3D.TelescopeModel {
                     DomePreviewOptions.DomeWallFontFamily,DomeWallTypography.DefaultFamily)),
                 PreviewValue(DomePreviewOptions.DomeWallLetterHeight,DomeWallTypography.DefaultHeight,
                     DomeWallTypography.MinHeight,DomeWallTypography.MaxHeight));
-            if (appearance.SlitWidth >= 2.0*radius*Math.Cos(0.012)) {
+            if (!roof.HasValue && appearance.SlitWidth >= 2.0*radius*Math.Cos(0.012)) {
                 HideDome(t.InvalidField("SlitWidth"));
                 return;
             }
-            if (_domeScene == null || Math.Abs(_domeScene.Radius - radius) > 0.001 ||
-                _domeScene.Appearance != appearance) {
+            bool current = _domeScene != null && _domeScene.Appearance == appearance && (roof.HasValue
+                ? _domeScene is RoofScene building && building.Settings == roof.Value
+                : _domeScene is DomeScene round && Math.Abs(round.Radius - radius) <= 0.001);
+            if (!current) {
                 _domeScene?.StopBlink();
-                _domeScene = new DomeScene(radius, appearance);
+                _domeScene = roof.HasValue ? new RoofScene(roof.Value, appearance) : new DomeScene(radius, appearance);
+                _domeScene.ViewFrom(Position);
+                _domeScene.Fade = DomeFrontFade;
                 _domeScene.Update(azimuth, shutter);
                 DomeModel = _domeScene.Model;
-                Logger.Info($"Dome3D: scene radius={radius:F1} mm, wall={appearance.WallHeight:F1} mm, slit={appearance.SlitWidth:F1} mm.");
+                if (roof.HasValue)
+                    Logger.Info($"Dome3D: roll-off roof {roof.Value.Length:F0} x {roof.Value.Width:F0} mm, wall={appearance.WallHeight:F0} mm, opening={roof.Value.Travel:F0} mm.");
+                else Logger.Info($"Dome3D: scene radius={radius:F1} mm, wall={appearance.WallHeight:F1} mm, slit={appearance.SlitWidth:F1} mm.");
             } else {
+                _domeScene.Fade = DomeFrontFade;
                 _domeScene.Update(azimuth, shutter);
             }
 
@@ -241,6 +304,10 @@ namespace NINA.Dome3D.TelescopeModel {
             if (shutter != "ShutterOpen" && shutter != "ShutterClosed")
                 shutterText += " (50% – " + t["Symbolic"] + ")";
             string status = $"{t["Dome"]}: {(azimuth % 360).ToString("F1",t.Culture)}°  |  {t["Shutter"]}: {shutterText}";
+            if (roof.HasValue) {
+                status = $"{t["RollOffRoof"]}: {shutterText}";
+                if (shutter == "ShutterOpen") status += "  |  " + t.ClearOpening(roof.Value.ClearOpening,roof.Value.ClearPercent);
+            }
             DomeStatusText = status + (string.IsNullOrEmpty(geometryNote) ? "" : "  |  " + geometryNote);
         }
     }

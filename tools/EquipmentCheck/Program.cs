@@ -24,8 +24,10 @@ internal static class Program {
         RunGroup("Compass", OptionsCheck.CheckDisc);
         RunGroup("WPF editor", OptionsCheck.CheckEditor);
         RunGroup("Preview", () => PreviewCheck.Run(Path.Combine(dir,"RitcheyChretien.obj")));
+        RunGroup("Roll-off roof", () => RoofCheck.Run(Path.Combine(dir,"RitcheyChretien.obj")));
+        RunGroup("Telescope view", () => ViewCheck.Run(Path.Combine(dir,"RitcheyChretien.obj")));
         RunGroup("Equipment", () => CheckEquipment(dir));
-        Console.WriteLine($"WPF checks · {failures} failed groups out of 4");
+        Console.WriteLine($"WPF checks · {failures} failed groups out of 6");
         return failures == 0 ? 0 : 1;
     }
 

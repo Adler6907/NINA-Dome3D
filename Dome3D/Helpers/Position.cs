@@ -7,23 +7,16 @@ using System.Windows.Media.Media3D;
 namespace NINA.Dome3D.Helpers {
     public static class Position {
         public static Vector3D TelescopeInfoToXYZ(TelescopeInfo telescopeInfo, bool useSideOfPier) {
-            var xOffset = -90;
-            var yOffset = -90;
-
             var elevation = -Math.Abs(telescopeInfo.SiteLatitude);
-            var adjustedDec = 180 - telescopeInfo.Declination;
             var hourAngleDeg = GetHourAngleDegree(telescopeInfo);
-            var adjustedHourAngleDeg = hourAngleDeg;
             var sopWest = UseWestCoordinates(telescopeInfo, useSideOfPier);
             if (sopWest) {
-                adjustedHourAngleDeg = adjustedHourAngleDeg - 180;
-                adjustedDec = telescopeInfo.Declination;
                 Logger.Debug("Using west coordinates");
             }
-            adjustedDec = telescopeInfo.SiteLatitude > 0 ? adjustedDec : -adjustedDec;
-            Logger.Trace($"UseSideOfPier={useSideOfPier} HourAngle={adjustedHourAngleDeg} RA={telescopeInfo.RightAscension} adjustedDec={adjustedDec} elevation={elevation} Use west?={sopWest} Telescope SOP={telescopeInfo.SideOfPier}");
+            var (dec, ra) = MountPose.Angles(telescopeInfo.Declination, hourAngleDeg, telescopeInfo.SiteLatitude, sopWest);
+            Logger.Trace($"UseSideOfPier={useSideOfPier} HourAngle={hourAngleDeg} RA={telescopeInfo.RightAscension} X={dec} Y={ra} elevation={elevation} Use west?={sopWest} Telescope SOP={telescopeInfo.SideOfPier}");
 
-            return new Vector3D(adjustedDec + xOffset, adjustedHourAngleDeg + yOffset, elevation);
+            return new Vector3D(dec, ra, elevation);
         }
 
         private static bool UseWestCoordinates(TelescopeInfo telescopeInfo, bool useSideOfPier) {

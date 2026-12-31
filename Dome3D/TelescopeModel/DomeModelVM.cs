@@ -31,9 +31,10 @@ namespace NINA.Dome3D.TelescopeModel {
         private static DateTime _lastDebugLog = DateTime.Now;
 
         [ImportingConstructor]
-        public DomeModelVM(ITelescopeMediator telescopeMediator, IProfileService profileService, IDomeMediator domeMediator) : base(profileService) {
+        public DomeModelVM(ITelescopeMediator telescopeMediator, IProfileService profileService, IDomeMediator domeMediator, ICameraMediator cameraMediator) : base(profileService) {
             _telescopeMediator = telescopeMediator;
             _profileService = profileService;
+            _cameraMediator = cameraMediator;
             Title = "Dome3D";
             ImageGeometry = global::NINA.Dome3D.DomeBranding.CreateToolbarIcon();
 
@@ -189,6 +190,7 @@ namespace NINA.Dome3D.TelescopeModel {
             get { return _position; }
             set {
                 _position = value;
+                _domeScene?.ViewFrom(value);
                 _pluginOptions.SetValueString(PluginOptions.Position, value.ToString());
                 RaisePropertyChanged(nameof(Position));
             }
@@ -232,7 +234,10 @@ namespace NINA.Dome3D.TelescopeModel {
             YAxisOffset = _pluginOptions.GetValueDouble(PluginOptions.YOffset, 0);
             ZAxisOffset = _pluginOptions.GetValueDouble(PluginOptions.ZOffset, 0);
 
-            var pos = Helpers.Position.TelescopeInfoToXYZ(deviceInfo, _profileService.ActiveProfile.MeridianFlipSettings.UseSideOfPier);
+            bool valid = MountPose.HasCoordinates(ra, dec, siderealTime, latitude);
+            var pos = valid
+                ? Helpers.Position.TelescopeInfoToXYZ(deviceInfo, _profileService.ActiveProfile.MeridianFlipSettings.UseSideOfPier)
+                : new Vector3D(double.NaN, double.NaN, double.NaN);
 
             var xPos = pos.X;
             var yPos = pos.Y;
@@ -241,6 +246,10 @@ namespace NINA.Dome3D.TelescopeModel {
             if (double.IsFinite(xPos + XAxisOffset)) XAxis = xPos + XAxisOffset;
             if (double.IsFinite(yPos + YAxisOffset)) YAxis = yPos + YAxisOffset;
             if (deviceInfo.Connected && double.IsFinite(zPos + ZAxisOffset)) ZAxis = zPos + ZAxisOffset;
+            // The 3D model can retain its last pose, but its percentages would be stale.
+            _hasTelescopePosition = deviceInfo.Connected && valid &&
+                double.IsFinite(xPos + XAxisOffset) && double.IsFinite(yPos + YAxisOffset) &&
+                double.IsFinite(zPos + ZAxisOffset);
             LoadModel();
 
             var msg = "Device position: ";
@@ -301,7 +310,7 @@ namespace NINA.Dome3D.TelescopeModel {
             var dispatcher=Application.Current?.Dispatcher;
             if (_domeDisposed || dispatcher==null || dispatcher.HasShutdownStarted) return;
             dispatcher.BeginInvoke(new Action(() => {
-                try { UpdateEquipment(force); }
+                try { UpdateEquipment(force); UpdateViews(); }
                 catch (Exception ex) { Logger.Error(ex); }
             }));
         }

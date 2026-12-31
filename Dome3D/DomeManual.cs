@@ -67,6 +67,8 @@ namespace NINA.Dome3D {
                 t["MainOffset"] + " 150 mm · " + t["SecondOffset"] + " 270 mm · " + t["SwapSides"] + " ↔",
                 "## " + t["Piggyback"], t["PiggyHint"],
                 "## " + t["Geometry"], a[4],
+                "## " + t["RollOffRoof"], t["RoofHint"],
+                t["RoofTravel"] + " 0–20000 mm · " + t["FrontFade"] + " 0–100 %",
                 "## " + t["RigTitle"],
                 t["RigHint"],
                 t["PolarAltitude"] + " · " + t["PolarAuto"] + " / " + t["PolarManual"] + " 0–90°",

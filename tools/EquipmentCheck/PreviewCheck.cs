@@ -41,6 +41,16 @@ internal static class PreviewCheck {
         var spec=new RigSettings(1000,300,0,330,110,1100,550,340,12,-51.18,Colors.White,Colors.Silver,path);
         var appearance=new DomeAppearance(1300,600,15,14,50,50,true,true,false,
             Color.FromRgb(123,156,174),"Segoe UI",180);
+        // The rear edge of the opening, also for a shutter that stops before the zenith.
+        foreach (double end in new[]{-85.0,-20,0,15,85}) {
+            var round=new DomeScene(1400,appearance with { SlitBeyondZenith=end });
+            round.Update(0,"ShutterClosed");
+            var front=(Model3DGroup)round.Source.Children[round.Source.Children.Count-3];
+            var panel=(MeshGeometry3D)((GeometryModel3D)front.Children[front.Children.Count-1]).Geometry;
+            double rear=double.NegativeInfinity;
+            foreach (var p in panel.Positions) if (Math.Abs(p.X)<1e-6) rear=Math.Max(rear,p.Y);
+            Verify(Math.Abs(rear-1401*Math.Sin(end*Math.PI/180))<1e-6,"Slit end "+end+" "+rear);
+        }
         var viewModel=new SettingsScene();
         var material=new DiffuseMaterial(Brushes.White);
         viewModel.Resize(835,590);

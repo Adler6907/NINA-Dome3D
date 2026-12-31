@@ -27,5 +27,12 @@ namespace NINA.Dome3D.Helpers
         RitcheyChretienTruss = 5
     }
 
+    public enum RoofType
+    {
+        Gable = 0,
+        Pent = 1,
+        Flat = 2
+    }
+
     #endregion
 }

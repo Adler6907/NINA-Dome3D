@@ -2,7 +2,7 @@
 
 Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is designed to fully replace the Point3D imaging panel. **No dome is required.** A connected dome adds its azimuth and shutter state.
 
-**New in 1.0.1.0** · Set up two telescopes side by side and carry a third on top of either one. Adjust each tube, saddle position and imaging train independently. Choose a straight or bent pier with an octagonal or round cross-section.
+**New in 1.1.0.0** · Show a building with a roll-off roof instead of the dome, with a gable, tilted or flat roof and an adjustable maximum opening. Open the dome or roof from front to back like a section drawing in the Imaging panel to see the telescope better. An optional telescope view shows how much of each mirror or lens the dome or roof covers. The dome opening can now also end before the zenith.
 
 [Releases](https://github.com/Adler6907/NINA-Dome3D/releases) · [Installation](#installation) · [Showcase](#showcase) · [Release notes](CHANGELOG.md) · [Anleitung auf Deutsch](INSTALLATION.txt)
 
@@ -32,25 +32,31 @@ Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is desi
 
 Opening is amber, closing is green. Flashing red signals an error or unknown state. The half-open position is symbolic. Always check actual clearance and device status.
 
-**1.0.1.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
+**1.1.0.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
 
 Open the Dome3D panel in Imaging. Drag to orbit and use the mouse wheel to zoom. The telescope follows mount telemetry. Connecting a dome adds the enclosure, azimuth and shutter state. The half-open shutter indicates movement or an unknown state rather than a measured travel distance.
+
+While a dome or roof is shown, the **Front transparency** slider below the view opens it like a section drawing. A plane facing you moves through the building from the front to the back. Everything before it disappears with a soft edge, including the walls, the shutter, the frame, the wall marks and the track. At 0 % the building is complete, at about 50 % the telescope is usually in full view with the far side behind it, and at 100 % the building is gone. The cut follows your point of view when you orbit. Red warnings are never cut away. The value is saved in the N.I.N.A. profile.
+
+Switch on **Telescope view** next to it to show one circle for each telescope. The circle is the mirror or lens, seen from behind the telescope with the zenith up. Blue is free sky. The part covered by the dome or roof, the shutter or the wall is coloured. **Centre** is the share of the aperture that a star at the image centre reaches, **Corner** the share at the worst edge of the field. The soft border between the colours is blocked for only part of the image.
+
+The main telescope takes its aperture from the focal length and f-ratio in N.I.N.A., and its field of view from the camera. Enter **Aperture** and **Field of view (diagonal)** under Plugins → Dome3D to override them, and for the second and piggyback telescopes. At 0 those use the tube diameter, marked ≈, and the image centre only. The result is only as accurate as the entered dome, mount and telescope dimensions. Central obstructions and other telescopes are not included. While the shutter moves or its state is unknown, the values are symbolic. The view needs a connected mount.
 
 This is a visual aid. Never infer mechanical clearance or safe operation from the scene. The plugin sends no equipment commands.
 
 ## Installation
 
-Download **Dome3D-1.0.1.0.zip** from the release assets. The two automatically generated source archives are for developers. Close N.I.N.A., back up any existing Dome3D folder outside the plugin directory and extract the contents of the release ZIP into `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D`. The folder should contain `Dome3D.dll`, `HelixToolkit.Wpf.dll` and `Resources` directly. Restart N.I.N.A. and check the version under Plugins.
+Download **Dome3D-1.1.0.0.zip** from the release assets. The two automatically generated source archives are for developers. Close N.I.N.A., back up any existing Dome3D folder outside the plugin directory and extract the contents of the release ZIP into `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D`. The folder should contain `Dome3D.dll`, `HelixToolkit.Wpf.dll` and `Resources` directly. Restart N.I.N.A. and check the version under Plugins.
 
-The stable plugin ID keeps existing Dome3D profiles. Side-by-side, piggyback, round and bent pier options are initially off. The developer build procedure is [below](#local-build-and-test-installation).
+The stable plugin ID keeps existing Dome3D profiles. Side-by-side, piggyback, round and bent pier and roll-off roof options are initially off. The developer build procedure is [below](#local-build-and-test-installation).
 
 ## Offline preview
 
-Open **Plugins → Dome3D → Settings** without connecting any device. Expand the model, side-by-side, piggyback, pier, dome, orientation or display section. The 3D view uses the same scene builders and viewport as Imaging. The left column scrolls independently. In a narrow settings area the preview moves above the controls.
+Open **Plugins → Dome3D → Settings** without connecting any device. Expand the model, side-by-side, piggyback, pier, dome, roll-off roof, orientation or display section. The 3D view uses the same scene builders and viewport as Imaging. The left column scrolls independently. In a narrow settings area the preview moves above the controls.
 
 The preview updates as you drag a slider or type a valid value. Release the slider or confirm the entry to save it to the active profile. The camera, dome visibility, simulated azimuth and shutter selector in the preview are temporary. Orbit and zoom as in Imaging. **Reset view** restores automatic framing. The preview always shows a simulated telescope pose. It never follows live pointing or sends hardware commands.
 
-The active profile supplies site latitude, dome radius, offsets and mount geometry. A missing or invalid radius falls back to 1400 mm with a default indicator. An invalid slit width shows a warning and a substitute opening in the preview. These display values are never written back. An open shutter hides its panel, so choose **Closed** to inspect shutter opacity.
+The active profile supplies site latitude, dome radius, offsets and mount geometry. A missing or invalid radius falls back to 1400 mm with a default indicator. **Opening beyond zenith** accepts −85 to 85°. Use a negative value if the shutter stops before the zenith: −20 means the opening ends 20° short of it. An invalid slit width shows a warning and a substitute opening in the preview. These display values are never written back. An open shutter hides its panel, so choose **Closed** to inspect shutter opacity.
 
 ## Plugin settings
 
@@ -99,6 +105,35 @@ The preview estimates the gap between the two tubes using their transverse outli
 Open **Piggyback telescope** and tick the option to carry another telescope on top of the main one, for example a guide scope. It is off by default and works with a single telescope or a side-by-side setup. With side-by-side telescopes, **On the second telescope** puts it on the other tube instead. It has its own optical design, colour, tube length, tube diameter, camera diameter, shift and imaging train length.
 
 It sits on a saddle that clears the rings and rails of the telescope below and moves with it. The shift is relative to that telescope. The camera of a Newtonian points in the same direction, so shift the piggyback telescope back to clear it. The gap in the preview also covers the piggyback telescope and the tube next to it.
+
+### Roll-off roof
+
+Open **Roll-off roof** in the settings and tick the option to show a rectangular building with a sliding roof instead of the dome. It is off by default. The roof follows the shutter state of the connected dome driver: closed, open at the maximum opening, or half-way and coloured while moving. It needs neither the dome radius nor an azimuth. As with the dome, the Imaging panel shows it only while a dome device is connected.
+
+| Setting | Default | Meaning |
+| --- | ---: | --- |
+| Building length | 3000 mm | Outside of the walls, along the roll direction (1000–20000 mm). |
+| Building width | 3000 mm | Outside of the walls, across the roll direction (1000–20000 mm). |
+| Wall height | 1200 mm | Floor to the top of the fixed walls (100–10000 mm). |
+| Roll direction | 0° | Azimuth towards which the roof opens. 0 is north, 90 is east. |
+| Maximum opening | 3000 mm | Travel of the roof when open (0–20000 mm). |
+| Roof type | Gable | Gable, tilted (one slope) or flat. |
+| Roof pitch | 25° | Slope of a gable or tilted roof (0–60°). |
+| Side height below the eaves | 150 mm | Vertical part that moves with the roof (0–3000 mm). |
+| Roof overhang | 200 mm | On all four sides (0–1000 mm). |
+| Roof thickness | 80 mm | 20–500 mm. |
+| Turn ridge or slope by 90° | off | The ridge normally runs along the roll direction. |
+| Swap high side | off | Tilted roof only. |
+| Track and outriggers | on | Rails on the walls and the frame that carries the open roof outside. |
+| Outrigger length | 0 | 0 follows the maximum opening. The preview flags a shorter length. |
+| Pairs of posts | 2 | Evenly spaced, the last pair at the end (0–10). |
+| Beam and post width | 100 mm | 40–400 mm. |
+| Pier from centre (roll direction) | 0 mm | Distance of the pier from the centre of the building, positive towards the opening side (−10000 to 10000 mm). |
+| Pier from centre (to the right) | 0 mm | The same across the building, positive to the right when you look in the roll direction. With azimuth 0 this is east. |
+
+The preview and the status line show the clear opening in millimetres and as a share of the building length. It is the travel minus the overhang, because the rear overhang still covers the interior at first. It does not consider the height of the telescope or the roof passing over it.
+
+The building is centred on the compass, and the pier stands in its centre by default. Use the two pier settings to move it. They are measured along the walls, so they also fit a building that is not aligned with north. The preview warns if the shift puts the pier outside the walls. Horizontal offsets in the N.I.N.A. profile are added, so do not enter the same distance twice. The wall height of the building replaces the dome wall height in the pier calculation. The roof has its own colour. Wall colour and all opacities are shared with the dome section, and the dome opacity applies to the roof.
 
 ### Bent pier
 

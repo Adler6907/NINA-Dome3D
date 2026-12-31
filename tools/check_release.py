@@ -64,8 +64,8 @@ def check_locales():
             for key in hints:
                 assert row[keys.index(key)]!=words["en"][keys.index(key)],(lang,key)
     options=ET.fromstring(read("Dome3D/Options.xaml"))
-    assert len(options.findall(".//{*}DomeSlider"))==33
-    assert len(options.findall(".//{*}Expander"))==7
+    assert len(options.findall(".//{*}DomeSlider"))==53
+    assert len(options.findall(".//{*}Expander"))==8
     print("36 locales with",len(keys),"keys each, guides and settings verified.")
 
 def check_floor():
