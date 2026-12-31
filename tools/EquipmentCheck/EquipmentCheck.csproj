@@ -7,6 +7,9 @@
   <ItemGroup>
     <Compile Include="../../Dome3D/Controls/SettingsLayout.cs" Link="SettingsLayout.cs" />
     <Compile Include="../../Dome3D/Models/DomeScene.cs" Link="DomeScene.cs" />
+    <Compile Include="../../Dome3D/Models/EnclosureScene.cs" Link="EnclosureScene.cs" />
+    <Compile Include="../../Dome3D/Models/RoofScene.cs" Link="RoofScene.cs" />
+    <Compile Include="../../Dome3D/Helpers/Enums.cs" Link="Enums.cs" />
     <Compile Include="../../Dome3D/Models/SettingsScene.cs" Link="SettingsScene.cs" />
     <Compile Include="../../Dome3D/DomeWallTypography.cs" Link="DomeWallTypography.cs" />
     <Compile Include="../../Dome3D/TelescopeModel/PreviewMountGeometry.cs" Link="PreviewMountGeometry.cs" />

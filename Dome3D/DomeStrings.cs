@@ -9,7 +9,7 @@ using NINA.Dome3D.Helpers;
 using System.Windows.Media;
 
 namespace NINA.Dome3D {
-    public sealed class DomeStrings {
+    public sealed partial class DomeStrings {
         private static readonly string[] Keys = { "ModelOptions", "OpticalDesign", "ModelColour", "Wall", "Slit", "BehindZenith", "TubeLength", "TubeDiameter", "Preview", "Symbolic", "ProfileHint", "OffsetHint", "OpacityHint", "TubeHint", "Safety", "Invalid", "Reflector", "Refractor", "Truss", "Red", "Blue", "Green", "Black", "White", "Yellow", "ShowStatus", "ShowCardinals", "ShowAzimuthTicks", "ShowGroundCompass", "ObservatoryColour", "Custom", "Gray", "WallLetterFont", "WallLetterHeight", "RigTitle", "PierHeight", "PierTop", "PierFoot", "MountRise", "CameraDiameter", "RigHint", "PierColour", "Markings", "ResetView", "Orientation", "RoundPier", "BentPier", "PierArm", "PierArmWidth", "PivotHeight", "SideBySide", "MainOffset", "SecondOffset", "SwapSides", "TubeGap", "SecondTube", "TubeShift", "TrainLength", "Piggyback", "PiggyOnSecond", "PolarAltitude", "PolarAuto", "PolarManual", "Intro", "SideHint", "PiggyHint", "BentHint", "TrainHint" };
         private static readonly Dictionary<string,string[]> Words = new(StringComparer.OrdinalIgnoreCase) {
             { "en", new[] { "Model display", "Optical design", "Model colour", "Wall", "Slit", "Opening beyond zenith", "Tube length", "Tube diameter", "Preview", "symbolic", "Radius and mount offsets: active NINA profile.", "Orientation corrections in degrees; change only if the model points incorrectly.", "0% transparent, 100% opaque.", "Tube dimensions: 0 = original model.", "Preview only; not collision monitoring.", "Invalid or unavailable", "Reflector", "Refractor", "Truss", "Red", "Blue", "Green", "Black", "White", "Yellow", "Show status line", "Show compass letters on wall", "Show 15° azimuth scale", "Show compass rose on floor", "Observatory colour", "Custom", "Grey", "Wall lettering font", "Letter height", "Pier and mount", "Pier height", "Upper width", "Base width", "Plate to axis intersection", "Camera body diameter", "The floor stays fixed. Set pier height to 0 to use the vertical profile offset. Set the polar altitude manually or use the site latitude.", "Pier colour", "Display and labels", "Reset view", "Orientation", "Round pier", "Bent pier", "Arm length", "Arm width at mount", "Axis intersection height", "Side-by-side telescopes", "Main tube from DEC axis", "Second tube from DEC axis", "Swap sides", "Gap between tubes", "Second telescope", "Saddle shift (+ forward)", "Imaging train length", "Piggyback telescope", "On the second telescope", "Polar altitude", "Automatic (site latitude)", "Manual polar altitude", "Dome3D can replace the Point3D imaging panel even without a dome. Preview up to three telescopes offline.", "From the cameras with the plate below, the main tube starts on the left. Set both distances from the DEC axis to the tube centres. A negative gap means overlap. The estimate excludes cameras and focusers.", "Mount the extra tube on the main or second telescope. Its shift is relative to that tube. On a Newtonian, move it back to clear the camera.", "Measure along the lower column to the 90° bend. The arm follows the polar axis. Horizontal offsets place the axis intersection. Near the pole the model is only approximate.", "Set each tube separately. Measure from the end of the tube to the back of the camera. A positive shift moves the tube forward." } },
@@ -49,7 +49,7 @@ namespace NINA.Dome3D {
             { "zh-TW", new[] { "模型顯示", "光學設計", "模型顏色", "牆體", "狹縫", "越過天頂的開口", "鏡筒長度", "鏡筒直徑", "預覽", "示意", "半徑和赤道儀偏移：目前 NINA 設定檔。", "方向修正（度）；僅在模型指向錯誤時變更。", "0% 透明，100% 不透明。", "鏡筒尺寸：0 = 原始模型。", "僅供預覽，不監控碰撞。", "無效或無法取得", "反射式", "折射式", "桁架", "紅色", "藍色", "綠色", "黑色", "白色", "黃色", "顯示狀態列", "在牆壁上顯示方位字母", "顯示15°方位角刻度", "顯示地面羅盤", "天文台顏色", "自訂", "灰色", "方位文字字型", "文字高度", "立柱與赤道儀", "立柱高度", "頂部寬度", "底部寬度", "安裝板至軸線交點", "相機機身直徑", "地面固定。立柱高度為 0 時才使用設定檔中的垂直偏移。可手動設定極軸高度角或採用觀測地緯度。", "立柱顏色", "顯示和標籤", "重設檢視", "方向", "圓形立柱", "折彎立柱", "支臂長度", "赤道儀端支臂寬度", "兩軸交點高度", "雙鏡並排安裝", "主鏡筒距赤緯軸", "第二鏡筒距赤緯軸", "左右互換", "鏡筒間隙", "第二臺望遠鏡", "鞍座上位移（正值向前）", "成像系統長度", "疊裝望遠鏡", "安裝於第二臺上方", "極軸高度角", "自動（觀測地緯度）", "手動設定極軸高度角", "即使沒有圓頂，Dome3D 也能取代 Point3D 面板。離線可預覽最多三臺望遠鏡。", "底板朝下，從相機側看，主鏡筒預設在左側。從赤緯軸量至各鏡筒中心。間隙為負表示重疊。計算不含相機及調焦器。", "將附加望遠鏡裝在主鏡或第二臺上方。位移以下方鏡筒為基準。使用牛頓式望遠鏡時，將上方鏡筒後移以避開相機。", "沿下段立柱量至 90° 彎折處。支臂沿極軸方向。水平偏移決定兩軸交點位置。在極區附近僅為近似顯示。", "分別設定每個鏡筒。從鏡筒末端量至相機背面。正值會讓鏡筒前移。" } },
             { "zh-HK", new[] { "模型顯示", "光學設計", "模型顏色", "牆體", "狹縫", "越過天頂的開口", "鏡筒長度", "鏡筒直徑", "預覽", "示意", "半徑和赤道儀偏移：目前 NINA 設定檔。", "方向修正（度）；僅在模型指向錯誤時變更。", "0% 透明，100% 不透明。", "鏡筒尺寸：0 = 原始模型。", "僅供預覽，不監控碰撞。", "無效或無法取得", "反射式", "折射式", "桁架", "紅色", "藍色", "綠色", "黑色", "白色", "黃色", "顯示狀態列", "在牆壁上顯示方位字母", "顯示15°方位角刻度", "顯示地面羅盤", "天文台顏色", "自訂", "灰色", "方位文字字型", "文字高度", "立柱與赤道儀", "立柱高度", "頂部闊度", "底部闊度", "安裝板至軸線交點", "相機機身直徑", "地面固定。支柱高度為 0 時才採用設定檔的垂直偏移。可手動設定極軸高度角或採用觀測地緯度。", "立柱顏色", "顯示和標籤", "重設檢視", "方向", "圓形支柱", "折角支柱", "支臂長度", "赤道儀端支臂闊度", "兩軸交點高度", "雙鏡並排安裝", "主鏡筒距赤緯軸", "第二鏡筒距赤緯軸", "左右對調", "鏡筒間隙", "第二部望遠鏡", "鞍座上位移（正值向前）", "攝影系統長度", "疊裝望遠鏡", "安裝在第二部上方", "極軸高度角", "自動（觀測地緯度）", "手動設定極軸高度角", "即使沒有圓頂，Dome3D 也可取代 Point3D 面板。離線可預覽最多三部望遠鏡。", "底板向下，從相機一側看，主鏡筒預設在左邊。由赤緯軸量至各鏡筒中心。間隙為負表示重疊。計算不包括相機及調焦器。", "將附加望遠鏡裝在主鏡或第二部上方。位移以下方鏡筒為準。使用牛頓式望遠鏡時，將上方鏡筒後移以避開相機。", "沿下段支柱量至 90° 折角。支臂沿極軸方向。水平偏移決定兩軸交點位置。在極地附近僅作近似顯示。", "分別設定各鏡筒。由鏡筒末端量至相機背面。正值會令鏡筒前移。" } },
         };
-        private readonly string[] _words;
+        private readonly string[] _words, _enclosure;
         public CultureInfo Culture { get; }
         public System.Windows.Markup.XmlLanguage InputLanguage =>
             System.Windows.Markup.XmlLanguage.GetLanguage(Culture.IetfLanguageTag);
@@ -59,12 +59,18 @@ namespace NINA.Dome3D {
                 !Words.TryGetValue(Culture.TwoLetterISOLanguageName, out words))
                 words = Words["en"];
             _words = words;
+            if (!EnclosureWords.TryGetValue(Culture.Name, out var enclosure) &&
+                !EnclosureWords.TryGetValue(Culture.TwoLetterISOLanguageName, out enclosure))
+                enclosure = EnclosureWords["en"];
+            _enclosure = enclosure;
         }
 
         public string this[string key] {
             get {
                 int i = Array.IndexOf(Keys,key);
                 if (i >= 0) return _words[i];
+                i = Array.IndexOf(EnclosureKeys,key);
+                if (i >= 0) return _enclosure[i];
                 return key switch {
                     "PiggyColour" => this["Piggyback"] + " – " + this["ModelColour"],
                     "SecondColour" => this["SecondTube"] + " – " + this["ModelColour"],
@@ -101,6 +107,8 @@ namespace NINA.Dome3D {
                 };
             }
         }
+        internal string ClearOpening(double mm,double percent) =>
+            this["ClearOpening"] + " " + mm.ToString("0",Culture) + " mm (" + percent.ToString("0",Culture) + " %)";
         public string InvalidField(string key) => this["Invalid"] + ": " + this[key];
     }
 
@@ -116,8 +124,9 @@ namespace NINA.Dome3D {
 
     public partial class Dome3DPlugin {
         public DomeStrings DomeText => new DomeStrings(_profileService.ActiveProfile?.ApplicationSettings?.Language);
-        private DomeChoice<string>[] _tubeChoices, _observatoryChoices, _pierChoices;
+        private DomeChoice<string>[] _tubeChoices, _observatoryChoices, _pierChoices, _roofChoices;
         private DomeChoice<Model3DType>[] _domeStyles;
+        private DomeChoice<RoofType>[] _roofForms;
         private const string CustomColorKey = "Custom";
 
         // Keep original preset colours (including locally added Takahashi yellow).
@@ -138,6 +147,8 @@ namespace NINA.Dome3D {
         public DomeChoice<string>[] ObservatoryColorChoices => _observatoryChoices ??= ColorChoices(DomePreviewOptions.DefaultObservatoryColor);
 
         public DomeChoice<string>[] PierColorChoices => _pierChoices ??= ColorChoices(DomePreviewOptions.DefaultPierColor);
+
+        public DomeChoice<string>[] RoofColorChoices => _roofChoices ??= ColorChoices(DomePreviewOptions.DefaultRoofColor);
 
         private static string FormatColor(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
@@ -230,6 +241,33 @@ namespace NINA.Dome3D {
             RaisePropertyChanged(nameof(DomePiggyBrush));
         }
 
+        public Color DomeRoofColor {
+            get => _pluginOptions.GetValueColor(DomePreviewOptions.DomeRoofColor, DomePreviewOptions.DefaultRoofColor);
+            set {
+                _pluginOptions.SetValueColor(DomePreviewOptions.DomeRoofColor, Color.FromRgb(value.R,value.G,value.B));
+                NotifyRoofColorChanged();
+            }
+        }
+        public string DomeRoofColorPreset {
+            get => PresetFor(DomeRoofColor, DomePreviewOptions.DefaultRoofColor);
+            set {
+                if (value != null && Palette(DomePreviewOptions.DefaultRoofColor).TryGetValue(value, out var c))
+                    DomeRoofColor = c;
+            }
+        }
+        public string DomeRoofHex {
+            get => FormatColor(DomeRoofColor);
+            set => DomeRoofColor = ParseHexColor(value);
+        }
+        public Brush DomeRoofBrush => new SolidColorBrush(DomeRoofColor);
+
+        private void NotifyRoofColorChanged() {
+            RaisePropertyChanged(nameof(DomeRoofColor));
+            RaisePropertyChanged(nameof(DomeRoofHex));
+            RaisePropertyChanged(nameof(DomeRoofColorPreset));
+            RaisePropertyChanged(nameof(DomeRoofBrush));
+        }
+
         public Color DomeObservatoryColor {
             get => _pluginOptions.GetValueColor(DomePreviewOptions.DomeObservatoryColor,
                 DomePreviewOptions.DefaultObservatoryColor);
@@ -289,12 +327,17 @@ namespace NINA.Dome3D {
         public DomeChoice<Model3DType>[] DomeStyles => _domeStyles ??=
             OTAStyles.Select(p => new DomeChoice<Model3DType>(p.Value, () => DomeText[p.Key])).ToArray();
 
+        public DomeChoice<RoofType>[] DomeRoofForms => _roofForms ??=
+            Enum.GetValues<RoofType>().Select(form => new DomeChoice<RoofType>(form, () => DomeText["Roof" + form])).ToArray();
+
         private void DomeLocaleChanged(object sender, EventArgs e) {
             RaisePropertyChanged(nameof(DomeText));
             RaisePropertyChanged(nameof(Descriptions));
             if (_tubeChoices != null) foreach (var choice in _tubeChoices) choice.Refresh();
             if (_observatoryChoices != null) foreach (var choice in _observatoryChoices) choice.Refresh();
             if (_pierChoices != null) foreach (var choice in _pierChoices) choice.Refresh();
+            if (_roofChoices != null) foreach (var choice in _roofChoices) choice.Refresh();
+            if (_roofForms != null) foreach (var choice in _roofForms) choice.Refresh();
             if (_domeStyles != null) foreach (var choice in _domeStyles) choice.Refresh();
         }
     }

@@ -102,6 +102,14 @@ def main():
     rows=re.findall(r'\{ "([a-zA-Z-]+)", new\[\] \{ (.*?) \} \}',strings)
     keys=re.search(r'Keys = \{ (.*) \};',strings)[1]
     assert len(rows)==36 and all(v.count('", "')==keys.count('", "') for locale,v in rows)
+    # The rows of the second table cover the same languages.
+    setup=(root/'DomeStrings.Enclosure.cs').read_text(encoding='utf-8-sig')
+    more=re.findall(r'\{ "([a-zA-Z-]+)", new\[\] \{ "(.*?)" \} \}',setup)
+    names=re.search(r'EnclosureKeys = \{ "(.*)" \};',setup)[1].split('", "')
+    assert [lang for lang,v in more]==[lang for lang,v in rows]
+    for lang,v in more:
+        words=v.split('", "')
+        assert len(words)==len(names) and all(w.strip() for w in words),lang
     view=(root/'Options.xaml').read_text(encoding='utf-8-sig')
     options=(root/'Dome3DPlugin.Options.cs').read_text(encoding='utf-8-sig')
     rig=(root/'TelescopeModel/DomeModelVM.Mount.cs').read_text(encoding='utf-8-sig')
@@ -112,11 +120,15 @@ def main():
         assert 'Binding Dome'+field+',' in view
         assert 'public double Dome'+field in options
         assert 'nameof(Dome'+field+')' in options and 'DomePreviewOptions.Dome'+field in rig
+    dome=(root/'TelescopeModel/DomeModelVM.Dome.cs').read_text(encoding='utf-8-sig')
+    for field in ('Length','Width','Wall','Azimuth','Travel','Pitch','Side','Overhang','Thickness',
+                  'TrackLength','Posts','Beam','Form','Turned','Reversed','Track'):
+        assert 'nameof(DomeRoof'+field+')' in options and 'DomePreviewOptions.DomeRoof'+field+',' in dome
     # Match each numeric field with exactly one slider and the intended range.
     expected={
         'XOffset':(-360,360,1), 'YOffset':(-360,360,1), 'ZOffset':(-360,360,1),
         'DomeWallHeight':(100,10000,10), 'DomeSlitWidth':(50,10000,10),
-        'DomeSlitEnd':(0,85,1), 'DomeWallOpacity':(0,100,1), 'DomeOpacity':(0,100,1),
+        'DomeSlitEnd':(-85,85,1), 'DomeWallOpacity':(0,100,1), 'DomeOpacity':(0,100,1),
         'DomeShutterOpacity':(0,100,1), 'DomeOtaLength':(0,10000,10),
         'DomeOtaDiameter':(0,10000,5), 'DomePierHeight':(300,5000,10),
         'DomePierTop':(240,600,5), 'DomePierFoot':(240,2000,10),
@@ -127,6 +139,18 @@ def main():
         'DomeOta2Diameter':(0,10000,5), 'DomeOta2Camera':(40,220,1),
         'DomeOtaShift':(-1000,1000,5), 'DomeOta2Shift':(-1000,1000,5),
         'DomeTrainLength':(100,2000,5), 'DomeOta2Train':(100,2000,5),
+        'DomeRoofLength':(1000,20000,10),
+        'DomeRoofWidth':(1000,20000,10),
+        'DomeRoofWall':(100,10000,10),
+        'DomeRoofAzimuth':(0,360,1),
+        'DomeRoofTravel':(0,20000,10),
+        'DomeRoofPitch':(0,60,1),
+        'DomeRoofSide':(0,3000,10),
+        'DomeRoofOverhang':(0,1000,10),
+        'DomeRoofThickness':(20,500,5),
+        'DomeRoofTrackLength':(0,20000,10),
+        'DomeRoofPosts':(0,10,1),
+        'DomeRoofBeam':(40,400,5),
         'DomePiggyLength':(0,10000,10), 'DomePiggyDiameter':(0,10000,5), 'DomePiggyCamera':(40,220,1),
         'DomePiggyShift':(-1000,1000,5), 'DomePiggyTrain':(100,2000,5)
     }
@@ -155,7 +179,7 @@ def main():
     # Offline settings share the viewport with Imaging but use a separate camera.
     # The N.I.N.A. toggle style does not show the content of a check box.
     assert not any(e.get('Content') for e in template.iter() if e.tag.endswith('}CheckBox'))
-    assert sum(e.tag.endswith('}Expander') for e in template.iter())==7
+    assert sum(e.tag.endswith('}Expander') for e in template.iter())==8
     preview=(root/'Controls/SettingsPreview.xaml.cs').read_text(encoding='utf-8-sig')
     page=(root/'Controls/SettingsPreview.xaml').read_text(encoding='utf-8-sig')
     model=(root/'Models/SettingsScene.cs').read_text(encoding='utf-8-sig')
@@ -166,11 +190,12 @@ def main():
     for key in ('DomeShowStatus','DomeShowCardinals','DomeShowAzimuthTicks',
                 'DomeShowGroundCompass','DomeWallFontFamily','OTAStyle','DomeBentPier','DomeRoundPier',
                 'DomeSideBySide','DomeSideSwap','DomeOta2Style',
-                'DomePiggyback','DomePiggyOnSecond','DomePiggyStyle'):
+                'DomePiggyback','DomePiggyOnSecond','DomePiggyStyle',
+                'DomeRollOffRoof','DomeRoofForm','DomeRoofTurned','DomeRoofReversed','DomeRoofTrack'):
         assert 'p.'+key in preview,key
     for key in re.findall(r'[{]Binding (\w+)',viewport):
         assert re.search(r'public [\w<>]+ '+key+r'\b',model),key
     for method in ('RegisterConsumer','SetValueString','SetValueDouble','SetValueBoolean','SetValueColor','GetInfo('):
         assert method not in preview+model
-    print('Passed dimensions, profiles, XML, 36 language rows, 33 slider pairs, compass and preview bindings.')
+    print('Passed dimensions, profiles, XML, 36 language rows, 45 slider pairs, compass and preview bindings.')
 if __name__=='__main__': main()

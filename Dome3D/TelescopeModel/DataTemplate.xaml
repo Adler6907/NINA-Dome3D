@@ -8,6 +8,23 @@
     <!--  The datatemplae for the dockable is indicated by the fully qualified class name and the postfix _Dockable  -->
     <DataTemplate x:Key="NINA.Dome3D.TelescopeModel.DomeModelVM_Dockable">
         <DockPanel LastChildFill="True">
+            <!-- Only useful while a dome or roof is shown. -->
+            <DockPanel DockPanel.Dock="Bottom" Margin="8,4,8,6">
+                <DockPanel.Style>
+                    <Style TargetType="DockPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding DomeModel}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DockPanel.Style>
+                <TextBlock DockPanel.Dock="Left" Text="{Binding FrontFadeLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding DomeFrontFade, StringFormat={}{0:0} %}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                <Slider Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True"
+                        MaxWidth="320" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                        Value="{Binding DomeFrontFade, Mode=TwoWay}" AutomationProperties.Name="{Binding FrontFadeLabel}" />
+            </DockPanel>
             <controls:HelixViewport3D Grid.Row="1" IsEnabled="{Binding ModelOn}">
                 <controls:HelixViewport3D.Style>
                     <Style TargetType="controls:HelixViewport3D">

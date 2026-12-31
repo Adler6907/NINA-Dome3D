@@ -1,5 +1,13 @@
 # Dome3D
 
+## 1.1.0.0
+
+- Neue Option Rolldach statt Kuppel. Gebäudelänge, Gebäudebreite, Wandhöhe, Rollrichtung und maximale Öffnung sind einstellbar. Als Dachform stehen Satteldach mit Giebel, Pultdach und Flachdach zur Wahl, dazu Neigung, Seitenhöhe, Überstand, Dicke und Dachfarbe. Die Schienen laufen auf Auslegern mit Stützen weiter. Länge, Stützenzahl und Balkenbreite sind einstellbar.
+- Das Rolldach folgt dem gemeldeten Verschlusszustand. Azimut und Kuppelradius werden dafür nicht benötigt. Statuszeile und Vorschau zeigen die freie Öffnung.
+- Schieberegler im Aufnahmepanel, der die dem Betrachter zugewandte Seite von Kuppel oder Dach transparenter macht als die Rückseite.
+- Die Öffnung hinter dem Zenit nimmt auch negative Werte an (−85 bis 85°), wenn der Verschluss nicht bis zum Zenit öffnet.
+- 45 Regler und acht Einstellungsbereiche. Alle neuen Texte liegen in den 36 Sprachvarianten vor.
+
 ## 1.0.1.0
 
 - Neue Option Huckepack-Teleskop auf dem Haupt- oder dem zweiten Teleskop, mit eigenem Optiktyp, Farbe, Tubusmaßen, Kameradurchmesser, Verschiebung und Kamerastrang.

@@ -25,6 +25,8 @@ A common plate is 60 mm thick and 306 mm deep. Each saddle adds 21 mm. Side-by-s
 
 Both pier sections use the same normalized source coordinates. Each lower vertex is projected onto the floor before interpolation to the upper mitre. Limiting the footprint depth at high tilts leaves the contact plane unchanged. In a straight setup the profile locates the pier centre. For a bent pier it locates the RA/DEC intersection.
 
+The dome and the roll-off roof are not OBJ files. [DomeScene.cs](../Dome3D/Models/DomeScene.cs) and [RoofScene.cs](../Dome3D/Models/RoofScene.cs) build them from the settings.
+
 ## Reproducible checks
 
 Run in the solution directory using Python 3.9 or later.

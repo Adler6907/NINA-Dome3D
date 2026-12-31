@@ -14,6 +14,7 @@ namespace NINA.Dome3D {
     partial class Options {
         private void TubeColor_Click(object sender, RoutedEventArgs e) => ChooseColor(sender, "ModelColour");
         private void PiggyColor_Click(object sender, RoutedEventArgs e) => ChooseColor(sender, "PiggyColour");
+        private void RoofColor_Click(object sender, RoutedEventArgs e) => ChooseColor(sender, "RoofColour");
         private void SecondColor_Click(object sender, RoutedEventArgs e) => ChooseColor(sender, "SecondColour");
         private void ObservatoryColor_Click(object sender, RoutedEventArgs e) => ChooseColor(sender, "ObservatoryColour");
         private void PierColor_Click(object sender, RoutedEventArgs e) => ChooseColor(sender, "PierColour");
