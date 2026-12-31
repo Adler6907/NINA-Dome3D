@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Dome3D</AssemblyName>
+    <RootNamespace>NINA.Dome3D</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <UseWPF>true</UseWPF>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="HelixToolkit.Wpf" Version="2.24.0" />
+    <PackageReference Include="NINA.Plugin" Version="3.0.0.1085-nightly" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Resources\*.obj;Resources\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <!-- Embedded artwork, so the existing DLL-only installation still works. -->
+  <ItemGroup>
+    <None Remove="Resources\Dome3D_Logo.png" />
+    <Resource Include="Resources\Dome3D_Logo.png" />
+    <EmbeddedResource Include="Resources\Dome3D_Logo.png">
+      <LogicalName>Dome3D.PluginListLogo.png</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

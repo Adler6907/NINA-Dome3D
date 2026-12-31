@@ -1,2 +1,72 @@
-# NINA-Dome3D
-Live 3D visualization of your telescope, mount and observatory dome for N.I.N.A.
+﻿# Dome3D
+
+Dome3D is designed as a full replacement for the Point3D imaging panel. You can use it without a dome. Customize tube dimensions, camera diameter, pier geometry and polar altitude, then preview your setup without connecting equipment.
+
+[Point3D](https://github.com/FlyingKiwis/Nina.Point3D) and Dome3D have separate plugin IDs and settings. Based on Point3D by Drew McDermott and Green Swamp Server by Rob Morgan. Developed with AI assistance.
+
+## Showcase
+
+### Imaging panel
+
+![Live telescope and dome](docs/showcase/Imaging.png)
+
+### Settings and offline preview
+
+![Equipment configuration](docs/showcase/Settings.png)
+
+Opening is amber, closing is green. Flashing red signals an error or unknown state. The half-open position is symbolic. Always check actual clearance and device status.
+
+**1.0.0.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
+
+Open the Dome3D panel in Imaging. Drag to orbit and use the mouse wheel to zoom. The telescope follows mount telemetry. Connecting a dome adds the enclosure, azimuth and shutter state. The half-open shutter indicates movement or an unknown state rather than a measured travel distance.
+
+This is a visual aid. Never infer mechanical clearance or safe operation from the scene. The plugin sends no equipment commands.
+
+## Offline preview
+
+Open **Plugins → Dome3D → Settings** without connecting any device. Expand the model, pier, dome, orientation or display section. The 3D view uses the same scene builders and viewport as Imaging. The left column scrolls independently. In a narrow settings area the preview moves above the controls.
+
+Valid drafts are previewed while dragging or typing. The original profile bindings still own commits. The camera, dome visibility, simulated azimuth and shutter selector in the preview are temporary. Orbit and zoom as in Imaging. **Reset view** restores automatic framing. The preview always shows a simulated telescope pose. It never follows live pointing or sends hardware commands.
+
+The active profile supplies site latitude, dome radius, offsets and mount geometry. A missing or invalid radius falls back to 1400 mm with a default indicator. An invalid slit width shows a warning and a substitute opening in the preview. These display values are never written back. An open shutter hides its panel, so choose **Closed** to inspect shutter opacity.
+
+## Plugin settings
+
+Use a slider or type the exact value in the adjacent box. Press Enter or Tab to apply an edit, or Esc to restore the saved value. The field follows the thumb during a drag. Releasing it saves the value once. A decimal point or comma is accepted without digit grouping. The leftmost stop for pier height and base width sets 0 for automatic sizing.
+
+Choose a pier preset, enter a six-digit RGB code or click the colour swatch. Each N.I.N.A. profile has its own pier colour, initially `#E8EBEE`. The top plate, fittings, camera and telescope keep their own finishes. The compass uses a circular surface aligned with the azimuth markings.
+
+## Equipment
+
+The optics menu offers a generic telescope, Newtonian reflector, refractor, closed-tube Ritchey-Chrétien, truss Ritchey-Chrétien and Schmidt-Cassegrain. The instrument colour follows your N.I.N.A. profile. A separate focuser and cooled camera follow the end of the tube or the Newtonian side port.
+
+| Setting in mm | Default | Meaning |
+| --- | ---: | --- |
+| Tube length and diameter | 0 | Use the model dimensions. Length now excludes the 245 mm imaging train. |
+| Pier height | 1000 | Floor to top of plate including the 72 mm levelling assembly. Use 0 for automatic sizing. |
+| Upper width | 300 | Nominal flat-to-flat size of the octagonal body. The circular top plate is 290 mm at this setting. |
+| Base width | 0 | Compute the taper. About 500 mm for the default pier. A positive width overrides the calculation. |
+| Plate to axis intersection | 330 | Estimated vertical rise. Set the measured height for your own installation. |
+| Camera body diameter | 110 | Scales the transverse dimensions of the imaging train without lengthening it. |
+
+The connected dome profile supplies the horizontal pier placement, pivot height and GEM axis offset for visualization. The local polar-axis displacement is compensated so that zero horizontal offsets centre the pier on the compass at any polar altitude. The dome, compass and grid always share Z=0. An explicit pier height always takes precedence. Only height 0 enables automatic sizing from wall height plus vertical offset minus mount rise (limited to 300–5000 mm); without valid calibration automatic height uses 1000 mm. In manual mode the displayed pivot height is pier height plus mount rise, so it may differ from the NINA vertical offset. Telescope dimensions remain available offline.
+
+Existing profile keys and the plugin identifier are preserved. If you previously compensated for an attached camera in your tube length, enter just the length of the tube or reset that value to 0.
+
+## Local build and test installation
+
+Use a Windows .NET SDK that supports net8.0-windows with WPF. NuGet access is needed on first restore. Run the following in the solution directory.
+
+```powershell
+dotnet build .\Dome3D.sln -c Release --no-incremental
+```
+
+To install the local test build, close N.I.N.A., extract the full archive into a new directory and review the included installer. Run **Install-Dome3D.cmd**. The launcher uses a temporary execution policy for its PowerShell child process. The script backs up the installed folder under %LOCALAPPDATA%\Dome3D-Backups and deploys to %LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D. It checks the assembly version, all ten OBJ files and both compass images. These resources must accompany the DLL.
+
+The pier and dome share a fixed floor. Only a pier height of 0 uses the vertical profile offset. Polar altitude follows the site latitude or a manual value from 0 to 90 degrees.
+
+[German installation and simulator test](INSTALLATION.txt) · [Change history](docs/Verlauf.md) · [Model sources and checks](docs/Models.md)
+
+## Credits and licensing
+
+Dome3D builds on Drew McDermott’s Point3D plugin and the Green Swamp Server work by Rob Morgan. See [the upstream notes](UPSTREAM-README.md), source headers and [GNU GPL version 3](LICENSE). All telescope and mount meshes in this tree are generated from the source in this repository. No upstream OBJ models or compass images are included.

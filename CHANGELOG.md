@@ -1,0 +1,1 @@
+Dome3D 1.0.0.0 brings live telescope and mount visualization to N.I.N.A. with or without a dome. Configure the pier, optics and polar altitude in an offline preview. Derived from Point3D by Drew McDermott and Green Swamp Server by Rob Morgan. Developed with AI assistance. Use equipment safety systems to check clearance.

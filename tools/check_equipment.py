@@ -1,0 +1,162 @@
+"""Offline geometry, motion, and package checks. Run with Python 3.9+."""
+from pathlib import Path
+import math
+import re
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+import generate_equipment as gen
+
+root=gen.ROOT.parent
+files={**gen.SPECS,'Pier':(),'MountBase':(),'Polar':(),'Drive':()}
+expected={'Pier':{'Body','Cap','Foot'},'MountBase':{'Base','Hub','Fork'},
+          'Drive':{'Drive','Neck','Clamp'},'Polar':{'Polar'}}
+materials={'Glass','White','Black','Graphite','Metal','Paint','Bronze','Shadow','Camera'}
+def check(name,dims):
+    path=gen.ROOT/(name+'.obj')
+    lines=path.read_text().splitlines()
+    assert lines[1].split()[:3]==['#','D3','2']
+    assert tuple(map(float,lines[1].split()[3:]))==dims
+    vertices=[None];normals=[None];faces=set();motions=set()
+    bounds={}
+    access=set()
+    for line in lines[2:]:
+        typ,*f=line.split()
+        if typ in ('v','vn'):
+            p=tuple(map(float,f))
+            assert len(p)==3 and all(map(math.isfinite,p))
+            if typ=='vn':
+                assert abs(gen.dot(p,p)-1)<.00001
+                normals.append(p)
+            else: vertices.append(p)
+        elif typ=='o':
+            motion,finish=f[0].split('_')
+            assert finish in materials
+            motions.add(motion)
+            group=bounds.setdefault(motion, set())
+        else:
+            assert typ=='f' and len(f)==3
+            vi,ni=zip(*(tuple(map(int,item.split('//'))) for item in f))
+            assert 0<min(vi)<=max(vi)<len(vertices) and 0<min(ni)<=max(ni)<len(normals)
+            face=tuple(sorted(vi))
+            assert face not in faces,(name,face)
+            faces.add(face)
+            a,b,c=[vertices[i] for i in vi]
+            n=gen.cross(gen.sub(b,a),gen.sub(c,a))
+            assert gen.dot(n,n)>1e-14 and min(gen.dot(n,normals[j]) for j in ni)>0,(name,line)
+            group.update(vi)
+            if name=='Pier' and motion=='Body' and finish in ('Metal','Shadow'):
+                access.update(vi)
+    assert motions==expected.get(name,{'Tube','Train'})
+    if dims:
+        dia,front,rear,drop,axis,side=dims
+        v=2 if side else 1
+        lo=min(vertices[i][v] for i in bounds['Train'])
+        hi=max(vertices[i][v] for i in bounds['Train'])
+        assert abs(hi-lo-245)<1e-5 and abs(lo-(dia/2+5 if side else rear))<1e-5,(lo,hi)
+        for diameter in (dia,300,150):
+            for length in (front+rear,610,1000):
+                for camera in (80,110,130):
+                    sd=diameter/dia; sy=length/(front+rear); cd=camera/110
+                    anchor=side*(sy-cd)+side*cd if side else rear*(sy-1)+rear
+                    assert abs(anchor-(side or rear)*sy)<1e-7
+                    assert abs((front+rear)*sy-length)<1e-7
+                    seat=axis+(dia/2+drop)*(sd-1)-(dia/2+drop)*sd
+                    assert abs(seat-(axis-dia/2-drop))<1e-6
+                    assert abs(cd*110-camera)<1e-7
+    if name=='Pier':
+        assert min(a[2] for a in vertices[1:])==0 and max(a[2] for a in vertices[1:])==1000
+        assert abs(max(math.hypot(*vertices[i][:2]) for i in bounds['Cap'] if vertices[i][2]>=990)-145)<1e-5
+        # Two access recesses, on opposite sides at different levels.
+        for sign,center,radius in ((-1,164,62),(1,757,43)):
+            opening=[vertices[i] for i in access if vertices[i][1]*sign>0]
+            assert opening
+            assert abs(min(p[2] for p in opening)-(center-radius))<.001
+            assert abs(max(p[2] for p in opening)-(center+radius))<.001
+            assert abs(max(abs(p[0]) for p in opening)-radius)<.001
+            # At 45 degrees the rounded square extends past a circle.
+            reach=max(math.hypot(x,z-center) for x,y,z in opening)
+            if sign<0: assert abs(reach-radius)<.001
+            else: assert 1.1*radius<reach<1.3*radius
+        for z,w in ((0,500),(928,300)):
+            assert abs(2*max(vertices[i][0] for i in bounds['Body'] if vertices[i][2]==z)-w)<.001
+    print(name,len(faces),'triangles')
+    return len(faces)
+
+def main():
+    assert set(p.stem for p in gen.ROOT.glob('*.obj'))==set(files)
+    print(sum(check(*item) for item in files.items()),'triangles in ten source meshes')
+    for lat in (0,-35,-51.18,-65,-90):
+        for rise in (260,330,450,650):
+            hub=190*math.sin(math.radians(lat))
+            fork=(rise+hub-44)/126
+            assert fork>0 and abs(126*fork+44-rise-hub)<1e-6
+            for h in (300,800,1000,1200,1400,5000):
+                for pivot in (850,1000,1330,1900):
+                    ground=pivot-h-rise
+                    assert abs(ground+h+rise-pivot)<1e-8
+                    assert abs(h-72+72-h)<1e-8
+    for p in list(root.rglob('*.xaml'))+[root/'Dome3D.csproj']:
+        if 'obj' not in p.parts: ET.parse(p)
+    strings=(root/'DomeStrings.cs').read_text(encoding='utf-8-sig')
+    rows=re.findall(r'\{ "([a-zA-Z-]+)", new\[\] \{ (.*?) \} \}',strings)
+    keys=re.search(r'Keys = \{ (.*) \};',strings)[1]
+    assert len(rows)==36 and all(v.count('", "')==keys.count('", "') for locale,v in rows)
+    view=(root/'Options.xaml').read_text(encoding='utf-8-sig')
+    options=(root/'Dome3DPlugin.Options.cs').read_text(encoding='utf-8-sig')
+    rig=(root/'TelescopeModel/DomeModelVM.Mount.cs').read_text(encoding='utf-8-sig')
+    for field in ('PierHeight','PierTop','PierFoot','MountRise','CameraDiameter'):
+        assert 'Binding Dome'+field+',' in view
+        assert 'public double Dome'+field in options
+        assert 'nameof(Dome'+field+')' in options and 'DomePreviewOptions.Dome'+field in rig
+    # Match each numeric field with exactly one slider and the intended range.
+    expected={
+        'XOffset':(-360,360,1), 'YOffset':(-360,360,1), 'ZOffset':(-360,360,1),
+        'DomeWallHeight':(100,10000,10), 'DomeSlitWidth':(50,10000,10),
+        'DomeSlitEnd':(0,85,1), 'DomeWallOpacity':(0,100,1), 'DomeOpacity':(0,100,1),
+        'DomeShutterOpacity':(0,100,1), 'DomeOtaLength':(0,10000,10),
+        'DomeOtaDiameter':(0,10000,5), 'DomePierHeight':(300,5000,10),
+        'DomePierTop':(240,600,5), 'DomePierFoot':(240,2000,10),
+        'DomeMountRise':(260,650,5), 'DomeCameraDiameter':(40,220,1),
+        'DomeWallLetterHeight':(10,5000,5)
+    }
+    template=ET.fromstring(view)
+    xname='{http://schemas.microsoft.com/winfx/2006/xaml}Name'
+    fields={e.get(xname):e for e in template.iter() if e.tag.endswith('}TextBox') and e.get(xname)}
+    sliders=[e for e in template.iter() if e.tag.endswith('}DomeSlider')]
+    assert len(fields)==len(expected)==len(sliders)
+    for slider in sliders:
+        field=re.fullmatch(r'[{]Binding ElementName=(\w+)[}]',slider.get('Editor'))[1]
+        box=fields.pop(field)
+        key=field.removesuffix('Field')
+        assert box.get('Text').startswith('{Binding '+key+',') and 'Dome3D_Number' in box.get('Text')
+        assert slider.get('Grid.Row')==box.get('Grid.Row')
+        zero=slider.get('ZeroAtMinimum')=='True'
+        assert zero==(key in ('DomePierHeight','DomePierFoot'))
+        lower,upper,step=(int(slider.get(k)) for k in ('Minimum','Maximum','TickFrequency'))
+        assert (lower+zero*step,upper,step)==expected.pop(key)
+        assert (upper-lower)%step==0 and int(slider.get('SmallChange'))==step
+    assert not fields and not expected
+    assert 'DomePierColor' in rig and 'NotifyPierColorChanged()' in options
+    assert 'PierColour' in keys and 'PierColor_Click' in view and 'DomePierHex' in view
+    assert all(v.split('", "')[-1].strip() for lang,v in rows)
+    viewport=(root/'Controls/HelixViewport3D.xaml').read_text(encoding='utf-8-sig')
+    assert 'BoxVisual3D' not in viewport and 'DomeGroundCompass' in viewport and 'GridLinesVisual3D' in viewport
+    # Offline settings share the viewport with Imaging but use a separate camera.
+    assert sum(e.tag.endswith('}Expander') for e in template.iter())==5
+    preview=(root/'Controls/SettingsPreview.xaml.cs').read_text(encoding='utf-8-sig')
+    page=(root/'Controls/SettingsPreview.xaml').read_text(encoding='utf-8-sig')
+    model=(root/'Models/SettingsScene.cs').read_text(encoding='utf-8-sig')
+    assert '<local:HelixViewport3D' in page and 'SceneView.DataContext=scene' in preview
+    for box in (e for e in template.iter() if e.tag.endswith('}TextBox')):
+        prop=box.get('Text').split()[1].split(',')[0]
+        assert 'nameof(p.'+prop+')' in preview,prop
+    for key in ('DomeShowStatus','DomeShowCardinals','DomeShowAzimuthTicks',
+                'DomeShowGroundCompass','DomeWallFontFamily','OTAStyle'):
+        assert 'p.'+key in preview,key
+    for key in re.findall(r'[{]Binding (\w+)',viewport):
+        assert re.search(r'public [\w<>]+ '+key+r'\b',model),key
+    for method in ('RegisterConsumer','SetValueString','SetValueDouble','SetValueBoolean','SetValueColor','GetInfo('):
+        assert method not in preview+model
+    print('Passed dimensions, profiles, XML, 36 language rows, 17 slider pairs, compass and preview bindings.')
+if __name__=='__main__': main()

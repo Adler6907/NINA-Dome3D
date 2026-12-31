@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Dome3D/Controls/SettingsLayout.cs" Link="SettingsLayout.cs" />
+    <Compile Include="../../Dome3D/Models/DomeScene.cs" Link="DomeScene.cs" />
+    <Compile Include="../../Dome3D/Models/SettingsScene.cs" Link="SettingsScene.cs" />
+    <Compile Include="../../Dome3D/DomeWallTypography.cs" Link="DomeWallTypography.cs" />
+    <Compile Include="../../Dome3D/TelescopeModel/PreviewMountGeometry.cs" Link="PreviewMountGeometry.cs" />
+    <Compile Include="../../Dome3D/Controls/DomeSlider.cs" Link="DomeSlider.cs" />
+    <Compile Include="../../Dome3D/Models/CompassDisc.cs" Link="CompassDisc.cs" />
+    <Compile Include="../../Dome3D/Models/EquipmentScene.cs" Link="EquipmentScene.cs" />
+    <Compile Include="../../Dome3D/Models/LocalObjReader.cs" Link="LocalObjReader.cs" />
+    <None Include="../../Dome3D/Resources/*.obj" Link="Resources/%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+</Project>

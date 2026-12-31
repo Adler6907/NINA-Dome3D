@@ -1,0 +1,7 @@
+*.obj text eol=lf
+*.png binary
+*.cs text eol=crlf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.xaml text eol=crlf
+*.py text eol=lf

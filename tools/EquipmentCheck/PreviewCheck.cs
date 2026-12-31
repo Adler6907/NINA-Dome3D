@@ -1,0 +1,62 @@
+using System;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
+using NINA.Dome3D.Classes;
+using NINA.Dome3D.Controls;
+using NINA.Dome3D.TelescopeModel;
+
+internal static class PreviewCheck {
+    private static void Verify(bool value,string label) {
+        if (!value) throw new InvalidOperationException(label);
+    }
+
+    internal static void Run(string path) {
+        foreach (var size in new[]{new Size(1418,995),new Size(980,610),new Size(770,630),new Size(560,480)}) {
+            var (left,view)=SettingsLayout.Regions(size);
+            var whole=new Rect(new Point(),size);
+            Verify(whole.Contains(left) && whole.Contains(view) && !left.IntersectsWith(view),"Overlapping controls");
+            Verify(size.Width>=910 ? left.Right<view.Left : view.Bottom<left.Top,"Bad layout");
+        }
+        var profile=new PreviewMountGeometry(1300,20,-30,30,340,12,true);
+        var rig=PreviewMountGeometry.Place(profile,0,330,-51.18);
+        Verify(rig.Height==1000 && rig.Axis==340 && rig.Lateral==12 &&
+            rig.Pivot==new Vector3D(-20,30-EquipmentScene.PierNorthSouthOffset(-51.18),1330),"Profile geometry");
+        Verify(PreviewMountGeometry.Place(null,0,330,-51.18).Height==1000,"Automatic height offline");
+        foreach (double offset in new[]{-260.0,0,100,260}) {
+            var manual=PreviewMountGeometry.Place(profile with {UpDown=offset},1200,330,-51.18);
+            Verify(manual.Height==1200 && manual.Pivot.Z==1530,"Manual height");
+            var calibrated=PreviewMountGeometry.Place(profile with {UpDown=offset},0,330,-51.18);
+            Verify(calibrated.Pivot.Z-calibrated.Height-330==0,"Pier must stand on fixed floor");
+            Verify(calibrated.Pivot.Z==1300+offset,"Calibrated vertical offset");
+        }
+        var spec=new RigSettings(1000,300,0,330,110,1100,550,340,12,-51.18,Colors.White,Colors.Silver,path);
+        var appearance=new DomeAppearance(1300,600,15,14,50,50,true,true,false,
+            Color.FromRgb(123,156,174),"Segoe UI",180);
+        var viewModel=new SettingsScene();
+        var material=new DiffuseMaterial(Brushes.White);
+        viewModel.Resize(835,590);
+        viewModel.Apply(spec,rig.Pivot,-52,45,appearance,1400,true,48,"ShutterClosed",material,"Test");
+        Verify(viewModel.DomeModel!=null && viewModel.GroundZ==0 && viewModel.DomeGroundCompass!=null,"Missing scene");
+        Verify(viewModel.DomeStatusText=="Test" && viewModel.Model.Children.Count>0,"Model and status");
+        var tube=viewModel.Model;
+        var dome=viewModel.DomeModel;
+        var saved=viewModel.Position;
+        viewModel.Resize(500,740);
+        Verify(viewModel.Position!=saved && double.IsFinite(viewModel.LookDirection.Length),"Resize");
+        viewModel.Position=new Point3D(-4000,0,2500);
+        viewModel.Apply(spec,rig.Pivot,-12,56,appearance,1400,true,270,"ShutterOpen",null,"");
+        Verify(tube==viewModel.Model && dome==viewModel.DomeModel && viewModel.DomeGroundCompass==null,
+            "Unnecessary rebuild or stale compass");
+        viewModel.Apply(spec with {Height=1200},rig.Pivot+new Vector3D(0,0,200),-12,56,appearance with {DomeOpacity=64},
+            1400,true,270,"ShutterClosed",material,"");
+        Verify(tube!=viewModel.Model && dome!=viewModel.DomeModel && viewModel.GroundZ==0,"Stale setup");
+        Verify(viewModel.Position.X==-4000,"Lost private camera position");
+        viewModel.ResetView();
+        Verify(viewModel.Position.X!=-4000,"Reset failed");
+        viewModel.Apply(spec,rig.Pivot,-52,45,appearance,1400,false,48,"ShutterOpen",null,"");
+        Verify(viewModel.DomeModel==null && viewModel.SupportModel!=null,"Equipment-only view");
+        viewModel.Stop();
+        Console.WriteLine("Passed preview, profile, resizing, camera and layer checks.");
+    }
+}

@@ -1,0 +1,202 @@
+﻿﻿using System;
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
+using System.Windows.Threading;
+using NINA.Dome3D.Classes;
+using NINA.Dome3D.TelescopeModel;
+using ModelFiles = NINA.Dome3D.Classes.Model3D;
+
+namespace NINA.Dome3D.Controls {
+    // One instance per visible options template. Never create an Imaging VM
+    // here: that would register equipment consumers and persist camera edits.
+    public partial class SettingsPreview : UserControl {
+        private readonly SettingsScene scene=new SettingsScene();
+        private readonly DispatcherTimer refresh=new DispatcherTimer(DispatcherPriority.Background) {
+            Interval=TimeSpan.FromMilliseconds(50)
+        };
+        private Dome3DPlugin plugin;
+        private INotifyPropertyChanged domeSettings,site;
+        private object profile;
+        private TextBox edit;
+        private Material compass;
+        private bool? southern;
+        private string lastError;
+
+        public SettingsPreview() {
+            InitializeComponent();
+            SceneView.DataContext=scene;
+            SceneView.SizeChanged+=(s,e)=>scene.Resize(e.NewSize.Width,e.NewSize.Height);
+            refresh.Tick+=RenderPreview;
+            Azimuth.ValueChanged+=(s,e)=>Queue();
+            Shutter.SelectionChanged+=(s,e)=>Queue();
+            ShowDome.Checked+=(s,e)=>Queue();
+            ShowDome.Unchecked+=(s,e)=>Queue();
+            Loaded+=(s,e)=>Connect();
+            DataContextChanged+=(s,e)=>Connect();
+            IsVisibleChanged+=(s,e)=>Connect();
+            Unloaded+=(s,e)=>Disconnect();
+        }
+
+        private void Connect() {
+            var next=IsLoaded && IsVisible ? DataContext as Dome3DPlugin : null;
+            if (ReferenceEquals(plugin,next)) return;
+            Disconnect();
+            plugin=next;
+            if (plugin==null) return;
+            plugin.PropertyChanged+=Changed;
+            Queue();
+        }
+
+        private void Observe(ref INotifyPropertyChanged subscribed,object source) {
+            var next=source as INotifyPropertyChanged;
+            if (ReferenceEquals(next,subscribed)) return;
+            if (subscribed!=null) subscribed.PropertyChanged-=Changed;
+            subscribed=next;
+            if (subscribed!=null) subscribed.PropertyChanged+=Changed;
+        }
+
+        private void Disconnect() {
+            refresh.Stop();
+            if (plugin!=null) plugin.PropertyChanged-=Changed;
+            plugin=null;
+            Observe(ref domeSettings,null);
+            Observe(ref site,null);
+            profile=null;
+            edit=null;
+            scene.Stop();
+        }
+
+        private void Changed(object sender,PropertyChangedEventArgs args) => Queue();
+        private void Queue() {
+            if (Dispatcher.HasShutdownStarted) return;
+            if (!Dispatcher.CheckAccess()) {
+                Dispatcher.BeginInvoke(new Action(Queue));
+                return;
+            }
+            // Throttle, don't debounce: show intermediate values even during
+            // a long drag without writing transient values to the N.I.N.A. profile.
+            if (plugin!=null && !refresh.IsEnabled) refresh.Start();
+        }
+
+        internal void Edited(TextBox field) {
+            var binding=field.GetBindingExpression(TextBox.TextProperty)?.ParentBinding;
+            if (binding==null || (!(binding.Converter is DomeNumberConverter) &&
+                !(binding.Path?.Path?.EndsWith("Hex",StringComparison.Ordinal) ?? false))) return;
+            edit=field;
+            Queue();
+        }
+
+        private void FitView(object sender,RoutedEventArgs e) => scene.ResetView();
+
+        private void RenderPreview(object sender,EventArgs args) {
+            refresh.Stop();
+            if (plugin==null || !IsVisible || !IsLoaded) return;
+            try {
+                RenderOptions(plugin);
+                lastError=null;
+            } catch (Exception ex) {
+                if (ex.Message!=lastError) NINA.Core.Utility.Logger.Error(ex);
+                lastError=ex.Message;
+                Note.Text=plugin.DomeText["Error"]+" · "+ex.Message;
+            }
+        }
+
+        private void RenderOptions(Dome3DPlugin p) {
+            var active=p.PreviewProfile;
+            bool newProfile=!ReferenceEquals(active,profile);
+            if (newProfile) {
+                profile=active;
+                edit=null;
+            }
+            var calibration=active?.DomeSettings;
+            Observe(ref domeSettings,calibration);
+            Observe(ref site,active?.AstrometrySettings);
+            var text=p.DomeText;
+
+            // Read only a valid pending edit. Enter, Escape, profile updates
+            // and focus changes still use the original text-box bindings.
+            var field=edit;
+            var bound=field?.GetBindingExpression(TextBox.TextProperty);
+            string key=field!=null && field.IsVisible && field.DataContext==p &&
+                (field.IsKeyboardFocusWithin || bound?.IsDirty==true || System.Windows.Input.Mouse.LeftButton==System.Windows.Input.MouseButtonState.Pressed)
+                ? bound?.ParentBinding.Path?.Path : null;
+            double Number(string name,double saved,double lo,double hi,bool auto=false) {
+                if (key==name && DomeNumberConverter.TryNumber(field.Text,text.Culture,out var n)
+                    && ((n>=lo && n<=hi) || (auto && n==0))) return n;
+                if (auto && saved==0) return 0;
+                return double.IsFinite(saved) ? Math.Clamp(saved,lo,hi) : lo;
+            }
+            Color Paint(string name,Color saved) {
+                if (key!=name) return saved;
+                var hex=field.Text.Trim();
+                if (hex.StartsWith("#",StringComparison.Ordinal)) hex=hex.Substring(1);
+                if (hex.Length!=6 || !uint.TryParse(hex,NumberStyles.AllowHexSpecifier,CultureInfo.InvariantCulture,out uint rgb)) return saved;
+                return Color.FromRgb((byte)(rgb>>16),(byte)((rgb>>8)&255),(byte)(rgb&255));
+            }
+
+            double lat=active?.AstrometrySettings?.Latitude ?? double.NaN;
+            if (!double.IsFinite(lat) || Math.Abs(lat)>90) lat=51;
+            bool south=lat<0;
+            double radius=calibration?.DomeRadius_mm ?? double.NaN;
+            bool exampleRadius=!double.IsFinite(radius) || radius<=0 || radius>50000;
+            if (exampleRadius) radius=1400;
+            double wall=Number(nameof(p.DomeWallHeight),p.DomeWallHeight,100,10000);
+            double slit=Number(nameof(p.DomeSlitWidth),p.DomeSlitWidth,50,10000);
+            bool invalidSlit=slit>=2*radius*Math.Cos(.012);
+            if (invalidSlit) slit=Math.Min(700,radius);
+            var appearance=new DomeAppearance(wall,slit,
+                Number(nameof(p.DomeSlitEnd),p.DomeSlitEnd,0,85),
+                Number(nameof(p.DomeWallOpacity),p.DomeWallOpacity,0,100),
+                Number(nameof(p.DomeOpacity),p.DomeOpacity,0,100),
+                Number(nameof(p.DomeShutterOpacity),p.DomeShutterOpacity,0,100),
+                p.DomeShowCardinals,p.DomeShowAzimuthTicks,south,
+                Paint(nameof(p.DomeObservatoryHex),p.DomeObservatoryColor),p.DomeWallFontFamily,
+                Number(nameof(p.DomeWallLetterHeight),p.DomeWallLetterHeight,DomeWallTypography.MinHeight,DomeWallTypography.MaxHeight));
+
+            PreviewMountGeometry? m=null;
+            if (calibration!=null && !exampleRadius) {
+                var mount=PreviewMountGeometry.Read(calibration,wall,south);
+                if (mount.IsValid(radius)) m=mount;
+            }
+            double rise=Number(nameof(p.DomeMountRise),p.DomeMountRise,260,650);
+            double requested=Number(nameof(p.DomePierHeight),p.DomePierHeight,300,5000,true);
+            double polar=p.DomePolarAuto ? Math.Abs(lat) : Number(nameof(p.DomePolarAltitude),p.DomePolarAltitude,0,90);
+            double tilt=-polar+Number(nameof(p.ZOffset),p.ZOffset,double.MinValue,double.MaxValue)%360;
+            var layout=PreviewMountGeometry.Place(m,requested,rise,tilt);
+            var rig=new RigSettings(layout.Height,
+                Number(nameof(p.DomePierTop),p.DomePierTop,240,600),
+                Number(nameof(p.DomePierFoot),p.DomePierFoot,240,2000,true),rise,
+                Number(nameof(p.DomeCameraDiameter),p.DomeCameraDiameter,40,220),
+                Number(nameof(p.DomeOtaLength),p.DomeOtaLength,0,10000),
+                Number(nameof(p.DomeOtaDiameter),p.DomeOtaDiameter,0,10000),
+                layout.Axis,layout.Lateral,tilt,Paint(nameof(p.DomeTubeHex),p.ModelColor),
+                Paint(nameof(p.DomePierHex),p.DomePierColor),ModelFiles.GetModelFile(p.OTAStyle));
+            double x=-52+Number(nameof(p.XOffset),p.XOffset,double.MinValue,double.MaxValue)%360;
+            double y=45+Number(nameof(p.YOffset),p.YOffset,double.MinValue,double.MaxValue)%360;
+            if (p.DomeShowGroundCompass && (compass==null || southern!=south)) {
+                compass=HelixToolkit.Wpf.MaterialHelper.CreateImageMaterial(ModelFiles.GetCompassFile(south),100);
+                southern=south;
+            }
+
+            bool show=ShowDome.IsChecked==true;
+            string state=Shutter.SelectedIndex switch { 1=>"Open", 2=>"Opening", 3=>"Closing", 4=>"Error", _=>"Closed" };
+            double az=Azimuth.Value;
+            string status=show && p.DomeShowStatus ?
+                text["Dome"]+" "+az.ToString("F1",text.Culture)+"°  |  "+text["Shutter"]+" "+text[state] : "";
+            scene.Apply(rig,layout.Pivot,x,y,appearance,radius,show,az,"Shutter"+state,
+                p.DomeShowGroundCompass ? compass : null,status);
+            if (newProfile) scene.ResetView();
+
+            double foot=rig.Foot>0 ? rig.Foot : rig.Top+200*(rig.Height-72)/928;
+            string Mm(double value) => value.ToString("0.#",text.Culture)+" mm";
+            Note.Text=text["Radius"]+" "+Mm(radius)+(exampleRadius ? " ("+text["Default"]+")" : "")+
+                "   ·   "+text["PierHeight"]+" "+Mm(rig.Height)+"   ·   "+text["PierFoot"]+" "+Mm(foot);
+            if (invalidSlit && show) Note.Text+="   ·   "+text.InvalidField("SlitWidth")+" → "+Mm(slit);
+            if (!exampleRadius && !m.HasValue) Note.Text+="   ·   "+text.InvalidField("Geometry");
+        }
+    }
+}

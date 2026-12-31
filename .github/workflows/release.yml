@@ -1,0 +1,19 @@
+name: Dome3D Windows build
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: ./BuildRelease.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dome3D
+          path: |
+            Dome3D-1.0.0.0.zip
+            manifest.json

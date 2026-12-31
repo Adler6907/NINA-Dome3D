@@ -1,0 +1,117 @@
+﻿Dome3D 1.0.0.0  |  Installer 2
+
+1. N.I.N.A. vollständig beenden.
+2. Das gesamte ZIP in einen neuen Ordner entpacken. Das bisherige
+   Entwicklungsverzeichnis kann unverändert bleiben.
+3. Im Ordner mit Dome3D.sln auf Install-Dome3D.cmd doppelklicken.
+4. Bei „Installed Dome3D 1.0.0.0“ N.I.N.A. starten und unter Plugins
+   die installierte Version prüfen. In der Modellliste „RC“ wählen.
+
+Vorausgesetzt wird ein installiertes .NET SDK mit Unterstützung für das
+Projekt net8.0-windows. Eine erstmalige Wiederherstellung der NuGet-Pakete
+kann einen Internetzugang erfordern.
+
+Die CMD-Datei startet Windows PowerShell ohne Profil und setzt die
+Ausführungsrichtlinie nur für diesen Prozess auf Bypass. Die Richtlinie
+in Windows bleibt unverändert. Die Dateien vor dem Start prüfen und
+ausschließlich das eigene, vertrauenswürdige Projekt installieren.
+
+Das Skript prüft beide Versionsangaben, erzwingt einen vollständigen
+Release-Build und prüft die tatsächliche Assembly-Version und alle
+zehn Modellressourcen sowie die beiden Kompassgrafiken vor dem Kopieren.
+Das vorhandene Plugin wird im Ordner
+%LOCALAPPDATA%\Dome3D-Backups unter dem jeweiligen Zeitstempel gesichert.
+Der Zielordner ist %LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D.
+Nach dem Kopieren werden DLL und alle zwölf externen Ressourcen nochmals geprüft.
+
+Bei einem Fehler bleibt das Fenster bis zum Tastendruck geöffnet.
+Bitte die Zeilen mit den Versionsnummern und die Fehlermeldung sichern.
+Bei einem Fehler beim Kopieren kann das Plugin teilweise aktualisiert
+sein. Zum Wiederherstellen N.I.N.A. beenden, den Zielordner aus dem
+Plugin-Verzeichnis verschieben und die Sicherung als Dome3D zurückkopieren.
+Das Skript verändert keine N.I.N.A.-Profile.
+
+Offline-Vorschau in 1.0.0.0
+
+Öffne Plugins → Dome3D → Einstellungen. Teleskop und Kuppel können
+getrennt bleiben. Die Vorschau verwendet eine simulierte Teleskopstellung.
+
+• Modelldarstellung und Säule sind anfangs geöffnet. Kuppel, Ausrichtung
+  und Anzeige lassen sich einzeln aufklappen. Bei schmaler Fensterbreite
+  steht die Vorschau über der Liste. Scrolle links durch die Einstellungen.
+• Gültige Zahlen und HEX-Farben erscheinen bereits während der Eingabe.
+  Die Regler aktualisieren die Vorschau auch während des Ziehens.
+• Drehen und Zoomen funktionieren wie im Aufnahmepanel. „Ansicht
+  zurücksetzen“ aktiviert die automatische Einpassung der Kamera.
+• Mit dem Kuppelschalter unter der Vorschau kannst du das Teleskop
+  freistellen. Azimut und Verschluss gelten nur in der Vorschau.
+  Für die Verschlussopazität den simulierten Verschluss schließen.
+• Die Vorschau liest Standort, Kuppelradius und Montierungsgeometrie
+  aus dem aktiven Profil. Ohne gültigen Radius nutzt sie 1400 mm und
+  kennzeichnet dies als Standard. Bei ungültiger Spaltbreite erscheint
+  ein Hinweis mit dem ersatzweise dargestellten Maß.
+• Die linke Seite speichert die regulären Plugineinstellungen im Profil.
+  Die Kamera rechts und die simulierten Gerätestellungen bleiben lokal.
+
+Zahlenfelder und Farben
+
+Unter Plugins → Dome3D → Säule und Montierung kannst du die Säulenfarbe
+über Liste, Farbfeld oder HEX-Code auswählen. Standard ist #E8EBEE.
+Die Montageplatte, Schrauben und Öffnungen behalten ihre Farben.
+
+Die 17 Regler stehen neben den bisherigen Zahlenfeldern. Zum genauen
+Einstellen eine Zahl ohne Tausendertrennzeichen eingeben. Punkt und
+Komma sind als Dezimalzeichen möglich. Eingabe oder Tab übernimmt den
+Wert. Esc stellt vor dem Übernehmen den gespeicherten Wert wieder her.
+Beim Ziehen folgt das Feld dem Regler. Beim Loslassen wird gespeichert.
+Bei Säulenhöhe und Fußbreite entspricht der linke Anschlag der Automatik
+(0). Bei den beiden Tubusmaßen steht 0 für das jeweilige Originalmaß.
+
+Schnelltest in einem Simulatorprofil
+
+1. Unter Plugins → Dome3D die Version 1.0.0.0 und den Optiktyp RC wählen.
+2. Unter Säule und Montierung die neuen Profilwerte prüfen.
+   Ein Klick außerhalb eines Feldes übernimmt den Wert beim Fokuswechsel.
+   Standard in mm
+   Säulenhöhe 1000, Breite oben 300, Breite am Fuß 0 (automatisch etwa 500),
+   Montageplatte bis Achsenschnittpunkt 330, Kameragehäuse 110.
+   Die 330 mm sind eine Schätzung, kein Maß des Herstellers. Die Höhe
+   wird von der Oberkante der Platte bis zum Schnittpunkt von RA und DEC
+   senkrecht gemessen. Die 72 mm für Platte und Justierung sind bereits in
+   der Säulenhöhe enthalten. Das P300-Vorbild hat eine runde 290-mm-Platte.
+3. Kuppel, Bodengitter, Himmelsrose und Säulenfuß bleiben auf Z=0.
+   Eine manuelle Säulenhöhe hat immer Vorrang. Nur Höhe 0 aktiviert
+   die Automatik anhand der NINA-Achshöhe (300–5000 mm).
+   Ohne gültige Kuppelgeometrie gilt automatisch 1000 mm.
+   Im manuellen Modus beeinflusst oben/unten die Darstellungshöhe nicht.
+   Breite am Fuß 0 berechnet die Breite aus oberer Breite und Höhe.
+4. Eine andere Tubuslänge eingeben und prüfen, dass sich nur der Tubus
+   verändert. Der Kameraaufbau behält seine Länge von 245 mm und seinen
+   eigenen Durchmesser. Die frühere Längenberechnung bezog den Auszug ein.
+   Falls ein Profil dafür einen Korrekturwert enthielt, die tatsächliche
+   Tubuslänge ohne Auszug oder 0 für das jeweilige Modell eintragen.
+5. Die sechs Optiktypen prüfen. Die Kamera am Newton sitzt seitlich.
+   Mit einem Montierungssimulator RA, DEC und einen Seitenwechsel prüfen.
+   Die Säule bleibt stehen. Bei einer reinen DEC-Bewegung stehen auch
+   Gegengewichtsstange und Gegengewichte still.
+6. Modellfarbe, gespeicherte Ansicht, Profil- und Sprachwechsel, Kuppel,
+   Shutter und das Ausblenden der Himmelsrose testen.
+7. Eine eigene Säulenfarbe wählen und das Profil wechseln. Bei der
+   Rückkehr die Farbe prüfen. Den Höhenregler bewegen, danach 1000 mm
+   im Zahlenfeld eingeben. Die Fußbreite auf 0 stellen.
+8. Die Ansicht von schräg oben und von der Seite betrachten. Die
+   Kompassfläche ist rund. N, E, S und W mit der Kuppelwand vergleichen.
+
+9. Vor dem Verbinden beider Geräte das N.I.N.A.-Fenster vergrößern und
+   verkleinern. Einen Regler langsam ziehen, per Hand einen genauen Wert
+   eintragen und mit Esc wieder verwerfen. Anschließend den Profilwechsel
+   prüfen. Im Aufnahmepanel sollen Kamera und Gerätestatus unabhängig
+   von den Bedienelementen unter der Vorschau bleiben.
+
+Alle Modelle sind eigenständige geometrische Annäherungen für die Anzeige.
+Die Darstellung ersetzt weder eine Kollisionsprüfung noch eine Sicherheitssteuerung.
+
+
+Neu in 1.0.0.0: Unter Orientierung die automatische Polhöhe deaktivieren, um einen manuellen Wert (0–90 Grad) einzutragen. Der Z-Offset bleibt zusätzlich wirksam. In der Vorschau alle fünf Shutter-Zustände prüfen.
+
+1.0.0.0: Manuelle Säulenhöhe hat Vorrang. Nur Höhe 0 nutzt die NINA-Achshöhe automatisch. Kuppel, Raster und Kompass bleiben auf Z=0.
