@@ -123,7 +123,8 @@ Rolldach und Kuppel
 • Das Dach folgt dem Verschlusszustand des verbundenen Kuppeltreibers.
   Kuppelradius und Azimut werden dafür nicht gebraucht.
 • „Vorderseite transparenter“ unter der 3D-Ansicht im Aufnahmepanel blendet
-  die dem Betrachter zugewandte Seite von Kuppel oder Dach aus.
+  Kuppel oder Dach wie in einer Schnittzeichnung von vorn nach hinten
+  aus. Der Schnitt folgt dem Blickwinkel.
 • „Teleskopblick“ daneben zeigt je Teleskop einen Kreis. Er entspricht dem
   Spiegel oder der Linse. Farbig ist der Teil, den Kuppel, Dach, Verschluss
   oder Wand verdecken. Öffnung und Bildfeld stehen in den Einstellungen.

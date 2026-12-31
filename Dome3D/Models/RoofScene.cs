@@ -45,7 +45,7 @@ namespace NINA.Dome3D.Classes {
         private readonly TranslateTransform3D travel=new TranslateTransform3D();
         private readonly Model3DGroup walls=new Model3DGroup(), roof=new Model3DGroup();
         private readonly Model3DGroup sides=new Model3DGroup(), cover=new Model3DGroup();
-        private readonly Func<double,Material> paint,openingPaint,closingPaint;
+        private readonly Material paint,openingPaint,closingPaint;
         private (bool,bool)? order;
         private readonly double[] wallFaces,roofFaces;
 
@@ -60,7 +60,7 @@ namespace NINA.Dome3D.Classes {
             w=settings.Width/2; l=settings.Length/2; h=settings.Wall;
             turn=new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(0,0,1),
                 -settings.Azimuth+(appearance.SouthernHemisphere ? 180 : 0)));
-            Model.Transform=turn;
+            Source.Transform=turn;
 
             BuildWalls();
             BuildRoof();
@@ -73,7 +73,7 @@ namespace NINA.Dome3D.Classes {
                 .Select(m=>(MeshGeometry3D)m.Geometry).Distinct().SelectMany(Faces).ToArray();
 
             // The opaque track comes first, so it shows through all surfaces.
-            if (settings.Track) Model.Children.Add(FrontGeometry(TrackMesh(),MaterialFor(255,142,150,158)));
+            if (settings.Track) Source.Children.Add(FrontGeometry(TrackMesh(),MaterialFor(255,142,150,158)));
             ViewFrom(new Point3D(0,0,double.MaxValue));
         }
 
@@ -85,42 +85,37 @@ namespace NINA.Dome3D.Classes {
                 "ShutterClosed" => 0,
                 _ => Settings.Travel/2 // symbolic, as with the dome shutter
             });
-            SetMoving(shutter switch {
+            PaintMoving(shutter switch {
                 "ShutterOpening" => openingPaint,
                 "ShutterClosing" => closingPaint,
                 _ => paint
             });
         }
 
-        protected override void PaintMoving(Material near,Material far) {
+        protected override void PaintMoving(Material paint) {
             GeometryModel3D Part(Model3DGroup layer,int i) => (GeometryModel3D)layer.Children[i];
-            Part(sides,0).BackMaterial=far;
-            Part(sides,1).Material=near;
-            // The underside seen from above belongs to the slope in front of
-            // the telescope, seen from inside to the slope behind it.
-            Part(cover,0).BackMaterial=far;
-            Part(cover,1).Material=far;
-            Part(cover,2).BackMaterial=near;
-            Part(cover,3).Material=near;
+            Part(sides,0).BackMaterial=paint;
+            Part(sides,1).Material=paint;
+            Part(cover,0).BackMaterial=paint;
+            Part(cover,1).Material=paint;
+            Part(cover,2).BackMaterial=paint;
+            Part(cover,3).Material=paint;
         }
 
         // Translucent surfaces also write depth. The wall top separates the
         // building from the moving roof, so draw the part beyond it first.
-        internal override void ViewFrom(Point3D camera) {
-            if (!Model.CheckAccess()) {
-                Model.Dispatcher.BeginInvoke(new Action(() => ViewFrom(camera)));
-                return;
-            }
+        protected override bool Arrange(Point3D camera) {
             var next=(camera.Z>=h,camera.Z>=h+Settings.Side);
-            if (order==next) return;
+            if (order==next) return false;
             order=next;
             roof.Children.Clear();
             roof.Children.Add(next.Item2 ? sides : cover);
             roof.Children.Add(next.Item2 ? cover : sides);
-            Model.Children.Remove(walls);
-            Model.Children.Remove(roof);
-            Model.Children.Add(next.Item1 ? walls : roof);
-            Model.Children.Add(next.Item1 ? roof : walls);
+            Source.Children.Remove(walls);
+            Source.Children.Remove(roof);
+            Source.Children.Add(next.Item1 ? walls : roof);
+            Source.Children.Add(next.Item1 ? roof : walls);
+            return true;
         }
 
         // Corner and two edges of every triangle, without WPF objects.
@@ -219,8 +214,8 @@ namespace NINA.Dome3D.Classes {
             if (back.Children.Count>0) walls.Children.Add(back);
             walls.Children.Add(BackGeometry(rimMesh,rim));
             if (Appearance.WallOpacity>0) {
-                walls.Children.Add(BackGeometry(wallMesh,wall(1)));
-                walls.Children.Add(NearGeometry(wallMesh,wall));
+                walls.Children.Add(BackGeometry(wallMesh,wall));
+                walls.Children.Add(FrontGeometry(wallMesh,wall));
             }
             walls.Children.Add(FrontGeometry(rimMesh,rim));
             if (front.Children.Count>0) walls.Children.Add(front);

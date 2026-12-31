@@ -45,7 +45,7 @@ internal static class PreviewCheck {
         foreach (double end in new[]{-85.0,-20,0,15,85}) {
             var round=new DomeScene(1400,appearance with { SlitBeyondZenith=end });
             round.Update(0,"ShutterClosed");
-            var front=(Model3DGroup)round.Model.Children[round.Model.Children.Count-3];
+            var front=(Model3DGroup)round.Source.Children[round.Source.Children.Count-3];
             var panel=(MeshGeometry3D)((GeometryModel3D)front.Children[front.Children.Count-1]).Geometry;
             double rear=double.NegativeInfinity;
             foreach (var p in panel.Positions) if (Math.Abs(p.X)<1e-6) rear=Math.Max(rear,p.Y);

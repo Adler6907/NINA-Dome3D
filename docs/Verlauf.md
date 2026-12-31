@@ -4,7 +4,7 @@
 
 - Neue Option Rolldach statt Kuppel. Gebäudelänge, Gebäudebreite, Wandhöhe, Rollrichtung und maximale Öffnung sind einstellbar. Als Dachform stehen Satteldach mit Giebel, Pultdach und Flachdach zur Wahl, dazu Neigung, Seitenhöhe, Überstand, Dicke und Dachfarbe. Die Schienen laufen auf Auslegern mit Stützen weiter. Länge, Stützenzahl und Balkenbreite sind einstellbar.
 - Das Rolldach folgt dem gemeldeten Verschlusszustand. Azimut und Kuppelradius werden dafür nicht benötigt. Statuszeile und Vorschau zeigen die freie Öffnung.
-- Schieberegler im Aufnahmepanel, der die dem Betrachter zugewandte Seite von Kuppel oder Dach transparenter macht als die Rückseite.
+- Schieberegler im Aufnahmepanel, der Kuppel oder Dach wie in einer Schnittzeichnung von vorn nach hinten ausblendet. Der Schnitt folgt dem Blickwinkel.
 - Die Öffnung hinter dem Zenit nimmt auch negative Werte an (−85 bis 85°), wenn der Verschluss nicht bis zum Zenit öffnet.
 - Neuer Teleskopblick im Aufnahmepanel, zunächst ausgeschaltet. Ein Kreis je Teleskop zeigt, welchen Teil von Spiegel oder Linse Kuppel, Dach, Verschluss oder Wand verdecken, für Bildmitte und Bildecken. Das Hauptteleskop nutzt Brennweite, Öffnungsverhältnis und Kamera aus N.I.N.A. Öffnung und Bildfeld sind je Teleskop einstellbar.
 - Auf der Südhalbkugel war das Teleskop gegenüber Kuppel und Kompass in Ost-West-Richtung gespiegelt. Richtung und Säulenseite stimmen jetzt. Wer das mit Ausrichtungskorrekturen ausgeglichen hat, sollte sie auf 0 setzen und prüfen.

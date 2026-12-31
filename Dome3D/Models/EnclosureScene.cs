@@ -16,18 +16,32 @@ namespace NINA.Dome3D.Classes {
         private readonly DispatcherTimer _blinkTimer;
         private bool _blinkOn;
         private string _lastShutter;
-        private readonly List<(GeometryModel3D Model, Func<double,Material> Tint)> _near = new();
-        private Func<double,Material> _moving;
+        private (string,double) _drawn;
+        private readonly Cutaway _cutaway = new();
+        private Point3D _camera = new Point3D(0, 0, 1e6);
         private double _fade;
 
         internal DomeAppearance Appearance { get; }
+        // Shown in the viewport: the complete enclosure or its cutaway.
         internal Model3DGroup Model { get; } = new Model3DGroup();
+        // The complete enclosure. Scenes build and change this one.
+        internal Model3DGroup Source { get; } = new Model3DGroup();
         // Largest circle on the floor inside the walls, for the compass rose.
         internal abstract double FloorRadius { get; }
         // Points enclosing every state, so the view does not jump on opening.
         internal abstract IEnumerable<Point3D> Outline();
         internal abstract void Update(double azimuth, string shutter);
-        internal virtual void ViewFrom(Point3D camera) { }
+        // Adapts the drawing order and the cutaway to the camera.
+        internal void ViewFrom(Point3D camera) {
+            if (!Model.CheckAccess()) {
+                Model.Dispatcher.BeginInvoke(new Action(() => ViewFrom(camera)));
+                return;
+            }
+            _camera = camera;
+            Cut(Arrange(camera));
+        }
+        // True if the order changed.
+        protected virtual bool Arrange(Point3D camera) => false;
         // First obstacle in the drawn state, from a point p in direction d.
         internal abstract Obstacle Meet(Point3D p, Vector3D d);
         // Half open is symbolic. The true position is unknown.
@@ -38,6 +52,7 @@ namespace NINA.Dome3D.Classes {
 
         protected EnclosureScene(DomeAppearance appearance) {
             Appearance = appearance;
+            Model.Children.Add(Source);
             _blinkTimer = new DispatcherTimer(DispatcherPriority.Render) {
                 Interval = TimeSpan.FromMilliseconds(500)
             };
@@ -45,39 +60,27 @@ namespace NINA.Dome3D.Classes {
         }
 
         protected abstract void ShowShutter(string shutter);
-        // Near is the side facing the viewer, far the side behind the telescope.
-        protected abstract void PaintMoving(Material near, Material far);
+        protected abstract void PaintMoving(Material paint);
 
-        // Extra transparency in percent for all surfaces in front of the
-        // telescope. The renderer decides which faces are in front, so this
-        // follows the camera. Frames and marks keep the outline readable.
+        // Section through the enclosure in percent. The plane faces the viewer
+        // and moves from the nearest point at 0 to the farthest one at 100.
         internal double Fade {
             get => _fade;
             set {
                 double next = double.IsFinite(value) ? Math.Clamp(value, 0, 100) : 0;
                 if (_fade == next) return;
                 _fade = next;
-                foreach (var (model, tint) in _near) model.Material = tint(NearFactor);
-                if (_moving != null) PaintMoving(_moving(NearFactor), _moving(1));
+                Cut(true);
             }
         }
-        private double NearFactor => 1 - _fade / 100;
+
+        private void Cut(bool changed) =>
+            _cutaway.Show(Model, Source, _camera, _fade/100, changed, m => m == _warningOn || m == _warningOff);
 
         // Null at zero opacity, otherwise the invisible surface hides others.
-        protected static Func<double,Material> Tint(double opacity, byte r, byte g, byte b) => factor => {
-            byte alpha = Alpha(opacity * factor);
+        protected static Material Tint(double opacity, byte r, byte g, byte b) {
+            byte alpha = Alpha(opacity);
             return alpha == 0 ? null : MaterialFor(alpha, r, g, b);
-        };
-
-        protected GeometryModel3D NearGeometry(MeshGeometry3D mesh, Func<double,Material> tint) {
-            var model = FrontGeometry(mesh, tint(NearFactor));
-            _near.Add((model, tint));
-            return model;
-        }
-
-        protected void SetMoving(Func<double,Material> tint) {
-            _moving = tint;
-            PaintMoving(tint(NearFactor), tint(1));
         }
 
         protected void ApplyShutter(string shutter) {
@@ -88,19 +91,21 @@ namespace NINA.Dome3D.Classes {
                 StopBlink();
                 ShowShutter(shutter);
                 if (warning) {
-                    // A warning is never faded.
-                    _moving = null;
+                    // A warning is never cut away.
                     _blinkOn = true;
-                    PaintMoving(_warningOn, _warningOn);
+                    PaintMoving(_warningOn);
                 }
             }
+            Cut(_drawn != State);
+            _drawn = State;
             if (warning && !_blinkTimer.IsEnabled) _blinkTimer.Start();
         }
 
         private void BlinkTick(object sender, EventArgs e) {
             _blinkOn = !_blinkOn;
             var material = _blinkOn ? _warningOn : _warningOff;
-            PaintMoving(material, material);
+            PaintMoving(material);
+            Cut(true);
         }
 
         internal void StopBlink() => _blinkTimer.Stop();

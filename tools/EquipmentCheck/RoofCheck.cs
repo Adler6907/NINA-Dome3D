@@ -62,37 +62,79 @@ internal static class RoofCheck {
                             scene.StopBlink();
                         }
 
-        // The slider fades surfaces facing the viewer, never the far side or a warning.
-        static int Strongest(Model3D model,bool back) => model switch {
-            Model3DGroup group => group.Children.Select(m=>Strongest(m,back)).DefaultIfEmpty(0).Max(),
-            GeometryModel3D part => (back ? part.BackMaterial : part.Material) switch {
-                DiffuseMaterial m => ((SolidColorBrush)m.Brush).Color.A,
-                EmissiveMaterial { Brush: SolidColorBrush b } => b.Color.A,
-                _ => 0
-            },
-            _ => 0
-        };
-        var plain=look with { CardinalLetters=false, AzimuthTicks=false, WallOpacity=80, DomeOpacity=90, ShutterOpacity=100 };
-        foreach (var scene in new EnclosureScene[]{new RoofScene(spec with { Track=false },plain),new DomeScene(1400,plain)}) {
-            scene.Update(0,"ShutterOpening");
-            Verify(Strongest(scene.Model,false)==255 && Strongest(scene.Model,true)==255,"Default without fading");
+        // The slider moves a section plane from the viewer to the far side.
+        static void Pieces(Model3D model,Matrix3D outer,Action<GeometryModel3D,Matrix3D> action) {
+            var m=model.Transform.Value;
+            m.Append(outer);
+            if (model is Model3DGroup group) foreach (var child in group.Children) Pieces(child,m,action);
+            else if (model is GeometryModel3D part) action(part,m);
+        }
+        var eye=new Point3D(-3000,-7000,4000);
+        // Visible area, and the depth of the nearest visible point.
+        (double Area,double Front,double Back) See(EnclosureScene scene) {
+            double area=0, front=1e9, back=-1e9;
+            var box=Rect3D.Empty;
+            Pieces(scene.Source,Matrix3D.Identity,(part,m)=>{ foreach (var p in ((MeshGeometry3D)part.Geometry).Positions) box.Union(m.Transform(p)); });
+            var view=new Point3D(box.X+box.SizeX/2,box.Y+box.SizeY/2,box.Z+box.SizeZ/2)-eye;
+            view.Normalize();
+            Pieces(scene.Model,Matrix3D.Identity,(part,m)=>{
+                var mesh=(MeshGeometry3D)part.Geometry;
+                if (part.Material==null && part.BackMaterial==null) return;
+                for (int i=0;i<mesh.TriangleIndices.Count;i+=3) {
+                    var a=m.Transform(mesh.Positions[mesh.TriangleIndices[i]]);
+                    var b=m.Transform(mesh.Positions[mesh.TriangleIndices[i+1]]);
+                    var c=m.Transform(mesh.Positions[mesh.TriangleIndices[i+2]]);
+                    area+=Vector3D.CrossProduct(b-a,c-a).Length/2;
+                    foreach (var p in new[]{a,b,c}) {
+                        double d=Vector3D.DotProduct(p-eye,view);
+                        front=Math.Min(front,d); back=Math.Max(back,d);
+                    }
+                }
+            });
+            return (area,front,back);
+        }
+        foreach (var scene in new EnclosureScene[]{new RoofScene(spec with { Azimuth=20 },look),new DomeScene(1400,look)}) {
+            scene.ViewFrom(eye);
+            foreach (var state in new[]{"ShutterClosed","ShutterOpen","ShutterOpening"}) {
+                scene.Fade=0;
+                scene.Update(35,state);
+                var whole=See(scene);
+                Verify(scene.Model.Children.Count==1 && scene.Model.Children[0]==scene.Source,"Complete enclosure at 0");
+                scene.Fade=.01;
+                // Slicing alone must not lose or duplicate any surface.
+                Verify(Math.Abs(See(scene).Area/whole.Area-1)<.001,"Area of the slices "+state);
+                double limit=whole.Area*1.001;
+                for (double fade=10;fade<100;fade+=10) {
+                    scene.Fade=fade;
+                    var rest=See(scene);
+                    Verify(rest.Area<limit+1 && rest.Back>whole.Back-1,"Cut from the front "+state+" "+fade);
+                    limit=rest.Area;
+                }
+                Verify(See(scene).Front>whole.Front+(whole.Back-whole.Front)*.5,"The near part is gone");
+                scene.Fade=100;
+                Verify(See(scene).Area<whole.Area*.001,"Nothing left at 100");
+                // The cut follows the camera.
+                scene.Fade=50;
+                var before=See(scene).Front;
+                scene.ViewFrom(new Point3D(3000,7000,4000));
+                Verify(Math.Abs(See(scene).Front-before)>100,"Cut turns with the view");
+                scene.ViewFrom(eye);
+            }
             scene.Fade=100;
-            Verify(Strongest(scene.Model,true)==255,"Far side must keep its opacity");
-            if (scene is DomeScene) Verify(Strongest(scene.Model,false)==220,"Near side must fade except the frame");
-            scene.Update(0,"ShutterError");
-            scene.Fade=50;
-            Verify(Strongest(scene.Model,false)>=220,"A warning stays visible");
+            scene.Update(35,"ShutterError");
+            Verify(See(scene).Area>1e6,"A warning stays complete");
             scene.StopBlink();
         }
+        Verify(Cutaway.Opacity(0,0)==1 && Cutaway.Opacity(1,1)==0 && Cutaway.Opacity(.2,.5)==0 && Cutaway.Opacity(.9,.5)==1,"Soft edge");
 
         // The part beyond the wall top is drawn first, without duplicates.
         var view=new RoofScene(spec,look);
-        int count=view.Model.Children.Count;
-        var last=view.Model.Children[count-1];
+        int count=view.Source.Children.Count;
+        var last=view.Source.Children[count-1];
         view.ViewFrom(new Point3D(0,0,100));
-        Verify(view.Model.Children.Count==count && view.Model.Children[count-1]!=last,"Order from below");
+        Verify(view.Source.Children.Count==count && view.Source.Children[count-1]!=last,"Order from below");
         view.ViewFrom(new Point3D(0,0,5000));
-        Verify(view.Model.Children[count-1]==last,"Order from above");
+        Verify(view.Source.Children[count-1]==last,"Order from above");
 
         // Switching the enclosure in the preview replaces only the building.
         var preview=new SettingsScene();

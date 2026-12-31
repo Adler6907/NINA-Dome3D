@@ -2,7 +2,7 @@
 
 Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is designed to fully replace the Point3D imaging panel. **No dome is required.** A connected dome adds its azimuth and shutter state.
 
-**New in 1.0.2.0** · Show a building with a roll-off roof instead of the dome, with a gable, tilted or flat roof and an adjustable maximum opening. Fade the front of the dome or roof in the Imaging panel to see the telescope better. An optional telescope view shows how much of each mirror or lens the dome or roof covers. The dome opening can now also end before the zenith.
+**New in 1.0.2.0** · Show a building with a roll-off roof instead of the dome, with a gable, tilted or flat roof and an adjustable maximum opening. Open the dome or roof from front to back like a section drawing in the Imaging panel to see the telescope better. An optional telescope view shows how much of each mirror or lens the dome or roof covers. The dome opening can now also end before the zenith.
 
 [Releases](https://github.com/Adler6907/NINA-Dome3D/releases) · [Installation](#installation) · [Showcase](#showcase) · [Release notes](CHANGELOG.md) · [Anleitung auf Deutsch](INSTALLATION.txt)
 
@@ -36,7 +36,7 @@ Opening is amber, closing is green. Flashing red signals an error or unknown sta
 
 Open the Dome3D panel in Imaging. Drag to orbit and use the mouse wheel to zoom. The telescope follows mount telemetry. Connecting a dome adds the enclosure, azimuth and shutter state. The half-open shutter indicates movement or an unknown state rather than a measured travel distance.
 
-While a dome or roof is shown, the **Front transparency** slider below the view fades the walls, dome, shutter and roof between you and the telescope. The far side keeps its opacity. The front is always the side facing you, also after orbiting. At 0 % both sides look the same, at 100 % only the frame and wall marks remain in front. Red warnings are never faded. The value is saved in the N.I.N.A. profile.
+While a dome or roof is shown, the **Front transparency** slider below the view opens it like a section drawing. A plane facing you moves through the building from the front to the back. Everything before it disappears with a soft edge, including the walls, the shutter, the frame, the wall marks and the track. At 0 % the building is complete, at about 50 % the telescope is usually in full view with the far side behind it, and at 100 % the building is gone. The cut follows your point of view when you orbit. Red warnings are never cut away. The value is saved in the N.I.N.A. profile.
 
 Switch on **Telescope view** next to it to show one circle for each telescope. The circle is the mirror or lens, seen from behind the telescope with the zenith up. Blue is free sky. The part covered by the dome or roof, the shutter or the wall is coloured. **Centre** is the share of the aperture that a star at the image centre reaches, **Corner** the share at the worst edge of the field. The soft border between the colours is blocked for only part of the image.
 

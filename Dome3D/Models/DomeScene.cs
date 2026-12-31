@@ -23,8 +23,8 @@ namespace NINA.Dome3D.Classes {
         private readonly GeometryModel3D _shutterFront;
         private readonly GeometryModel3D _halfShutterBack;
         private readonly GeometryModel3D _halfShutterFront;
-        private readonly Func<double,Material> _uncertainTint;
-        private readonly Func<double,Material> _closingTint;
+        private readonly Material _uncertainTint;
+        private readonly Material _closingTint;
 
         internal double Radius { get; }
         internal override double FloorRadius => Radius;
@@ -78,8 +78,8 @@ namespace NINA.Dome3D.Classes {
             // Far rails (slightly larger radius) before the inside shell.
             foreach (var mesh in rails)
                 _backDome.Children.Add(BackGeometry(mesh,edge));
-            _backDome.Children.Add(BackGeometry(shellMesh,shell(1)));
-            _frontDome.Children.Add(NearGeometry(shellMesh,shell));
+            _backDome.Children.Add(BackGeometry(shellMesh,shell));
+            _frontDome.Children.Add(FrontGeometry(shellMesh,shell));
             foreach (var mesh in rails)
                 _frontDome.Children.Add(FrontGeometry(mesh,edge));
 
@@ -89,8 +89,8 @@ namespace NINA.Dome3D.Classes {
             // Both sides of the SAME panel, limited to the actual opening.
             var closedMesh=Surface(radius+1.0,-a,a,0,b,16,64);
             var halfMesh=Surface(radius+1.0,-a,a,b/2.0,b,16,32);
-            _shutterBack = BackGeometry(closedMesh,closed(1));
-            _shutterFront = NearGeometry(closedMesh,closed);
+            _shutterBack = BackGeometry(closedMesh,closed);
+            _shutterFront = FrontGeometry(closedMesh,closed);
             _halfShutterBack = BackGeometry(halfMesh,null);
             _halfShutterFront = FrontGeometry(halfMesh,null);
 
@@ -102,14 +102,14 @@ namespace NINA.Dome3D.Classes {
             var backMarks = new Model3DGroup();
             var frontMarks = new Model3DGroup();
             AddWallMarks(appearance.CardinalLetters,appearance.AzimuthTicks,backMarks,frontMarks);
-            if (backMarks.Children.Count > 0) Model.Children.Add(backMarks);
-            Model.Children.Add(BackGeometry(rimMesh,rim));
-            if (appearance.WallOpacity > 0) Model.Children.Add(BackGeometry(wallMesh,wall(1)));
-            Model.Children.Add(_backDome);
-            if (appearance.WallOpacity > 0) Model.Children.Add(NearGeometry(wallMesh,wall));
-            Model.Children.Add(_frontDome);
-            Model.Children.Add(FrontGeometry(rimMesh,rim));
-            if (frontMarks.Children.Count > 0) Model.Children.Add(frontMarks);
+            if (backMarks.Children.Count > 0) Source.Children.Add(backMarks);
+            Source.Children.Add(BackGeometry(rimMesh,rim));
+            if (appearance.WallOpacity > 0) Source.Children.Add(BackGeometry(wallMesh,wall));
+            Source.Children.Add(_backDome);
+            if (appearance.WallOpacity > 0) Source.Children.Add(FrontGeometry(wallMesh,wall));
+            Source.Children.Add(_frontDome);
+            Source.Children.Add(FrontGeometry(rimMesh,rim));
+            if (frontMarks.Children.Count > 0) Source.Children.Add(frontMarks);
         }
 
         internal override void Update(double azimuth, string shutter) {
@@ -162,16 +162,16 @@ namespace NINA.Dome3D.Classes {
                     _frontDome.Children.Add(_shutterFront);
                     return;
                 default: // Moving. The base class paints unknown states and errors red.
-                    SetMoving(shutter == "ShutterClosing" ? _closingTint : _uncertainTint);
+                    PaintMoving(shutter == "ShutterClosing" ? _closingTint : _uncertainTint);
                     _backDome.Children.Add(_halfShutterBack);
                     _frontDome.Children.Add(_halfShutterFront);
                     return;
             }
         }
 
-        protected override void PaintMoving(Material near, Material far) {
-            _halfShutterFront.Material = near;
-            _halfShutterBack.BackMaterial = far;
+        protected override void PaintMoving(Material paint) {
+            _halfShutterFront.Material = paint;
+            _halfShutterBack.BackMaterial = paint;
         }
 
         internal override IEnumerable<Point3D> Outline() {
