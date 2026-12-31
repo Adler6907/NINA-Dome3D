@@ -4,7 +4,7 @@
   "Version": {
     "Major": 1,
     "Minor": 0,
-    "Patch": 0,
+    "Patch": 1,
     "Build": 0
   },
   "MinimumApplicationVersion": {
@@ -25,14 +25,14 @@
     "3D"
   ],
   "Descriptions": {
-    "ShortDescription": "Live 3D telescope and mount visualization with optional dome support.",
-    "LongDescription": "Dome3D is designed as a full replacement for the Point3D imaging panel. You can use it without a dome. Customize tube dimensions, camera diameter, pier geometry and polar altitude, then preview your setup without connecting equipment.\n\nThe pier and dome share a fixed floor. Only a pier height of 0 uses the vertical profile offset. Polar altitude follows the site latitude or a manual value from 0 to 90 degrees.\n\nOpening is amber, closing is green. Flashing red signals an error or unknown state. The half-open position is symbolic. Always check actual clearance and device status.\n\nBased on Point3D by Drew McDermott and Green Swamp Server by Rob Morgan. Developed with AI assistance.",
-    "FeaturedImageURL": "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.0.0/Dome3D/Resources/Dome3D_Logo.png",
-    "ScreenshotURL": "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.0.0/docs/showcase/Imaging.png",
-    "AltScreenshotURL": "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.0.0/docs/showcase/Settings.png"
+    "ShortDescription": "Live 3D view of up to three telescopes, your mount and an optional dome.",
+    "LongDescription": "Dome3D is designed as a full replacement for the Point3D imaging panel, with or without a dome. Preview your equipment offline or follow your mount in real time.\n\nPlace two telescopes side by side and add a third on top of either tube. Adjust tube size, colour, saddle position, camera diameter and imaging train length independently. The tube gap estimate excludes cameras and focusers. It cannot verify safe clearance.\n\nChoose a straight or bent pier with a round or octagonal cross-section. The floor stays fixed. Set pier height to 0 for automatic sizing. Set polar altitude manually or use your site latitude.\n\nA connected dome adds live azimuth and shutter status. Amber indicates opening, green indicates closing and flashing red indicates an error or unknown state. The half-open position is symbolic.\n\nBased on Point3D by Drew McDermott and Green Swamp Server by Rob Morgan. Thanks to @adler and @photon for the multi-telescope and pier features. Developed with AI assistance.",
+    "FeaturedImageURL": "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.1.0/Dome3D/Resources/Dome3D_Logo.png",
+    "ScreenshotURL": "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.1.0/docs/showcase/Imaging.png",
+    "AltScreenshotURL": "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.1.0/docs/showcase/Settings.png"
   },
   "Installer": {
-    "URL": "https://github.com/Adler6907/NINA-Dome3D/releases/download/v1.0.0.0/Dome3D-1.0.0.0.zip",
+    "URL": "https://github.com/Adler6907/NINA-Dome3D/releases/download/v1.0.1.0/Dome3D-1.0.1.0.zip",
     "Type": "ARCHIVE",
     "Checksum": "__SHA256__",
     "ChecksumType": "SHA256"

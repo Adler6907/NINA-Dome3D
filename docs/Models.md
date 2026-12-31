@@ -19,6 +19,12 @@ Telescope dimensions describe the nominal length and outside diameter, excluding
 
 The geometry in each file is local to its motion group. Negative Y is the optical direction at zero rotation. Group names encode motion and finish. The loader reads an extra comment with format version 2 and optional nominal dimensions. Mixing old and new models is unsupported. The tube and pier have separate profile colours. Pier paint affects Body_White, Foot_White and Cap_White. The metal plate and fasteners keep their own finishes. Metallic details and optical surfaces have separate materials. The stand has no tracking rotation. The drive follows RA. The saddle, telescope and imaging train follow both axes. Tilt applies to both rotating assemblies and the fixed polar housing.
 
+## Multi-telescope and pier geometry
+
+A common plate is 60 mm thick and 306 mm deep. Each saddle adds 21 mm. Side-by-side distances replace the lateral display offset only. The optional upper saddle follows the host tube’s shift. A 245 mm reference train can be shortened or extended. The gap estimate uses the transverse tube envelopes, including rings, and ignores camera assemblies, focusers and longitudinal separation. A negative value warns of potential overlap.
+
+Both pier sections use the same normalized source coordinates. Each lower vertex is projected onto the floor before interpolation to the upper mitre. Limiting the footprint depth at high tilts leaves the contact plane unchanged. In a straight setup the profile locates the pier centre. For a bent pier it locates the RA/DEC intersection.
+
 ## Reproducible checks
 
 Run in the solution directory using Python 3.9 or later.
@@ -26,9 +32,12 @@ Run in the solution directory using Python 3.9 or later.
 ```powershell
 python -B tools/generate_equipment.py
 python -B tools/check_equipment.py
+python -B tools/check_release.py
 ```
 
 The second command checks the exact file set, header dimensions, triangle indices, nonzero areas, duplicate triangles, normal directions, camera length, pier dimensions, scaling calculations, XAML well-formedness and translation rows.
+
+The last command checks the manifest, local image paths, all 36 language variants and 60 reference cases for contact with the floor. The production WPF tests exercise the rendered shaft on both sides of the footing.
 
 The offline settings view reuses the Helix control, DomeScene, EquipmentScene and CompassDisc. Its camera is local. The simulated axis angles are −52° and 45° before orientation offsets. The polar angle follows the site latitude. The initial dome azimuth is 48° and the simulated slit is open. If the profile has no usable radius the example view uses 1400 mm. It does not change the stored calibration.
 

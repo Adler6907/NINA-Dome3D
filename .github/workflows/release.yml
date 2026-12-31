@@ -1,5 +1,12 @@
 name: Dome3D Windows build
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Leave blank for a test build. To publish from main, enter the exact new tag including v.'
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -10,10 +17,57 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B tools/check_equipment.py
+      - run: python -B tools/check_release.py
       - run: ./BuildRelease.ps1
+        shell: pwsh
       - uses: actions/upload-artifact@v4
         with:
           name: Dome3D
+          if-no-files-found: error
           path: |
-            Dome3D-1.0.0.0.zip
-            manifest.json
+            artifacts/Dome3D-*.zip
+            artifacts/manifest.json
+  publish:
+    needs: package
+    if: github.ref == 'refs/heads/main' && inputs.release_tag != ''
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Dome3D
+          path: artifacts
+      - name: Publish only a reviewed new tag
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content -Raw artifacts/manifest.json | ConvertFrom-Json
+          $v = $manifest.Version
+          $version = [version]::new($v.Major,$v.Minor,$v.Patch,$v.Build).ToString()
+          $tag = "v$version"
+          $asset = "Dome3D-$version.zip"
+          if ($env:REQUESTED_TAG -cne $tag) { throw "Expected $tag" }
+          if ($env:GITHUB_REPOSITORY -cne 'Adler6907/NINA-Dome3D') { throw 'Unexpected target' }
+          if ((Get-FileHash "artifacts/$asset").Hash -cne $manifest.Installer.Checksum) { throw 'Checksum mismatch' }
+          $head = gh api "repos/$env:GITHUB_REPOSITORY/commits/main" --jq .sha
+          if ($LASTEXITCODE -or $head -ne $env:GITHUB_SHA) { throw 'main changed' }
+          $refs = gh api "repos/$env:GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref'
+          if ($LASTEXITCODE -or $refs -contains "refs/tags/$tag") { throw 'Tag unavailable' }
+          gh release create $tag "artifacts/$asset" artifacts/manifest.json --target $env:GITHUB_SHA --title "Dome3D $version" --notes-file CHANGELOG.md
+          if ($LASTEXITCODE) { throw 'Release failed' }
+          gh release download $tag --dir verify --pattern $asset --pattern manifest.json
+          if ($LASTEXITCODE) { throw 'Verification download failed' }
+          foreach ($item in @($asset,'manifest.json')) {
+            if ((Get-FileHash "artifacts/$item").Hash -cne (Get-FileHash "verify/$item").Hash) { throw "Mismatch $item" }
+          }

@@ -102,3 +102,5 @@ Point3D/Default.obj
 
 __pycache__/
 *.pyc
+
+/artifacts/

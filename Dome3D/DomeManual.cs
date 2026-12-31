@@ -1,4 +1,4 @@
-﻿// Dome3D 0.0.6.0 - localized in-plugin user guide and manifest description.
+﻿// Dome3D - localized in-plugin user guide and manifest description.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -58,22 +58,31 @@ namespace NINA.Dome3D {
             var a = For(t.Culture);
             string body = string.Join("\n\n", new[] {
                 "# Dome3D – " + a[0],
-                t.Culture.TwoLetterISOLanguageName=="de" ? "Dome3D ist als vollständiger Ersatz für das Point3D-Aufnahmepanel konzipiert. Auch ohne Kuppel lassen sich Teleskop, Kamera, Montierung und Säule individuell konfigurieren." : "Dome3D is designed as a full replacement for the Point3D imaging panel. You can use it without a dome. Customize tube dimensions, camera diameter, pier geometry and polar altitude, then preview your setup without connecting equipment.",
+                t["Intro"],
                 "## " + Loc.Instance["LblImaging"], a[2],
                 "## " + t["ModelOptions"], a[3],
+                t["TrainHint"],
+                t["TubeShift"] + " ±1000 mm · " + t["TrainLength"] + " 100–2000 mm (" + t["Default"] + " 245 mm)",
+                "## " + t["SideBySide"], t["SideHint"],
+                t["MainOffset"] + " 150 mm · " + t["SecondOffset"] + " 270 mm · " + t["SwapSides"] + " ↔",
+                "## " + t["Piggyback"], t["PiggyHint"],
                 "## " + t["Geometry"], a[4],
                 "## " + t["RigTitle"],
                 t["RigHint"],
+                t["PolarAltitude"] + " · " + t["PolarAuto"] + " / " + t["PolarManual"] + " 0–90°",
                 t["PierHeight"] + " 1000 mm · " + t["PierTop"] + " 300 mm · " +
                     t["PierFoot"] + " 0 (≈ 500 mm) · " + t["MountRise"] + " 330 mm · " +
                     t["CameraDiameter"] + " 110 mm",
+                "## " + t["RoundPier"] + " / " + t["BentPier"], t["BentHint"],
+                t["PierArm"] + " 300–3000 mm (" + t["Default"] + " 600 mm) · " +
+                    t["PierArmWidth"] + " 160–600 mm (" + t["Default"] + " 240 mm)",
                 "## " + t["ModelColour"] + " / " + t["PierColour"] + " / " + t["ObservatoryColour"], a[5],
                 a[6],
                 "## " + t["Shutter"], t["Opening"]+" 🟡 · "+t["Closing"]+" 🟢 · "+t["Error"]+" 🔴 · 50% ("+t["Symbolic"]+")",
-                "Based on Point3D by Drew McDermott and Green Swamp Server by Rob Morgan. Developed with AI assistance.",
+                "Point3D · Drew McDermott  /  Green Swamp Server · Rob Morgan  /  Dome3D · Andreas Schminder @adler_69, @adler & @photon. Developed with AI assistance.",
                 "**" + a[8] + "**"
             });
-            return new LocalizedDescription("Live 3D telescope and mount visualization with optional dome support.",body,inherited,logoUrl);
+            return new LocalizedDescription(t["Intro"],body,inherited,logoUrl);
         }
 
         // Preserve screenshots and any explicitly configured public artwork URL.
@@ -95,7 +104,7 @@ namespace NINA.Dome3D {
     // PluginBase.Descriptions is not virtual. Reimplement the interface so both
     // NINA's interface consumer and WPF's concrete property binding get localized text.
     public partial class Dome3DPlugin : IPluginManifest {
-        public new IPluginDescription Descriptions => DomeManual.Describe(DomeText,base.Descriptions,"https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v1.0.0.0/Dome3D/Resources/Dome3D_Logo.png");
+        public new IPluginDescription Descriptions => DomeManual.Describe(DomeText,base.Descriptions,"https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v" + typeof(Dome3DPlugin).Assembly.GetName().Version + "/Dome3D/Resources/Dome3D_Logo.png");
         IPluginDescription IPluginManifest.Descriptions => Descriptions;
     }
 }

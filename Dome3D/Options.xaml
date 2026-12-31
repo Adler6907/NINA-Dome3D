@@ -104,6 +104,7 @@
                                 <TextBlock Grid.Row="3" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
                             </Grid>
                             <TextBlock Text="{Binding DomeText[TubeHint]}" TextWrapping="Wrap" Margin="0,0,0,2"/>
+                            <TextBlock Text="{Binding DomeText[TrainHint]}" MaxWidth="520" HorizontalAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,2"/>
                         </StackPanel>
                     </Expander>
                     <Separator Margin="0,0,0,5"/>
@@ -430,6 +431,17 @@
                                 <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Margin="6,3,0,3" VerticalAlignment="Center"/>
                             </Grid>
                             <TextBlock Margin="0,4,0,3" Text="{Binding DomeText[RigHint]}" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left"/>
+                            <TextBlock Margin="0,4,0,3" Text="{Binding DomeText[BentHint]}" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DomeBentPier}" Value="False">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </StackPanel>
                     </Expander>
                     <Separator Margin="0,0,0,5"/>

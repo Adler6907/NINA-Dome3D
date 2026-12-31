@@ -1,6 +1,7 @@
-﻿# Dome3D 1.0.0.0 – Installer 2, Windows PowerShell 5.1
+﻿# Dome3D – Installer 3, Windows PowerShell 5.1
 $ErrorActionPreference = 'Stop'
-$expected = '1.0.0.0'
+$v = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'manifest.template.json') -Raw -Encoding UTF8 | ConvertFrom-Json).Version
+$expected = [version]::new($v.Major,$v.Minor,$v.Patch,$v.Build).ToString()
 $projectDir = Join-Path $PSScriptRoot 'Dome3D'
 $project = Join-Path $projectDir 'Dome3D.csproj'
 $info = Join-Path $projectDir 'Properties\AssemblyInfo.cs'

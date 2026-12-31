@@ -1,10 +1,20 @@
-﻿# Dome3D
+# Dome3D
 
-Dome3D is designed as a full replacement for the Point3D imaging panel. You can use it without a dome. Customize tube dimensions, camera diameter, pier geometry and polar altitude, then preview your setup without connecting equipment.
+Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is designed to fully replace the Point3D imaging panel. **No dome is required.** A connected dome adds its azimuth and shutter state.
+
+**New in 1.0.1.0** · Set up two telescopes side by side and carry a third on top of either one. Adjust each tube, saddle position and imaging train independently. Choose a straight or bent pier with an octagonal or round cross-section.
+
+[Releases](https://github.com/Adler6907/NINA-Dome3D/releases) · [Installation](#installation) · [Showcase](#showcase) · [Release notes](CHANGELOG.md) · [Anleitung auf Deutsch](INSTALLATION.txt)
 
 [Point3D](https://github.com/FlyingKiwis/Nina.Point3D) and Dome3D have separate plugin IDs and settings. Based on Point3D by Drew McDermott and Green Swamp Server by Rob Morgan. Developed with AI assistance.
 
 ## Showcase
+
+### Three telescopes on a shared plate
+
+![Closed-tube RC with a small telescope on top and a refractor beside it](docs/showcase/ThreeScopes.png)
+
+*Illustration rendered from Dome3D’s own models. The two N.I.N.A. screenshots below show the original single-telescope layout in 1.0.0.0.*
 
 ### Imaging panel
 
@@ -16,17 +26,23 @@ Dome3D is designed as a full replacement for the Point3D imaging panel. You can 
 
 Opening is amber, closing is green. Flashing red signals an error or unknown state. The half-open position is symbolic. Always check actual clearance and device status.
 
-**1.0.0.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
+**1.0.1.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
 
 Open the Dome3D panel in Imaging. Drag to orbit and use the mouse wheel to zoom. The telescope follows mount telemetry. Connecting a dome adds the enclosure, azimuth and shutter state. The half-open shutter indicates movement or an unknown state rather than a measured travel distance.
 
 This is a visual aid. Never infer mechanical clearance or safe operation from the scene. The plugin sends no equipment commands.
 
+## Installation
+
+Download **Dome3D-1.0.1.0.zip** from the release assets. The two automatically generated source archives are for developers. Close N.I.N.A., back up any existing Dome3D folder outside the plugin directory and extract the contents of the release ZIP into `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D`. The folder should contain `Dome3D.dll`, `HelixToolkit.Wpf.dll` and `Resources` directly. Restart N.I.N.A. and check the version under Plugins.
+
+The stable plugin ID keeps existing Dome3D profiles. Side-by-side, piggyback, round and bent pier options are initially off. The developer build procedure is [below](#local-build-and-test-installation).
+
 ## Offline preview
 
 Open **Plugins → Dome3D → Settings** without connecting any device. Expand the model, side-by-side, piggyback, pier, dome, orientation or display section. The 3D view uses the same scene builders and viewport as Imaging. The left column scrolls independently. In a narrow settings area the preview moves above the controls.
 
-Valid drafts are previewed while dragging or typing. The original profile bindings still own commits. The camera, dome visibility, simulated azimuth and shutter selector in the preview are temporary. Orbit and zoom as in Imaging. **Reset view** restores automatic framing. The preview always shows a simulated telescope pose. It never follows live pointing or sends hardware commands.
+The preview updates as you drag a slider or type a valid value. Release the slider or confirm the entry to save it to the active profile. The camera, dome visibility, simulated azimuth and shutter selector in the preview are temporary. Orbit and zoom as in Imaging. **Reset view** restores automatic framing. The preview always shows a simulated telescope pose. It never follows live pointing or sends hardware commands.
 
 The active profile supplies site latitude, dome radius, offsets and mount geometry. A missing or invalid radius falls back to 1400 mm with a default indicator. An invalid slit width shows a warning and a substitute opening in the preview. These display values are never written back. An open shutter hides its panel, so choose **Closed** to inspect shutter opacity.
 
@@ -38,13 +54,13 @@ Choose a pier preset, enter a six-digit RGB code or click the colour swatch. Eac
 
 ## Equipment
 
-The optics menu offers a generic telescope, Newtonian reflector, refractor, closed-tube Ritchey-Chrétien, truss Ritchey-Chrétien and Schmidt-Cassegrain. The instrument colour follows your N.I.N.A. profile. A separate focuser and cooled camera follow the end of the tube or the Newtonian side port.
+The optics menu offers a generic telescope, Newtonian reflector, refractor, closed-tube Ritchey-Chrétien, truss Ritchey-Chrétien and Schmidt-Cassegrain. Each instrument has its own colour in your N.I.N.A. profile. A separate focuser and cooled camera follow the end of the tube or the Newtonian side port.
 
 | Setting in mm | Default | Meaning |
 | --- | ---: | --- |
 | Tube length and diameter | 0 | Use the model dimensions. Length excludes the imaging train. |
 | Shift on saddle | 0 | Moves the telescope along the saddle (−1000 to 1000 mm). Positive is towards the front. |
-| Image train length | 245 | Tube end to the back of the camera, with focuser, filter wheel and adapters (100–2000 mm). A longer train extends the drawtube. The camera keeps its size. |
+| Imaging train length | 245 | Tube end to the back of the camera, with focuser, filter wheel and adapters (100–2000 mm). A longer train extends the drawtube. Below 245 mm the whole train is shortened proportionally. |
 | Pier height | 1000 | Floor to top of plate including the 72 mm levelling assembly. Use 0 for automatic sizing. |
 | Upper width | 300 | Nominal flat-to-flat size of the octagonal body. The circular top plate is 290 mm at this setting. |
 | Base width | 0 | Compute the taper. About 500 mm for the default pier. A positive width overrides the calculation. |
@@ -55,13 +71,13 @@ The optics menu offers a generic telescope, Newtonian reflector, refractor, clos
 | Arm width at mount | 240 | Bent pier only. The arm tapers from the upper width at the bend to this width (160–600 mm). |
 | Camera body diameter | 110 | Scales the transverse dimensions of the imaging train without lengthening it. |
 
-The connected dome profile supplies the horizontal pier placement, pivot height and GEM axis offset for visualization. The local polar-axis displacement is compensated so that zero horizontal offsets centre the pier on the compass at any polar altitude. The dome, compass and grid always share Z=0. An explicit pier height always takes precedence. Only height 0 enables automatic sizing from wall height plus vertical offset minus mount rise (limited to 300–5000 mm); without valid calibration automatic height uses 1000 mm. In manual mode the displayed pivot height is pier height plus mount rise, so it may differ from the NINA vertical offset. Telescope dimensions remain available offline.
+For the straight pier, the connected dome profile supplies the horizontal pier placement, pivot height and GEM axis offset for visualization. The local polar-axis displacement is compensated so that zero horizontal offsets centre the pier on the compass at any polar altitude. The dome, compass and grid always share Z=0. An explicit pier height always takes precedence. Only height 0 enables automatic sizing from wall height plus vertical offset minus mount rise (limited to 300–5000 mm); without valid calibration automatic height uses 1000 mm. In manual mode the displayed pivot height is pier height plus mount rise, so it may differ from the NINA vertical offset. Telescope dimensions remain available offline.
 
 Existing profile keys and the plugin identifier are preserved. If you previously compensated for an attached camera in your tube length, enter just the length of the tube or reset that value to 0.
 
 ### Side-by-side telescopes
 
-Open **Side-by-side telescopes** in the settings and tick the option to show a second telescope, for example an RC and an APO, on a common plate. It is off by default. The second telescope has its own optical design, colour, tube length, tube diameter, camera diameter, shift on the saddle and image train length. The model section still describes the main telescope.
+Open **Side-by-side telescopes** in the settings and tick the option to show a second telescope, for example an RC and an APO, on a common plate. It is off by default. The second telescope has its own optical design, colour, tube length, tube diameter, camera diameter, shift on the saddle and imaging train length. The model section still describes the main telescope.
 
 | Setting in mm | Default | Meaning |
 | --- | ---: | --- |
@@ -70,21 +86,21 @@ Open **Side-by-side telescopes** in the settings and tick the option to show a s
 
 Seen from the cameras with the plate below, the main telescope is on the left and the second on the right. **Swap sides** exchanges them. Both saddles stand on the same plane, so tubes of different diameters have their axes at different heights. The GEM axis length of the N.I.N.A. profile, if set, locates the axis of the main telescope and includes the plate. The two distances replace the lateral offset of the profile in the display only. Dome slaving in N.I.N.A. keeps using its own values.
 
-The preview shows the gap between the two drawn tubes and flags an overlap. It includes the rings and dew shield of the model, which add to the entered tube diameter, but not cameras and focusers. It is an estimate, not a clearance check. The plate has a fixed depth of 306 mm and thickness of 60 mm, and its width follows the two distances.
+The preview estimates the gap between the two tubes using their transverse outlines, including rings and dew shields. Negative values indicate possible overlap. Cameras, focusers and longitudinal shifts are excluded. Check physical clearance before operating equipment. The plate has a fixed depth of 306 mm and thickness of 60 mm, and its width follows the two distances.
 
 ### Piggyback telescope
 
-Open **Piggyback telescope** and tick the option to carry another telescope on top of the main one, for example a guide scope. It is off by default and works with a single telescope or a side-by-side setup. With side-by-side telescopes, **On the second telescope** puts it on the other tube instead. It has its own optical design, colour, tube length, tube diameter, camera diameter, shift and image train length.
+Open **Piggyback telescope** and tick the option to carry another telescope on top of the main one, for example a guide scope. It is off by default and works with a single telescope or a side-by-side setup. With side-by-side telescopes, **On the second telescope** puts it on the other tube instead. It has its own optical design, colour, tube length, tube diameter, camera diameter, shift and imaging train length.
 
 It sits on a saddle that clears the rings and rails of the telescope below and moves with it. The shift is relative to that telescope. The camera of a Newtonian points in the same direction, so shift the piggyback telescope back to clear it. The gap in the preview also covers the piggyback telescope and the tube next to it.
 
 ### Bent pier
 
-The two sections always form a right angle. The upper arm lies on the polar axis, so the lower column leans from the vertical by the same angle. That angle is always the polar altitude used by the mount: the absolute site latitude or the manual value, plus the Z offset. The arm points towards the elevated pole in both hemispheres. The mount bolts directly to the arm, so the base plate and fork are not shown.
+The two sections always form a right angle. The upper arm lies on the polar axis, so the lower column leans from the vertical by the same angle. Dome3D uses the absolute site latitude or the manual polar altitude and applies the orientation correction. Internally the rotation is −polar altitude + Z offset. The arm points towards the elevated pole in both hemispheres. The mount bolts directly to the arm, so the base plate and fork are not shown.
 
-With this option, pier height is measured along the leaning column from the floor to the bend (between centre lines), upper width is the width at the bend, base width 0 keeps that width down to the floor, and plate to axis intersection is measured from the flange along the polar axis. The axis intersection is therefore at *pier height × cos(polar altitude) + (arm length + plate to axis intersection) × sin(polar altitude)*. The settings preview shows the result. With pier height 0 the column length is calculated so that the intersection matches the profile (limited to 300–5000 mm).
+With this option, pier height is measured along the leaning column from the floor to the bend (between centre lines), upper width is the width at the bend, base width 0 keeps that width down to the floor, and plate to axis intersection is measured from the flange along the polar axis. For zero Z offset, the axis intersection is therefore at *pier height × cos(polar altitude) + (arm length + plate to axis intersection) × sin(polar altitude)*. The settings preview shows the result. With pier height 0 the column length is calculated so that the intersection matches the profile (limited to 300–5000 mm).
 
-The horizontal profile offsets locate the axis intersection, not the column. The foot of the column stands *(arm length + plate to axis intersection) × cos(polar altitude) − pier height × sin(polar altitude)* behind it. A negative value is in front, towards the pole. This pier type is not meaningful close to the poles, where the column would lie flat.
+The horizontal profile offsets locate the axis intersection. The foot of the column stands *(arm length + plate to axis intersection) × cos(polar altitude) − pier height × sin(polar altitude)* behind it. A negative value is in front, towards the pole. A short, wide column keeps a level footprint. Near the poles the lower column would lie almost flat, so the preview limits the footprint depth. Use the model as a visual approximation only.
 
 ## Local build and test installation
 
@@ -100,6 +116,10 @@ The pier and dome share a fixed floor. Only a pier height of 0 uses the vertical
 
 [German installation and simulator test](INSTALLATION.txt) · [Change history](docs/Verlauf.md) · [Model sources and checks](docs/Models.md)
 
+[Build, test and publish a new version](docs/Releasing.md)
+
 ## Credits and licensing
+
+Thanks to **`@adler` and `@photon`** for the [multi-telescope and pier extensions](https://github.com/Adler6907/NINA-Dome3D/commit/034898b1550658a33b848249d41702345113c38b).
 
 Dome3D builds on Drew McDermott’s Point3D plugin and the Green Swamp Server work by Rob Morgan. See [the upstream notes](UPSTREAM-README.md), source headers and [GNU GPL version 3](LICENSE). All telescope and mount meshes in this tree are generated from the source in this repository. No upstream OBJ models or compass images are included.

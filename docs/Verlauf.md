@@ -1,6 +1,6 @@
 # Dome3D
 
-## Unveröffentlicht
+## 1.0.1.0
 
 - Neue Option Huckepack-Teleskop auf dem Haupt- oder dem zweiten Teleskop, mit eigenem Optiktyp, Farbe, Tubusmaßen, Kameradurchmesser, Verschiebung und Kamerastrang.
 - Jedes Teleskop lässt sich auf dem Sattel nach vorn und hinten verschieben (±1000 mm).
@@ -8,6 +8,13 @@
 - Neue Option Zwei Teleskope nebeneinander, zum Beispiel RC und APO auf gemeinsamer Platte. Das zweite Teleskop hat eigenen Optiktyp, Farbe, Tubusmaße und Kameradurchmesser. Die Abstände beider Tubusmitten ab DEC-Achse sind einstellbar, die Seiten lassen sich tauschen. Die Vorschau zeigt den Abstand zwischen den Tuben und meldet Überschneidungen. Standard bleibt ein Teleskop.
 - Neue Option Runde Säule mit kreisförmigem statt achteckigem Querschnitt, für gerade Säule und Knicksäule.
 - Neue Option Knicksäule. Der Knick hat immer 90°. Der obere Arm liegt in der Polachse, die untere Säule ist um die Polhöhe (Standortbreitengrad oder manueller Wert) aus der Senkrechten geneigt. Armlänge und Armbreite sind einstellbar. Die gerade Säule bleibt Standard.
+- Die Unterkante kurzer und breiter Knicksäulen bleibt auf der Bodenebene. Die Berechnung gilt für runde und achteckige Säulen.
+- 33 Regler, sieben Einstellungsbereiche und aktualisierte Hilfe in allen 36 Sprachvarianten.
+- Vielen Dank an `@adler` und `@photon` für die Erweiterungen an Teleskopen und Säulen.
+
+## 1.0.0.0
+
+Erste öffentliche Version mit Offline-Vorschau, Liveansicht, optionaler Kuppel und den Korrekturen zur Säulenhöhe aus 0.0.6.4.
 
 ## 0.0.6.0
 

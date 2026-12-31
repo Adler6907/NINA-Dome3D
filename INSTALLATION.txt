@@ -1,10 +1,32 @@
-﻿Dome3D 1.0.0.0  |  Installer 2
+﻿Dome3D 1.0.1.0 für N.I.N.A. unter Windows
+=========================================
+
+A. Fertiges Plugin aus einem GitHub-Release installieren
+
+1. Lade unter https://github.com/Adler6907/NINA-Dome3D/releases
+   den Anhang Dome3D-1.0.1.0.zip herunter. Die automatisch angebotenen
+   Quellcodearchive enthalten keine fertige Plugin-DLL.
+2. Beende N.I.N.A. vollständig. Sichere einen vorhandenen Dome3D-Ordner
+   außerhalb des Pluginverzeichnisses. Entferne die alte Kopie aus dem
+   Pluginverzeichnis erst, wenn die Sicherung geprüft ist.
+3. Entpacke die Dateien direkt nach
+   %LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D
+   Dort müssen Dome3D.dll, HelixToolkit.Wpf.dll und Resources auf derselben
+   Ebene liegen. Vermeide einen zweiten verschachtelten Dome3D-Ordner.
+4. Starte N.I.N.A. und kontrolliere unter Plugins die Version 1.0.1.0.
+   Zur Rückkehr beende N.I.N.A. und stelle die Sicherung wieder her.
+
+Die Plugin-ID bleibt gleich. Bestehende Dome3D-Profile behalten ihre Werte.
+Mit den neuen Optionen in der Grundeinstellung siehst du ein einzelnes
+Teleskop und die bisherige gerade, achteckige Säule.
+
+B. Lokaler Test aus dem Quellcode mit Installer 3
 
 1. N.I.N.A. vollständig beenden.
-2. Das gesamte ZIP in einen neuen Ordner entpacken. Das bisherige
+2. Das Quellpaket in einen neuen Ordner entpacken. Das bisherige
    Entwicklungsverzeichnis kann unverändert bleiben.
 3. Im Ordner mit Dome3D.sln auf Install-Dome3D.cmd doppelklicken.
-4. Bei „Installed Dome3D 1.0.0.0“ N.I.N.A. starten und unter Plugins
+4. Bei „Installed Dome3D 1.0.1.0“ N.I.N.A. starten und unter Plugins
    die installierte Version prüfen. In der Modellliste „RC“ wählen.
 
 Vorausgesetzt wird ein installiertes .NET SDK mit Unterstützung für das
@@ -31,13 +53,13 @@ sein. Zum Wiederherstellen N.I.N.A. beenden, den Zielordner aus dem
 Plugin-Verzeichnis verschieben und die Sicherung als Dome3D zurückkopieren.
 Das Skript verändert keine N.I.N.A.-Profile.
 
-Offline-Vorschau in 1.0.0.0
+Offline-Vorschau in 1.0.1.0
 
 Öffne Plugins → Dome3D → Einstellungen. Teleskop und Kuppel können
 getrennt bleiben. Die Vorschau verwendet eine simulierte Teleskopstellung.
 
-• Modelldarstellung und Säule sind anfangs geöffnet. Kuppel, Ausrichtung
-  und Anzeige lassen sich einzeln aufklappen. Bei schmaler Fensterbreite
+• Die sieben Bereiche für Modell, zwei Teleskope, Huckepack-Teleskop,
+  Säule, Kuppel, Ausrichtung und Anzeige lassen sich einzeln aufklappen. Bei schmaler Fensterbreite
   steht die Vorschau über der Liste. Scrolle links durch die Einstellungen.
 • Gültige Zahlen und HEX-Farben erscheinen bereits während der Eingabe.
   Die Regler aktualisieren die Vorschau auch während des Ziehens.
@@ -59,7 +81,7 @@ Unter Plugins → Dome3D → Säule und Montierung kannst du die Säulenfarbe
 über Liste, Farbfeld oder HEX-Code auswählen. Standard ist #E8EBEE.
 Die Montageplatte, Schrauben und Öffnungen behalten ihre Farben.
 
-Die 17 Regler stehen neben den bisherigen Zahlenfeldern. Zum genauen
+Die 33 Regler stehen neben den bisherigen Zahlenfeldern. Zum genauen
 Einstellen eine Zahl ohne Tausendertrennzeichen eingeben. Punkt und
 Komma sind als Dezimalzeichen möglich. Eingabe oder Tab übernimmt den
 Wert. Esc stellt vor dem Übernehmen den gespeicherten Wert wieder her.
@@ -67,10 +89,50 @@ Beim Ziehen folgt das Feld dem Regler. Beim Loslassen wird gespeichert.
 Bei Säulenhöhe und Fußbreite entspricht der linke Anschlag der Automatik
 (0). Bei den beiden Tubusmaßen steht 0 für das jeweilige Originalmaß.
 
+Teleskope und Kamerastrang
+
+• Wähle im ersten Bereich das Hauptteleskop. Gib Länge und Durchmesser
+  jeweils ohne Kameraaufbau an. Bei 0 gelten die Maße des gewählten Modells.
+• Die Verschiebung auf dem Sattel reicht von −1000 bis +1000 mm.
+  Positive Werte bewegen den Tubus in Blickrichtung nach vorn.
+• Miss den Kamerastrang vom Tubusende bis zur Rückseite der Kamera,
+  einschließlich Auszug, Filterrad und Adaptern. Einstellbereich 100–2000 mm,
+  Vorgabe 245 mm. Beim Newton sitzt der Anschluss seitlich.
+• Aktiviere „Zwei Teleskope nebeneinander“. Stelle die Abstände von der
+  DEC-Achse zur jeweiligen Tubusmitte ein (0–2000 mm, Vorgabe 150 und
+  270 mm). Von den Kameras aus gesehen ist das Hauptteleskop bei unten
+  liegender Platte links. „Seiten tauschen“ kehrt die Anordnung um.
+  Der seitliche Profilversatz wird nur für die Darstellung ersetzt.
+• Über „Huckepack-Teleskop“ setzt du eine weitere Optik auf das
+  Hauptteleskop. Im Doppelaufbau kannst du „Auf dem zweiten Teleskop“
+  auswählen. Der Versatz bezieht sich auf den tragenden Tubus.
+• Für jede Optik sind Typ, Farbe, Maße, Verschiebung, Kameradurchmesser
+  und Kamerastrang getrennt einstellbar. Der Abstand in der Vorschau ist
+  eine Schätzung anhand der Tuben mit Schellen und Tauschutz. Negative
+  Werte warnen vor Überlappung. Kameras, Auszüge und die Längsverschiebung
+  sind in der Abschätzung nicht berücksichtigt. Prüfe den Freiraum real.
+
+Säule und Montierung
+
+• „Runde Säule“ ändert den Querschnitt. Breiten sind dann Durchmesser.
+• Bei der geraden Säule wird die Höhe vom Boden zur Montageplatte gemessen.
+  Bei einer Knicksäule misst du entlang des geneigten unteren Teils vom
+  Boden bis zum Schnittpunkt der Mittellinien am 90°-Knick.
+• Der obere Arm folgt der Polachse. Miss seine Länge bis zum Flansch
+  (300–3000 mm, Vorgabe 600) und die Breite an der Montierung
+  (160–600 mm, Vorgabe 240). Breite am Fuß 0 übernimmt die Breite am Knick.
+  Den Abstand vom Flansch zum Achsenschnittpunkt entlang der Polachse messen.
+• Bei der geraden Säule beziehen sich die horizontalen Versätze auf die
+  Säulenmitte. Bei der Knicksäule legen sie den Achsenschnittpunkt fest.
+  Der Säulenfuß kann dann auch bei Versatz 0 außerhalb der Mitte stehen.
+• Die Vorschau zeigt bei der Knicksäule die Höhe des Achsenschnittpunkts.
+  In Polnähe wird die Standfläche begrenzt. Dort ist das Modell nur eine
+  Annäherung. Kuppel, Himmelsrose und Raster behalten denselben Boden.
+
 Schnelltest in einem Simulatorprofil
 
-1. Unter Plugins → Dome3D die Version 1.0.0.0 und den Optiktyp RC wählen.
-2. Unter Säule und Montierung die neuen Profilwerte prüfen.
+1. Unter Plugins → Dome3D die Version 1.0.1.0 und den Optiktyp RC wählen.
+2. Zunächst eine gerade, achteckige Säule und ein Teleskop wählen.
    Ein Klick außerhalb eines Feldes übernimmt den Wert beim Fokuswechsel.
    Standard in mm
    Säulenhöhe 1000, Breite oben 300, Breite am Fuß 0 (automatisch etwa 500),
@@ -86,8 +148,8 @@ Schnelltest in einem Simulatorprofil
    Im manuellen Modus beeinflusst oben/unten die Darstellungshöhe nicht.
    Breite am Fuß 0 berechnet die Breite aus oberer Breite und Höhe.
 4. Eine andere Tubuslänge eingeben und prüfen, dass sich nur der Tubus
-   verändert. Der Kameraaufbau behält seine Länge von 245 mm und seinen
-   eigenen Durchmesser. Die frühere Längenberechnung bezog den Auszug ein.
+   verändert. Der Kameraaufbau behält seine eingestellte Länge (Vorgabe 245 mm)
+   und seinen eigenen Durchmesser. Die frühere Längenberechnung bezog den Auszug ein.
    Falls ein Profil dafür einen Korrekturwert enthielt, die tatsächliche
    Tubuslänge ohne Auszug oder 0 für das jeweilige Modell eintragen.
 5. Die sechs Optiktypen prüfen. Die Kamera am Newton sitzt seitlich.
@@ -108,10 +170,21 @@ Schnelltest in einem Simulatorprofil
    prüfen. Im Aufnahmepanel sollen Kamera und Gerätestatus unabhängig
    von den Bedienelementen unter der Vorschau bleiben.
 
-Alle Modelle sind eigenständige geometrische Annäherungen für die Anzeige.
-Die Darstellung ersetzt weder eine Kollisionsprüfung noch eine Sicherheitssteuerung.
+10. Zweiten Tubus hinzufügen, Seiten tauschen und beide Abstände auf 0
+    stellen. Die Vorschau sollte bei überlappenden Tuben warnen. Stelle
+    anschließend wieder passende Abstände ein. Teste beide Träger der
+    Huckepack-Optik und ändere den Kamerastrang nur an der oberen Optik.
+11. Knicksäule, 300 mm Höhe, 600 mm Fußbreite, 300 mm obere Breite,
+    600 mm Arm, Polhöhe 51,18° und Z-Offset 0 einstellen. Kontrolliere
+    von beiden Seiten, ob die Unterkante am Boden steht. Die runde
+    und die achteckige Ausführung prüfen. Danach 1000 mm Höhe testen.
+12. Zur geraden Säule wechseln. Mit N.I.N.A.-Versatz oben/unten −260 mm
+    und anschließend 0 prüfen, dass die Kuppel am Boden bleibt. Bei
+    manueller Säulenhöhe 1200 mm muss die Säule in beiden Fällen gleich
+    hoch bleiben. Nur Höhe 0 nutzt die automatische Berechnung.
+13. Polhöhe automatisch und manuell (0–90°) sowie die fünf Zustände des
+    Verschlusses testen. Öffnen erscheint gelb, Schließen grün und ein
+    Fehler rot blinkend. Die halb geöffnete Stellung ist symbolisch.
 
-
-Neu in 1.0.0.0: Unter Orientierung die automatische Polhöhe deaktivieren, um einen manuellen Wert (0–90 Grad) einzutragen. Der Z-Offset bleibt zusätzlich wirksam. In der Vorschau alle fünf Shutter-Zustände prüfen.
-
-1.0.0.0: Manuelle Säulenhöhe hat Vorrang. Nur Höhe 0 nutzt die NINA-Achshöhe automatisch. Kuppel, Raster und Kompass bleiben auf Z=0.
+Alle Modelle sind geometrische Annäherungen für die Anzeige.
+Dome3D führt keine Kollisionsprüfung durch und steuert keine Geräte.

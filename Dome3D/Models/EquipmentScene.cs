@@ -82,22 +82,43 @@ namespace NINA.Dome3D.Classes {
             return result;
         }
 
-        // A non-uniform radial remap preserves the eight flat sides and the
-        // access recesses when the upper and lower widths are changed separately.
-        // For a bent pier, the slopes cut the ends along the floor and the mitre.
-        private static MeshGeometry3D Taper(MeshGeometry3D source, double h, double top, double bottom, double floorSlope=0, double mitre=0) {
+        // A nominal section at t has width 500 - 200*t. Map its two ends
+        // independently in world space. A capped footprint must never tilt
+        // the base: the whole bottom ring lies on the floor, even near 90°.
+        private static MeshGeometry3D Column(MeshGeometry3D source, double h, double top,
+                double bottom, double angle, double footprint, double centreY, double floor,
+                bool bent, bool smooth) {
             var result = new MeshGeometry3D();
-            Point3D Map(Point3D p) {
-                double t=p.Z/928.0;
-                double ratio=((1-t)*bottom+t*top)/(500-200*t);
-                double across=p.Y/(500-200*t);
-                return new Point3D(p.X*ratio,p.Y*ratio,
-                    (1-t)*across*bottom*floorSlope+t*(h+across*top*mitre));
+            double sin=Math.Sin(angle), cos=Math.Cos(angle);
+            Point3D MapPoint(Point3D p) {
+                double t=p.Z/928.0, nominal=500-200*t;
+                double lateral=p.Y/nominal, y0=lateral*bottom*footprint, y1=lateral*top;
+                double x=p.X/nominal*((1-t)*bottom+t*top);
+                double z1=bent ? h+y1 : h;
+                double bendY=y1*cos-z1*sin;
+                double bendZ=Math.Max(0,y1*sin+z1*cos);
+                return new Point3D(x,centreY+(1-t)*y0+t*bendY,floor+t*bendZ);
+            }
+            // Round columns retain smooth shading on the curved surface.
+            // Recompute the sloped wall normals from the transformed sections.
+            Vector3D? Normal(int i) {
+                if (!smooth) return null;
+                var n=source.Normals[i];
+                if (Math.Abs(n.X)+Math.Abs(n.Y)<1e-10) return null;
+                var p=source.Positions[i];
+                double t=p.Z/928.0, nominal=500-200*t;
+                double x=p.X/nominal, y=p.Y/nominal;
+                var along=MapPoint(new Point3D(300*x,300*y,928))-MapPoint(new Point3D(500*x,500*y,0));
+                var tangent=MapPoint(new Point3D(p.X-p.Y*.001,p.Y+p.X*.001,p.Z))-MapPoint(p);
+                var normal=Vector3D.CrossProduct(tangent,along);
+                if (normal.LengthSquared<1e-18) return null;
+                normal.Normalize();
+                return normal;
             }
             for (int i=0;i<source.TriangleIndices.Count;i+=3) {
-                Facet(result,Map(source.Positions[source.TriangleIndices[i]]),
-                    Map(source.Positions[source.TriangleIndices[i+1]]),
-                    Map(source.Positions[source.TriangleIndices[i+2]]));
+                int a=source.TriangleIndices[i], b=source.TriangleIndices[i+1], c=source.TriangleIndices[i+2];
+                Facet(result,MapPoint(source.Positions[a]),MapPoint(source.Positions[b]),
+                    MapPoint(source.Positions[c]),Normal(a),Normal(b),Normal(c));
             }
             result.Freeze();
             return result;
@@ -105,9 +126,13 @@ namespace NINA.Dome3D.Classes {
 
         // WPF bounds a rotated part by its rotated box. Move the vertices instead
         // so floor contact and automatic framing use the true extent.
-        private static MeshGeometry3D Bake(MeshGeometry3D source, Transform3D move) {
+        private static MeshGeometry3D Bake(MeshGeometry3D source, Transform3D move, double floor=double.NegativeInfinity) {
             var result=new MeshGeometry3D();
-            foreach (var p in source.Positions) result.Positions.Add(move.Transform(p));
+            foreach (var p in source.Positions) {
+                var point=move.Transform(p);
+                if (point.Z<floor) point.Z=floor;
+                result.Positions.Add(point);
+            }
             foreach (var n in source.Normals) result.Normals.Add(move.Transform(n));
             foreach (int i in source.TriangleIndices) result.TriangleIndices.Add(i);
             result.Freeze();
@@ -393,15 +418,12 @@ namespace NINA.Dome3D.Classes {
             }
             double bottom=BaseWidth(s);
             double floor=-PivotHeight(s.Height,s.Rise,s.Arm,s.Tilt);
-            // Cut the leaning column level with the floor. Near the pole it would
-            // lie flat, so limit the cut to the available column length.
-            double cut=bent ? Math.Clamp(-Math.Sin(angle)/Math.Max(.05,Math.Cos(angle)),0,1.8*s.Height/bottom) : 0;
-            var lower=Map(bottom/500,bottom/500*Math.Sqrt(1+cut*cut),1,0,pierY,floor);
+            // Project the footprint along the ground. Cap only its depth
+            // when the polar axis is steep, never the floor contact angle.
+            double footprint=bent ? Math.Min(1/Math.Max(.05,Math.Abs(Math.Cos(angle))),
+                Math.Sqrt(1+Math.Pow(1.8*s.Height/bottom,2))) : 1;
+            var lower=Map(bottom/500,bottom/500*footprint,1,0,pierY,floor);
             var upper=Map(s.Top/300,s.Top/300,1,0,pierY,-s.Rise-1000);
-            Transform3D body=bent
-                ? new MatrixTransform3D(new Matrix3D(1,0,0,0, 0,Math.Cos(angle),Math.Sin(angle),0,
-                    0,-Math.Sin(angle),Math.Cos(angle),0, 0,pierY,floor,1))
-                : new TranslateTransform3D(0,pierY,floor);
             // At a right angle both sections end on a 45 degree plane.
             double mitre=bent ? 1 : 0;
             double column=bent ? s.Height : s.Height-72;
@@ -410,9 +432,10 @@ namespace NINA.Dome3D.Classes {
                     case "Body":
                         // The access recesses belong to the octagonal body.
                         if (s.Round && part.Finish!="White") break;
-                        var shaft=s.Round ? Upright(0,bottom,column,s.Top,mitre,cut) : Taper(part.Geometry,column,s.Top,bottom,cut,mitre);
-                        if (bent) Put(stand,part,Transform3D.Identity,Bake(shaft,body));
-                        else Put(stand,part,body,shaft);
+                        var profile=s.Round ? Upright(0,500,928,300) : part.Geometry;
+                        var shaft=Column(profile,column,s.Top,bottom,bent ? angle : 0,
+                            footprint,pierY,floor,bent,s.Round);
+                        Put(stand,part,Transform3D.Identity,shaft);
                         break;
                     case "Foot": Put(stand,part,lower,s.Round ? Upright(0,508,9,508) : null); break;
                     case "Cap":
@@ -425,7 +448,7 @@ namespace NINA.Dome3D.Classes {
             if (bent) {
                 // Built along the untilted polar axis, then tilted with the housing.
                 void Add(MeshGeometry3D mesh,Material material) =>
-                    stand.Children.Add(new GeometryModel3D(Bake(mesh,tilt),material));
+                    stand.Children.Add(new GeometryModel3D(Bake(mesh,tilt,floor),material));
                 double width=s.ArmWidth>0 ? s.ArmWidth : s.Top;
                 Add(Loft(s.Round ? RoundSides : 8,s.Rise,width,s.Rise+s.Arm,s.Top,mitre),pierFinish);
                 Add(Loft(48,s.Rise-18,width+16,s.Rise,width+16),Finish("Metal"));

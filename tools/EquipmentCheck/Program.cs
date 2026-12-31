@@ -68,7 +68,36 @@ internal static class Program {
                 ++count;
             }
         }
-        // RC 565 mm and APO 225 mm on a common plate: both rest on the same
+        // An angle cap used to leave one edge buried by 64.48 mm and the
+        // other floating. Check both edges of the actual shaft, not the base plate.
+        foreach (bool round in new[]{false,true}) {
+            foreach (var (h,w,lat) in new[]{(300d,600d,51.18),(500d,1000d,51.18),
+                    (1000d,300d,85d),(1000d,300d,51.18),(1000d,300d,0d)}) {
+                var bent=new RigSettings(h,300,w,330,110,0,0,0,0,-lat,Colors.Red,Colors.Teal,
+                    Path.Combine(dir,"RitcheyChretien.obj"),Arm:600,ArmWidth:240,Round:round);
+                var stand=scene.Build(bent).Stand;
+                double floor=-EquipmentScene.PivotHeight(h,330,600,-lat);
+                if (Math.Abs(stand.Bounds.Z-floor)>1e-5) throw new Exception($"Bent pier below floor at {lat}");
+                // The first pier-coloured model is the shaft. Its contact
+                // ring must cover both halves of the footing.
+                double centre=930*Math.Cos(lat*Math.PI/180)-h*Math.Sin(lat*Math.PI/180);
+                bool front=false, back=false;
+                foreach (GeometryModel3D model in stand.Children) {
+                    if (model.Material is not MaterialGroup g || g.Children[0] is not DiffuseMaterial d ||
+                        d.Brush is not SolidColorBrush paint || paint.Color!=Colors.Teal) continue;
+                    foreach (var p in ((MeshGeometry3D)model.Geometry).Positions) {
+                        var v=model.Transform.Transform(p);
+                        if (!double.IsFinite(v.Z) || v.Z<floor-1e-5) throw new Exception("Invalid shaft");
+                        if (Math.Abs(v.Z-floor)>1e-5) continue;
+                        front |= v.Y<centre-w*.49;
+                        back |= v.Y>centre+w*.49;
+                    }
+                    break;
+                }
+                if (!front || !back) throw new Exception($"Missing floor contact at {lat}, round={round}");
+            }
+        }
+        // RC 565 mm and SCT 225 mm on a common plate: both rest on the same
         // plane. The axes are 415 mm apart sideways and 229 mm in height.
         var pair=new RigSettings(1000,300,0,330,110,1100,565,700,0,-47,Colors.Red,Colors.Teal,
             Path.Combine(dir,"RitcheyChretien.obj"),
