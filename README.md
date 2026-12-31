@@ -171,14 +171,14 @@ Dome3D builds on Drew McDermott’s Point3D plugin and the Green Swamp Server wo
 
 ### Roof telescope view
 
-![Roof telescope view](docs/showcase/roof-telescope-view.png)
+![Roof telescope view](https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/docs/showcase/roof-telescope-view.png)
 
 ### Roof cutaway
 
-![Roof cutaway](docs/showcase/roof-cutaway.png)
+![Roof cutaway](https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/docs/showcase/roof-cutaway.png)
 
 ### Partly blocked telescope view
 
-![Partly blocked telescope view](docs/showcase/telescope-view-partly-blocked.png)
+![Partly blocked telescope view](https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/docs/showcase/telescope-view-partly-blocked.png)
 
 <!-- end-photon-screenshots -->
