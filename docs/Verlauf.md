@@ -1,5 +1,10 @@
 # Dome3D
 
+## 1.2.0.1
+
+- Fehler #6: Kompassgrafiken der Nord- und Südhalbkugel werden in Vorschau und Aufnahmepanel vollständig in den Speicher geladen. Der Dateistream wird unmittelbar geschlossen, damit die PNG-Dateien beim Plugin-Update ersetzt werden können.
+- Keine Änderungen an Profilen oder 3D-Geometrien.
+
 ## 1.2.0.0
 
 Alle Änderungen seit 1.1.0.0 einschließlich der beiden lokalen Zwischenstände 1.1.0.1 und 1.1.0.2.
