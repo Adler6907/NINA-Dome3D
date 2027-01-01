@@ -9,6 +9,30 @@ Veröffentlichte Versionen stehen unter
 https://github.com/Adler6907/NINA-Dome3D/releases
 Die Plugin-ID bleibt gleich. Bestehende Dome3D-Profile behalten ihre Werte.
 
+A.1 Einmaliger Wechsel von Version 1.2.0.0 auf 1.2.0.2
+
+WICHTIG: Das direkte Update im N.I.N.A.-Pluginmanager ist im Praxistest
+fehlgeschlagen, weil die laufende Altversion CompassN.png oder CompassS.png
+geöffnet halten kann. Die Korrektur in 1.2.0.2 wirkt erst nach Installation.
+
+1. Laufende Aufnahmen und Sequenzen beenden, N.I.N.A.-Profile sichern.
+2. Im Pluginmanager Dome3D 1.2.0.0 deinstallieren.
+3. N.I.N.A. vollständig beenden und neu starten.
+4. Dome3D 1.2.0.2 im Pluginmanager installieren.
+5. N.I.N.A. erneut neu starten, Version, Einstellungen, 3D-Vorschau und
+   Aufnahmepanel kontrollieren.
+
+Falls schon die Deinstallation wegen der Dateisperre scheitert:
+N.I.N.A. vollständig beenden und nur den alten Ordner
+%LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D
+an einen Sicherungsort außerhalb des Pluginverzeichnisses verschieben.
+N.I.N.A.-Profile und andere Plugins nicht löschen. N.I.N.A. starten und
+Version 1.2.0.2 installieren.
+
+Die Neuinstallation von 1.2.0.2 funktioniert auch ohne Point3D.
+Der einmalige Umweg betrifft die Altversion 1.2.0.0. Ein In-place-Update
+vom korrigierten Teststand 1.2.0.1 auf 1.2.0.2 war erfolgreich.
+
 B. Lokaler Test aus dem Quellcode mit Installer 4
 
 1. Wähle einen Zeitpunkt ohne laufende Aufnahme oder Sequenz. Speichere

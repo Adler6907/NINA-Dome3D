@@ -4,6 +4,7 @@
 
 - Eigenständige Auflösung der HelixToolkit-Bibliothek ohne Point3D; Kompass-Dateisperren bleiben behoben.
 
+**Einmaliger Hinweis für 1.2.0.0:** Das direkte Update auf 1.2.0.2 über den Pluginmanager scheitert im Praxistest an der bekannten Sperre der Kompass-PNGs durch die noch laufende Altversion. 1.2.0.0 deinstallieren, N.I.N.A. neu starten, 1.2.0.2 installieren und erneut neu starten. Falls bereits die Deinstallation scheitert, N.I.N.A. vollständig beenden und nur den alten Dome3D-Pluginordner außerhalb des Pluginverzeichnisses sichern. Profile nicht löschen. Die Neuinstallation funktioniert. Details: [Installationsanleitung](../INSTALLATION.txt).
 
 ## 1.2.0.1
 

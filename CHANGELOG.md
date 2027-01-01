@@ -1,10 +1,10 @@
-## 1.2.0.1
-
 ## 1.2.0.2
 
 - Fix standalone HelixToolkit assembly resolution for WPF views without Point3D.
 - Retain compass PNG file-lock fix.
+- Known migration limitation: direct updates from 1.2.0.0 fail in practical testing because the old version can hold compass PNGs open. Uninstall 1.2.0.0, restart N.I.N.A., install 1.2.0.2, and restart again. Fresh installation works. See the [one-time migration instructions](README.md#one-time-migration-from-1200).
 
+## 1.2.0.1
 
 - Fix #6: load compass PNGs into memory and release file handles for in-place plugin updates.
 

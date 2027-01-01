@@ -2,11 +2,13 @@
 
 **1.2.0.2:** Fix standalone HelixToolkit resolution without Point3D; retain compass file-lock fix.
 
+**Important: one-time migration from 1.2.0.0.** The direct Plugin Manager update to 1.2.0.2 can fail because the running 1.2.0.0 version holds `CompassN.png` or `CompassS.png` open. Uninstall 1.2.0.0, restart N.I.N.A., install 1.2.0.2, then restart again. See [the installation instructions](#one-time-migration-from-1200) below. New installations do not require this workaround.
+
 Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is designed to fully replace the Point3D imaging panel. **No dome is required.** A connected dome adds its azimuth and shutter state.
 
-**New in 1.2.0.2** · Place a guide scope anywhere around its host tube and set the imaging train angle of each Newtonian independently. Return to the same sections and scroll position when switching between Imaging and plugin settings. Hover over a label or control for a localized explanation, measurement advice and valid values. All 36 supported languages and regional variants are covered.
+**Introduced in 1.2.0.0** · Place a guide scope anywhere around its host tube and set the imaging train angle of each Newtonian independently. Return to the same sections and scroll position when switching between Imaging and plugin settings. Hover over a label or control for a localized explanation, measurement advice and valid values. All 36 supported languages and regional variants are covered.
 
-Double-click the model in the offline preview or Imaging to switch to the telescope view. Double-click again to return to 3D. You can hide the switch in both windows. The front transparency slider now sits below the settings preview. This version also adds an adjustable slit bottom and a longer primary mirror housing on the truss RC. [Complete changes](CHANGELOG.md) · [Versionsverlauf auf Deutsch](docs/Verlauf.md)
+Double-click the model in the offline preview or Imaging to switch to the telescope view. Double-click again to return to 3D. You can hide the switch in both windows. The front transparency slider now sits below the settings preview. Version 1.2.0.0 also added an adjustable slit bottom and a longer primary mirror housing on the truss RC. [Complete changes](CHANGELOG.md) · [Versionsverlauf auf Deutsch](docs/Verlauf.md)
 
 [Releases](https://github.com/Adler6907/NINA-Dome3D/releases) · [Installation](#installation) · [Showcase](#showcase) · [Release notes](CHANGELOG.md) · [Anleitung auf Deutsch](INSTALLATION.txt)
 
@@ -68,6 +70,20 @@ This is a visual aid. Never infer mechanical clearance or safe operation from th
 For a published version, choose the compiled ZIP from its release assets. For source packages, see [Local build and test installation](#local-build-and-test-installation). The two automatically generated source archives are for developers. Close N.I.N.A., back up any existing Dome3D folder outside the plugin directory and extract the contents of the release ZIP into `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D`. The folder should contain `Dome3D.dll`, `HelixToolkit.Wpf.dll` and `Resources` directly. Restart N.I.N.A. and check the version under Plugins.
 
 The stable plugin ID keeps existing Dome3D profiles. Side-by-side, piggyback, round and bent pier and roll-off roof options are initially off. The developer build procedure is [below](#local-build-and-test-installation).
+
+### One-time migration from 1.2.0.0
+
+A direct in-place update from 1.2.0.0 to 1.2.0.2 failed in practical testing: the running old version can still hold compass PNG files open. The fix in 1.2.0.2 cannot release handles held by 1.2.0.0 before replacement.
+
+1. End any imaging session and back up your N.I.N.A. profiles.
+2. In the N.I.N.A. Plugin Manager, uninstall **Dome3D 1.2.0.0**.
+3. Completely close and restart N.I.N.A.
+4. Install **Dome3D 1.2.0.2** in the Plugin Manager and restart N.I.N.A. again.
+5. Check the version, settings, 3D preview and Imaging panel.
+
+If the uninstall itself fails because a file is locked, completely exit N.I.N.A. and move only the old `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D` folder to a backup location outside the Plugins directory. Do not remove N.I.N.A. profiles or other plugins. Restart N.I.N.A. and install 1.2.0.2.
+
+A fresh installation of 1.2.0.2 works without Point3D. The standalone fix was tested on a notebook and a MeLE mini PC; settings, preview and Imaging worked, both compass files could be renamed and restored while N.I.N.A. was running, and coexistence with Point3D was confirmed. An in-place Plugin Manager update from the corrected 1.2.0.1 test build to 1.2.0.2 passed; the direct update from 1.2.0.0 did not. The plugin identifier is unchanged. The one-time migration is necessary for the affected old version, not for fresh installations. [German instructions](INSTALLATION.txt).
 
 ## Offline preview
 
