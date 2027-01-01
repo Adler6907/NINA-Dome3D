@@ -316,7 +316,7 @@ namespace NINA.Dome3D.TelescopeModel {
                 // hemisphere cache alongside the WPF material on the UI thread.
                 if (southern.HasValue && _isSouthernHem != southern) {
                     try {
-                        Compass = MaterialHelper.CreateImageMaterial(Model3D.GetCompassFile(southern.Value), 100);
+                        Compass = global::NINA.Dome3D.Classes.CompassMaterialLoader.Load(southern.Value);
                         _isSouthernHem = southern;
                         RaisePropertyChanged(nameof(Compass));
                         RaisePropertyChanged(nameof(DomeGroundCompass));

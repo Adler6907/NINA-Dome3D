@@ -275,8 +275,13 @@ def main():
             value=v.split('", "')[pos]
             assert value.strip() and (lang=='en' or key=='PreviewOffline' or value!=english),(key,lang)
     vm=(root/'TelescopeModel/DomeModelVM.cs').read_text(encoding='utf-8-sig')
-    assert vm.count('MaterialHelper.CreateImageMaterial(')==1
-    assert vm.index('private void LoadModel(')<vm.index('dispatcher.BeginInvoke(')<vm.index('MaterialHelper.CreateImageMaterial(')
+    assert vm.count('CompassMaterialLoader.Load(')==1
+    assert vm.index('private void LoadModel(')<vm.index('dispatcher.BeginInvoke(')<vm.index('CompassMaterialLoader.Load(')
+    assert preview.count('CompassMaterialLoader.Load(')==1
+    assert 'MaterialHelper.CreateImageMaterial(' not in vm+preview
+    loader=(root/'Models/CompassMaterialLoader.cs').read_text(encoding='utf-8-sig')
+    for token in ('using (var stream = File.OpenRead(', 'BitmapCacheOption.OnLoad', 'bitmap.StreamSource = stream', 'bitmap.EndInit()', 'bitmap.Freeze()'):
+        assert token in loader,token
     handlers=(root/'Options.xaml.cs').read_text(encoding='utf-8-sig')
     assert 'Hyperlink_RequestNavigate' not in view+handlers and 'Process.Start' not in handlers
     installer=(root.parent/'Install-Dome3D.ps1').read_text(encoding='utf-8-sig')

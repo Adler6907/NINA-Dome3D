@@ -247,7 +247,7 @@ namespace NINA.Dome3D.Controls {
             double x=-52+Number(nameof(p.XOffset),p.XOffset,double.MinValue,double.MaxValue)%360;
             double y=45+Number(nameof(p.YOffset),p.YOffset,double.MinValue,double.MaxValue)%360;
             if (p.DomeShowGroundCompass && (compass==null || southern!=south)) {
-                compass=HelixToolkit.Wpf.MaterialHelper.CreateImageMaterial(ModelFiles.GetCompassFile(south),100);
+                compass=CompassMaterialLoader.Load(south);
                 southern=south;
             }
 
