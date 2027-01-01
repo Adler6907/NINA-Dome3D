@@ -1,5 +1,10 @@
 # Dome3D
 
+## 1.2.0.2
+
+- Eigenständige Auflösung der HelixToolkit-Bibliothek ohne Point3D; Kompass-Dateisperren bleiben behoben.
+
+
 ## 1.2.0.1
 
 - Fehler #6: Kompassgrafiken der Nord- und Südhalbkugel werden in Vorschau und Aufnahmepanel vollständig in den Speicher geladen. Der Dateistream wird unmittelbar geschlossen, damit die PNG-Dateien beim Plugin-Update ersetzt werden können.
