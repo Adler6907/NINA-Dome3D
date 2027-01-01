@@ -31,6 +31,7 @@ namespace NINA.Dome3D {
             
 
             
+            HelixAssemblyResolver.Register();
             _pluginOptions = new PluginOptionsAccessor(profileService, PluginGuid);
 
             _profileService = profileService;
@@ -50,6 +51,7 @@ namespace NINA.Dome3D {
         }
 
         public override Task Teardown() {
+            HelixAssemblyResolver.Unregister();
             _profileService.LocaleChanged -= DomeLocaleChanged;
             _profileService.ProfileChanged -= ProfileService_ProfileChanged;
             return base.Teardown();

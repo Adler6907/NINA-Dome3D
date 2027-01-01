@@ -1,5 +1,11 @@
 ## 1.2.0.1
 
+## 1.2.0.2
+
+- Fix standalone HelixToolkit assembly resolution for WPF views without Point3D.
+- Retain compass PNG file-lock fix.
+
+
 - Fix #6: load compass PNGs into memory and release file handles for in-place plugin updates.
 
 # Dome3D 1.2.0.0

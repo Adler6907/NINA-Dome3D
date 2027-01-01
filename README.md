@@ -1,8 +1,10 @@
 # Dome3D
 
+**1.2.0.2:** Fix standalone HelixToolkit resolution without Point3D; retain compass file-lock fix.
+
 Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is designed to fully replace the Point3D imaging panel. **No dome is required.** A connected dome adds its azimuth and shutter state.
 
-**New in 1.2.0.1** · Place a guide scope anywhere around its host tube and set the imaging train angle of each Newtonian independently. Return to the same sections and scroll position when switching between Imaging and plugin settings. Hover over a label or control for a localized explanation, measurement advice and valid values. All 36 supported languages and regional variants are covered.
+**New in 1.2.0.2** · Place a guide scope anywhere around its host tube and set the imaging train angle of each Newtonian independently. Return to the same sections and scroll position when switching between Imaging and plugin settings. Hover over a label or control for a localized explanation, measurement advice and valid values. All 36 supported languages and regional variants are covered.
 
 Double-click the model in the offline preview or Imaging to switch to the telescope view. Double-click again to return to 3D. You can hide the switch in both windows. The front transparency slider now sits below the settings preview. This version also adds an adjustable slit bottom and a longer primary mirror housing on the truss RC. [Complete changes](CHANGELOG.md) · [Versionsverlauf auf Deutsch](docs/Verlauf.md)
 
@@ -47,7 +49,7 @@ Double-click the model in the offline preview or Imaging to switch to the telesc
 
 Opening is amber, closing is green. Flashing red signals an error or unknown state. The half-open position is symbolic. Always check actual clearance and device status.
 
-**1.2.0.1 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
+**1.2.0.2 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
 
 Open the Dome3D panel in Imaging. Drag to orbit and use the mouse wheel to zoom. The telescope follows mount telemetry. Connecting a dome adds the enclosure, azimuth and shutter state. The half-open shutter indicates movement or an unknown state rather than a measured travel distance.
 
