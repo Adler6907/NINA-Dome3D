@@ -72,7 +72,8 @@ namespace NINA.Dome3D.TelescopeModel {
                     PreviewValue(DomePreviewOptions.DomeOta2Offset,270,0,2000),
                     _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeSideSwap,false),
                     PreviewValue(DomePreviewOptions.DomeOta2Shift,0,-1000,1000),
-                    PreviewValue(DomePreviewOptions.DomeOta2Train,245,100,2000));
+                    PreviewValue(DomePreviewOptions.DomeOta2Train,245,100,2000),
+                    PreviewValue(DomePreviewOptions.DomeOta2TrainAngle,0,0,360));
             PiggyTube? piggy=null;
             if (_pluginOptions.GetValueBoolean(DomePreviewOptions.DomePiggyback,false))
                 piggy=new PiggyTube(
@@ -83,7 +84,9 @@ namespace NINA.Dome3D.TelescopeModel {
                     PreviewValue(DomePreviewOptions.DomePiggyCamera,110,40,220),
                     PreviewValue(DomePreviewOptions.DomePiggyShift,0,-1000,1000),
                     PreviewValue(DomePreviewOptions.DomePiggyTrain,245,100,2000),
-                    _pluginOptions.GetValueBoolean(DomePreviewOptions.DomePiggyOnSecond,false));
+                    _pluginOptions.GetValueBoolean(DomePreviewOptions.DomePiggyOnSecond,false),
+                    PreviewValue(DomePreviewOptions.DomePiggyAngle,0,0,360),
+                    PreviewValue(DomePreviewOptions.DomePiggyTrainAngle,0,0,360));
             var settings=new RigSettings(height,top,foot>=240 ? foot : 0,rise,
                 PreviewValue(DomePreviewOptions.DomeCameraDiameter,110,40,220),
                 PreviewValue(DomePreviewOptions.DomeOtaLength,0,0,10000),
@@ -91,7 +94,8 @@ namespace NINA.Dome3D.TelescopeModel {
                 axis,lateral,tilt,paint,pierPaint,ModelFiles.GetModelFile(style),arm,armWidth,
                 _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeRoundPier,false),side,
                 PreviewValue(DomePreviewOptions.DomeOtaShift,0,-1000,1000),
-                PreviewValue(DomePreviewOptions.DomeTrainLength,245,100,2000),piggy);
+                PreviewValue(DomePreviewOptions.DomeTrainLength,245,100,2000),piggy,
+                PreviewValue(DomePreviewOptions.DomeTrainAngle,0,0,360));
             // Dome, compass and grid share the fixed floor at Z=0.
             double ground=0;
             if (MountTranslation!=pivot) {

@@ -2,13 +2,26 @@
 
 Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is designed to fully replace the Point3D imaging panel. **No dome is required.** A connected dome adds its azimuth and shutter state.
 
-**New in 1.1.0.0** · Show a building with a roll-off roof instead of the dome, with a gable, tilted or flat roof and an adjustable maximum opening. Open the dome or roof from front to back like a section drawing in the Imaging panel to see the telescope better. An optional telescope view shows how much of each mirror or lens the dome or roof covers. The dome opening can now also end before the zenith.
+**New in 1.2.0.0** · Place a guide scope anywhere around its host tube and set the imaging train angle of each Newtonian independently. Return to the same sections and scroll position when switching between Imaging and plugin settings. Hover over a label or control for a localized explanation, measurement advice and valid values. All 36 supported languages and regional variants are covered.
+
+Double-click the model in the offline preview or Imaging to switch to the telescope view. Double-click again to return to 3D. You can hide the switch in both windows. The front transparency slider now sits below the settings preview. This version also adds an adjustable slit bottom and a longer primary mirror housing on the truss RC. [Complete changes](CHANGELOG.md) · [Versionsverlauf auf Deutsch](docs/Verlauf.md)
 
 [Releases](https://github.com/Adler6907/NINA-Dome3D/releases) · [Installation](#installation) · [Showcase](#showcase) · [Release notes](CHANGELOG.md) · [Anleitung auf Deutsch](INSTALLATION.txt)
 
 [Point3D](https://github.com/FlyingKiwis/Nina.Point3D) and Dome3D have separate plugin IDs and settings. Based on Point3D by Drew McDermott and Green Swamp Server by Rob Morgan. Developed with AI assistance.
 
 ## Showcase
+
+### Plugin settings · 1.2.0.0
+
+![Dome3D settings with a piggyback mounting angle, side-by-side telescopes, aperture views and display options](docs/showcase/showcase1.png)
+
+### Imaging panels · 1.2.0.0
+
+![Four Dome3D imaging panel views showing roll-off roofs and domes with different telescopes and piers](docs/showcase/showcase2.png)
+
+<details>
+<summary>Earlier versions</summary>
 
 ### Side-by-side telescopes on a bent pier · 1.0.1.0
 
@@ -30,23 +43,27 @@ Dome3D shows your telescope and mount moving in real time in N.I.N.A. It is desi
 
 ![Equipment configuration and offline preview for a single telescope](docs/showcase/Settings.png)
 
+</details>
+
 Opening is amber, closing is green. Flashing red signals an error or unknown state. The half-open position is symbolic. Always check actual clearance and device status.
 
-**1.1.0.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
+**1.2.0.0 · Windows · N.I.N.A. · Andreas Schminder @adler_69**
 
 Open the Dome3D panel in Imaging. Drag to orbit and use the mouse wheel to zoom. The telescope follows mount telemetry. Connecting a dome adds the enclosure, azimuth and shutter state. The half-open shutter indicates movement or an unknown state rather than a measured travel distance.
 
-While a dome or roof is shown, the **Front transparency** slider below the view opens it like a section drawing. A plane facing you moves through the building from the front to the back. Everything before it disappears with a soft edge, including the walls, the shutter, the frame, the wall marks and the track. At 0 % the building is complete, at about 50 % the telescope is usually in full view with the far side behind it, and at 100 % the building is gone. The cut follows your point of view when you orbit. Red warnings are never cut away. The value is saved in the N.I.N.A. profile.
+Under **Plugins → Dome3D → Settings**, the **Front transparency** slider below the preview opens the dome or roof like a section drawing in both windows. A plane facing you moves through the building from the front to the back. Everything before it disappears with a soft edge, including the walls, the shutter, the frame, the wall marks and the track. At 0 % the building is complete, at about 50 % the telescope is usually in full view with the far side behind it, and at 100 % the building is gone. The cut follows your point of view when you orbit. Red warnings are never cut away. The value is saved in the N.I.N.A. profile.
 
-Switch on **Telescope view** next to it to show one circle for each telescope. The circle is the mirror or lens, seen from behind the telescope with the zenith up. Blue is free sky. The part covered by the dome or roof, the shutter or the wall is coloured. **Centre** is the share of the aperture that a star at the image centre reaches, **Corner** the share at the worst edge of the field. The soft border between the colours is blocked for only part of the image.
+Double-click the model to see **Telescope view**. Double-click again to return to your original 3D camera angle. This works independently in the offline preview and in Imaging. Turn off **Show the telescope view switch** in the display section to hide the switch in both windows. Double-clicking still works.
 
-The main telescope takes its aperture from the focal length and f-ratio in N.I.N.A., and its field of view from the camera. Enter **Aperture** and **Field of view (diagonal)** under Plugins → Dome3D to override them, and for the second and piggyback telescopes. At 0 those use the tube diameter, marked ≈, and the image centre only. The result is only as accurate as the entered dome, mount and telescope dimensions. Central obstructions and other telescopes are not included. While the shutter moves or its state is unknown, the values are symbolic. The view needs a connected mount.
+Each telescope has its own circle. The circle is the mirror or lens, seen from behind the telescope with the zenith up. Blue is free sky. The part covered by the dome or roof, the shutter or the wall is coloured. **Centre** is the share of the aperture that a star at the image centre reaches, **Corner** the share at the worst edge of the field. The soft border between the colours is blocked for only part of the image.
+
+The main telescope takes its aperture from the focal length and f-ratio in N.I.N.A., and its field of view from the camera. Enter **Aperture** and **Field of view (diagonal)** under Plugins → Dome3D to override them, and for the second and piggyback telescopes. At 0 those use the tube diameter, marked ≈, and the image centre only. The result is only as accurate as the entered dome, mount and telescope dimensions. Central obstructions and other telescopes are not included. While the shutter moves or its state is unknown, the values are symbolic. Imaging requires valid mount coordinates, enclosure data and valid geometry. The offline preview uses a simulated pose and the camera dimensions in the profile.
 
 This is a visual aid. Never infer mechanical clearance or safe operation from the scene. The plugin sends no equipment commands.
 
 ## Installation
 
-Download **Dome3D-1.1.0.0.zip** from the release assets. The two automatically generated source archives are for developers. Close N.I.N.A., back up any existing Dome3D folder outside the plugin directory and extract the contents of the release ZIP into `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D`. The folder should contain `Dome3D.dll`, `HelixToolkit.Wpf.dll` and `Resources` directly. Restart N.I.N.A. and check the version under Plugins.
+For a published version, choose the compiled ZIP from its release assets. For source packages, see [Local build and test installation](#local-build-and-test-installation). The two automatically generated source archives are for developers. Close N.I.N.A., back up any existing Dome3D folder outside the plugin directory and extract the contents of the release ZIP into `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D`. The folder should contain `Dome3D.dll`, `HelixToolkit.Wpf.dll` and `Resources` directly. Restart N.I.N.A. and check the version under Plugins.
 
 The stable plugin ID keeps existing Dome3D profiles. Side-by-side, piggyback, round and bent pier and roll-off roof options are initially off. The developer build procedure is [below](#local-build-and-test-installation).
 
@@ -54,9 +71,17 @@ The stable plugin ID keeps existing Dome3D profiles. Side-by-side, piggyback, ro
 
 Open **Plugins → Dome3D → Settings** without connecting any device. Expand the model, side-by-side, piggyback, pier, dome, roll-off roof, orientation or display section. The 3D view uses the same scene builders and viewport as Imaging. The left column scrolls independently. In a narrow settings area the preview moves above the controls.
 
+The eight sections and both scroll offsets are remembered for each loaded profile during the current N.I.N.A. session. Hover over a setting, its caption, or the corresponding slider or number field for help. The tooltips also work on disabled controls. They follow the N.I.N.A. language. The colour picker explains its HSV, RGB and HEX fields.
+
 The preview updates as you drag a slider or type a valid value. Release the slider or confirm the entry to save it to the active profile. The camera, dome visibility, simulated azimuth and shutter selector in the preview are temporary. Orbit and zoom as in Imaging. **Reset view** restores automatic framing. The preview always shows a simulated telescope pose. It never follows live pointing or sends hardware commands.
 
 The active profile supplies site latitude, dome radius, offsets and mount geometry. A missing or invalid radius falls back to 1400 mm with a default indicator. **Opening beyond zenith** accepts −85 to 85°. Use a negative value if the shutter stops before the zenith: −20 means the opening ends 20° short of it. An invalid slit width shows a warning and a substitute opening in the preview. These display values are never written back. An open shutter hides its panel, so choose **Closed** to inspect shutter opacity.
+
+### Slit bottom above rotation ring
+
+In the dome section, measure the vertical distance from the rotation ring to the bottom of the clear opening. A ring at 1360 mm and an opening beginning at 1765 mm give **405 mm**. Leave **0 mm** to retain the original shape. This profile setting affects only the round dome. The lower edge remains level across the full width. It also clips the rays in Telescope view. A moving or unknown shutter illustrates half of the remaining travel.
+
+Enter 0–3000 mm. The corners must fit below the top of the shell and before the far stop. The preview marks an invalid value and shows a substitute. Imaging hides an invalid dome until the value is corrected.
 
 ## Plugin settings
 
@@ -102,9 +127,15 @@ The preview estimates the gap between the two tubes using their transverse outli
 
 ### Piggyback telescope
 
-Open **Piggyback telescope** and tick the option to carry another telescope on top of the main one, for example a guide scope. It is off by default and works with a single telescope or a side-by-side setup. With side-by-side telescopes, **On the second telescope** puts it on the other tube instead. It has its own optical design, colour, tube length, tube diameter, camera diameter, shift and imaging train length.
+Open **Piggyback telescope** and tick the option to carry another telescope on the main one, for example a guide scope. It is off by default and works with a single telescope or a side-by-side setup. With side-by-side telescopes, **On the second telescope** puts it on the other tube instead. It has its own optical design, colour, tube length, tube diameter, camera diameter, shift and imaging train length.
 
-It sits on a saddle that clears the rings and rails of the telescope below and moves with it. The shift is relative to that telescope. The camera of a Newtonian points in the same direction, so shift the piggyback telescope back to clear it. The gap in the preview also covers the piggyback telescope and the tube next to it.
+**Mounting angle** moves the guide scope, its saddle and bracket around the host tube. Its shift is relative to that tube. The optical axes stay parallel. The preview gap estimate uses the new guide scope position relative to the neighbouring telescope. It excludes cameras and focusers.
+
+### Newtonian imaging train angle
+
+Select **Reflector** to show **Imaging train angle** below the train length. Each Newtonian has its own setting, including the second and piggyback telescopes. The camera, focuser and diagonal move together.
+
+Both angle controls accept 0–360°. Look from behind the relevant tube towards the opening with its saddle below. 0° and 360° are at the top, 90° on the right, 180° at the bottom and 270° on the left. Set the guide scope to 90° and the camera to 270° to put them on opposite sides. The active profile stores the values. Both default to 0°.
 
 ### Roll-off roof
 
@@ -145,13 +176,15 @@ The horizontal profile offsets locate the axis intersection. The foot of the col
 
 ## Local build and test installation
 
+Run `Test-Dome3D.cmd` to build and check without installing. Run `Install-Dome3D.cmd` to test and install. Run `BuildRelease.cmd` to build the ZIP and manifest in the artifacts folder without installing or publishing.
+
 Use a Windows .NET SDK that supports net8.0-windows with WPF. NuGet access is needed on first restore. Run the following in the solution directory.
 
 ```powershell
 dotnet build .\Dome3D.sln -c Release --no-incremental
 ```
 
-To install the local test build, close N.I.N.A., extract the full archive into a new directory and review the included installer. Run **Install-Dome3D.cmd**. The launcher uses a temporary execution policy for its PowerShell child process. The script backs up the installed folder under %LOCALAPPDATA%\Dome3D-Backups and deploys to %LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D. It checks the assembly version, all ten OBJ files and both compass images. These resources must accompany the DLL.
+Extract the full archive into a fresh directory. Run **Install-Dome3D.cmd** outside imaging sessions. Once the build and WPF checks pass, the installer requests normal shutdown of a single N.I.N.A. instance. Answer any prompts in N.I.N.A. The installer waits up to two minutes and never forces a shutdown. It starts the same executable again after verification. If N.I.N.A. was closed, it uses an unambiguous default installation or a path supplied with `-NinaPath`. Use `-NoRestart` to skip automatic startup. The launcher uses a temporary execution policy for its PowerShell child process. The script backs up the installed folder under %LOCALAPPDATA%\Dome3D-Backups and deploys to %LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D. It checks the assembly version, all ten OBJ files and both compass images. These resources must accompany the DLL.
 
 The pier and dome share a fixed floor. Only a pier height of 0 uses the vertical profile offset. Polar altitude follows the site latitude or a manual value from 0 to 90 degrees.
 

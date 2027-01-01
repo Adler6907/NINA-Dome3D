@@ -1,5 +1,5 @@
 ﻿// Dome3D 0.0.3.7 - native WPF meshes, no additional model import.
-// Preview geometry only: radius from NINA, other dimensions provisional.
+// The active profile supplies the radius. The slit uses a horizontal lower edge.
 using System;
 using System.Windows;
 using System.Linq;
@@ -12,7 +12,7 @@ namespace NINA.Dome3D.Classes {
         double WallHeight, double SlitWidth, double SlitBeyondZenith,
         double WallOpacity, double DomeOpacity, double ShutterOpacity,
         bool CardinalLetters, bool AzimuthTicks, bool SouthernHemisphere, Color ObservatoryColor,
-        string WallFontFamily, double WallLetterHeight);
+        string WallFontFamily, double WallLetterHeight, double SlitBottom = 0);
 
     internal sealed class DomeScene : EnclosureScene {
         private readonly double _equatorZ;
@@ -29,6 +29,20 @@ namespace NINA.Dome3D.Classes {
         internal double Radius { get; }
         internal override double FloorRadius => Radius;
 
+        // Rise at which the slit corners reach the top of the sphere or
+        // an early end stop. Keep the two boundaries apart even at the sides.
+        internal static double MaxSlitBottom(double radius, double width, double beyondZenith) {
+            double run = Math.Sqrt(Math.Max(0, radius*radius - width*width/4));
+            if (beyondZenith < 0) run *= Math.Cos(beyondZenith*Math.PI/180);
+            return Math.Max(0, Math.Floor(run - 1e-6));
+        }
+
+        // At fixed x the great-circle parameter v runs on a circle of
+        // radius R*cos(u). A constant v would make the sill sag at both sides.
+        private double StartAt(double radius, double across) =>
+            Appearance.SlitBottom == 0 ? 0 :
+            Math.Asin(Math.Clamp(Appearance.SlitBottom/(radius*Math.Cos(across)),0,1));
+
         internal DomeScene(double radius, DomeAppearance appearance) : base(appearance) {
             if (!double.IsFinite(radius) || radius <= 0) {
                 throw new ArgumentOutOfRangeException(nameof(radius));
@@ -36,6 +50,9 @@ namespace NINA.Dome3D.Classes {
             _equatorZ = appearance.WallHeight;
             if (appearance.SlitWidth <= 0 || appearance.SlitWidth >= 2.0*radius)
                 throw new ArgumentOutOfRangeException(nameof(appearance.SlitWidth));
+            if (!double.IsFinite(appearance.SlitBottom) || appearance.SlitBottom < 0 ||
+                appearance.SlitBottom > MaxSlitBottom(radius,appearance.SlitWidth,appearance.SlitBeyondZenith))
+                throw new ArgumentOutOfRangeException(nameof(appearance.SlitBottom));
             Radius = radius;
 
             // Render a convex transparent enclosure in two passes: all inner/
@@ -63,18 +80,25 @@ namespace NINA.Dome3D.Classes {
             var shell = Tint(appearance.DomeOpacity, colour.R, colour.G, colour.B);
             var edge = MaterialFor(220, 151, 210, 232);
 
-            // Shared vertices and identical sampling on both sides of the slit.
-            // The rear cap belongs to the SAME closed mesh as the side panels.
-            var shellMesh = ShellSurface(radius,a,b);
+            // Divide the original forward rows between the sill and the opening.
+            // At zero rise the sampling and geometry are the original ones.
+            int lower = appearance.SlitBottom==0 ? 0 :
+                Math.Clamp((int)Math.Round(64*StartAt(radius,a)/b),1,60);
+            int open = 64-lower;
+            var shellMesh = ShellSurface(radius,a,b,lower);
 
             double rail = 0.012, rr = radius + 3.0;
-            // Keep the side bands tessellated independently; their actual
-            // visible extent ends exactly at b, not at the rear horizon.
-            var rails = new[] {
-                Surface(rr,-a-rail,-a,0,b,2,64),
-                Surface(rr,a,a+rail,0,b,2,64),
-                Surface(rr,-a,a,b,b+rail,16,2)
+            double foot = StartAt(rr,a);
+            var rails = new List<MeshGeometry3D> {
+                Surface(rr,-a-rail,-a,_=>foot,_=>b,2,open),
+                Surface(rr,a,a+rail,_=>foot,_=>b,2,open),
+                Surface(rr,-a,a,_=>b,_=>b+rail,16,2)
             };
+            if (lower>0) {
+                // The trim lies *below* the clear aperture and rotates with the shell.
+                rails.Add(Surface(rr,-a,a,u=>Math.Max(0,StartAt(rr,u)-rail),
+                    u=>StartAt(rr,u),16,1));
+            }
             // Far rails (slightly larger radius) before the inside shell.
             foreach (var mesh in rails)
                 _backDome.Children.Add(BackGeometry(mesh,edge));
@@ -87,8 +111,9 @@ namespace NINA.Dome3D.Classes {
             _uncertainTint = Tint(appearance.ShutterOpacity, 229, 164, 77);
             _closingTint = Tint(appearance.ShutterOpacity, 55, 190, 85);
             // Both sides of the SAME panel, limited to the actual opening.
-            var closedMesh=Surface(radius+1.0,-a,a,0,b,16,64);
-            var halfMesh=Surface(radius+1.0,-a,a,b/2.0,b,16,32);
+            double panelRadius=radius+1.0;
+            var closedMesh=Surface(panelRadius,-a,a,u=>StartAt(panelRadius,u),_=>b,16,open);
+            var halfMesh=Surface(panelRadius,-a,a,u=>(StartAt(panelRadius,u)+b)/2,_=>b,16,(open+1)/2);
             _shutterBack = BackGeometry(closedMesh,closed);
             _shutterFront = FrontGeometry(closedMesh,closed);
             _halfShutterBack = BackGeometry(halfMesh,null);
@@ -139,11 +164,19 @@ namespace NINA.Dome3D.Classes {
                 if (!(t > 0) || z + t*d.Z < 0) continue;
                 double angle = _rotation.Angle*Math.PI/180, cos = Math.Cos(angle), sin = Math.Sin(angle);
                 double x = p.X + t*d.X, y = p.Y + t*d.Y;
-                double across = Math.Asin(Math.Clamp((x*cos + y*sin)/Radius, -1, 1));
-                double along = Math.Atan2(z + t*d.Z, x*sin - y*cos);
-                double end = (90 + Appearance.SlitBeyondZenith)*Math.PI/180;
-                if (Math.Abs(across) >= Math.Asin(Appearance.SlitWidth/(2*Radius)) || along >= end) return Obstacle.Cover;
-                if (Shutter == "ShutterClosed" || (Symbolic && along >= end/2)) return Obstacle.Shutter;
+                // Use physical distances for the width and front sill. Behind
+                // the zenith the rear stop alone determines the end of the opening.
+                double transverse=x*cos + y*sin, forward=x*sin - y*cos, rise=z+t*d.Z;
+                if (Math.Abs(transverse)>=Appearance.SlitWidth/2 ||
+                    (forward>=0 && rise<Appearance.SlitBottom)) return Obstacle.Cover;
+                double along=Math.Atan2(rise,forward);
+                double end=(90+Appearance.SlitBeyondZenith)*Math.PI/180;
+                if (along>=end) return Obstacle.Cover;
+                if (Shutter=="ShutterClosed") return Obstacle.Shutter;
+                if (Symbolic) {
+                    double across=Math.Asin(Math.Clamp(transverse/Radius,-1,1));
+                    if (along>=(StartAt(Radius,across)+end)/2) return Obstacle.Shutter;
+                }
             }
             return d.Z < 0 ? Obstacle.Wall : Obstacle.None;
         }
@@ -300,27 +333,28 @@ namespace NINA.Dome3D.Classes {
             // Flat ends: the ticks are single non-overlapping curved strips.
             // No translucent round caps, which previously produced bright dots.
         }
-        // Create one contiguous hemisphere with a rectangular cutout in (u,v).
-        // Both slit boundaries and the rear edge are shared grid lines. The
-        // rear strip is triangulated for every v >= end, regardless of state.
-        private MeshGeometry3D ShellSurface(double radius,double halfWidth,double end) {
+        // Contiguous hemisphere. Match side and centre samples at the
+        // two lower corners. The rear edge always stays at the same angle.
+        private MeshGeometry3D ShellSurface(double radius,double halfWidth,double end,int lower) {
             double[] u=AxisSamples(new[] {-Math.PI/2.0,-halfWidth,halfWidth,Math.PI/2.0},
                                    new[] {32,16,32});
-            double[] v=AxisSamples(new[] {0.0,end,Math.PI},new[] {64,40});
+            const int stride=64+40+1;
             var mesh=new MeshGeometry3D();
             foreach(double across in u) {
-                foreach(double along in v) {
+                double start=StartAt(radius,Math.Min(halfWidth,Math.Abs(across)));
+                for(int j=0;j<stride;j++) {
+                    double along = j<lower ? start*j/lower :
+                        j<64 ? start+(end-start)*(j-lower)/(64-lower) :
+                        end+(Math.PI-end)*(j-64)/40;
                     var n=new Vector3D(Math.Sin(across),-Math.Cos(across)*Math.Cos(along),Math.Cos(across)*Math.Sin(along));
                     mesh.Positions.Add(new Point3D(radius*n.X,radius*n.Y,_equatorZ+radius*n.Z));
                     mesh.Normals.Add(n);
                 }
             }
-            int stride=v.Length;
             for(int i=0;i<u.Length-1;i++) {
                 double midpointU=(u[i]+u[i+1])/2.0;
-                for(int j=0;j<v.Length-1;j++) {
-                    double midpointV=(v[j]+v[j+1])/2.0;
-                    if(Math.Abs(midpointU)<halfWidth && midpointV<end) continue;
+                for(int j=0;j<stride-1;j++) {
+                    if(Math.Abs(midpointU)<halfWidth && j>=lower && j<64) continue;
                     int p=i*stride+j;
                     // The extreme u rows collapse to the two sphere poles.
                     // Exclude the zero-area triangle in those rows.
@@ -344,10 +378,11 @@ namespace NINA.Dome3D.Classes {
         // x = R*sin(u). v travels from front horizon across zenith to rear horizon.
         // At azimuth 0 the open slit faces negative Y. Cutouts are exact patches.
         private MeshGeometry3D Surface(double radius, double u0, double u1,
-                                               double v0, double v1, int nu, int nv) {
+                Func<double,double> begin, Func<double,double> finish, int nu, int nv) {
             var mesh = new MeshGeometry3D();
             for (int i = 0; i <= nu; i++) {
                 double u = u0 + (u1-u0)*i/nu;
+                double v0=begin(u), v1=finish(u);
                 for (int j = 0; j <= nv; j++) {
                     double v = v0 + (v1-v0)*j/nv;
                     var n = new Vector3D(Math.Sin(u), -Math.Cos(u)*Math.Cos(v), Math.Cos(u)*Math.Sin(v));

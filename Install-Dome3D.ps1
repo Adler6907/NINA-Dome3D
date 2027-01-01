@@ -1,4 +1,9 @@
-﻿# Dome3D – Installer 3, Windows PowerShell 5.1
+﻿# Dome3D – Installer 4, Windows PowerShell 5.1
+[CmdletBinding()]
+param(
+    [string]$NinaPath,
+    [switch]$NoRestart
+)
 $ErrorActionPreference = 'Stop'
 $v = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'manifest.template.json') -Raw -Encoding UTF8 | ConvertFrom-Json).Version
 $expected = [version]::new($v.Major,$v.Minor,$v.Patch,$v.Build).ToString()
@@ -15,8 +20,54 @@ $resources = @(
 
 function Assert-NinaClosed {
     if (Get-Process -Name NINA -ErrorAction SilentlyContinue) {
-        throw 'Bitte N.I.N.A. vollständig schließen und die Installation erneut starten.'
+        throw 'N.I.N.A. läuft noch oder wurde erneut geöffnet. Kein Austausch bei laufendem Programm.'
     }
+}
+
+# Only ask a single, visible N.I.N.A. in this session to close normally.
+# A cancellation or a pending dialog must never cause a forced shutdown.
+function Close-NinaForInstall {
+    $instances = @(Get-Process -Name NINA -ErrorAction SilentlyContinue)
+    if ($instances.Count -gt 1) {
+        throw 'Mehrere N.I.N.A.-Instanzen gefunden. Bitte nur die gewünschte Instanz geöffnet lassen.'
+    }
+    if ($instances.Count -eq 1) {
+        $app = $instances[0]
+        if ($app.SessionId -ne [System.Diagnostics.Process]::GetCurrentProcess().SessionId -or
+            $app.MainWindowHandle -eq [IntPtr]::Zero) {
+            throw 'Kein erreichbares N.I.N.A.-Hauptfenster in dieser Sitzung. Bitte N.I.N.A. selbst schließen.'
+        }
+        $exe = $app.Path
+        if (!$exe -or !(Test-Path -LiteralPath $exe -PathType Leaf)) {
+            throw 'Der Pfad der laufenden N.I.N.A.-Instanz konnte nicht ermittelt werden.'
+        }
+        if ($NinaPath -and (Resolve-Path -LiteralPath $NinaPath).ProviderPath -ne $exe) {
+            throw 'Der angegebene Pfad passt nicht zur laufenden N.I.N.A.-Instanz.'
+        }
+        Write-Host "N.I.N.A. wird regulär geschlossen. Bitte mögliche Rückfragen in N.I.N.A. beantworten. ($exe)"
+        if (!$app.CloseMainWindow() -or !$app.WaitForExit(120000)) {
+            throw 'N.I.N.A. wurde nicht geschlossen. Die bisherige Installation bleibt erhalten.'
+        }
+        return $exe
+    }
+    if ($NoRestart) { return }
+    if ($NinaPath) {
+        $exe = (Resolve-Path -LiteralPath $NinaPath).ProviderPath
+        if (!(Test-Path -LiteralPath $exe -PathType Leaf) -or [IO.Path]::GetFileName($exe) -ne 'NINA.exe') {
+            throw 'Bitte mit -NinaPath den vollständigen Pfad zur NINA.exe angeben.'
+        }
+        return $exe
+    }
+    $locations = @($env:ProgramW6432, $env:ProgramFiles, ${env:ProgramFiles(x86)}) |
+        Where-Object { $_ } | Select-Object -Unique
+    $found = @(foreach ($folder in $locations) {
+        foreach ($subdir in @("N.I.N.A. - Nighttime Imaging 'N' Astronomy", 'N.I.N.A.', 'NINA')) {
+            $exe = Join-Path (Join-Path $folder $subdir) 'NINA.exe'
+            if (Test-Path -LiteralPath $exe -PathType Leaf) { $exe }
+        }
+    })
+    if ($found.Count -eq 1) { return $found[0] }
+    Write-Warning 'Kein eindeutiger N.I.N.A.-Pfad gefunden. Bitte nach der Installation selbst starten.'
 }
 
 function Get-DomeAssemblyVersion([string]$Path) {
@@ -39,7 +90,6 @@ function Test-DomeOutput([string]$Folder, [string]$StepName, [hashtable]$SourceH
     }
 }
 
-Assert-NinaClosed
 if (!(Test-Path -LiteralPath $project -PathType Leaf)) {
     throw "Projekt fehlt in $project. Bitte das gesamte ZIP entpacken."
 }
@@ -68,33 +118,86 @@ if (Test-Path -LiteralPath $buildDll -PathType Leaf) {
     catch { Write-Warning 'Vorherige Build-DLL nicht lesbar. Sie wird neu erstellt.' }
 }
 Write-Host "Vollständiger Release-Build für Dome3D $expected"
+Write-Host 'Bitte nur außerhalb einer Aufnahme installieren. Nach bestandenen Tests wird N.I.N.A. geschlossen.' -ForegroundColor Yellow
 Push-Location -LiteralPath $PSScriptRoot
+$oldRollForward = $env:DOTNET_ROLL_FORWARD
 try {
     & dotnet build $project --configuration Release --no-incremental
     if ($LASTEXITCODE -ne 0) { throw "Build fehlgeschlagen (Exitcode $LASTEXITCODE). Installation unverändert." }
+    $env:DOTNET_ROLL_FORWARD = 'Major'
+    & dotnet run --project (Join-Path $PSScriptRoot 'tools\EquipmentCheck\EquipmentCheck.csproj') --configuration Release
+    if ($LASTEXITCODE -ne 0) { throw "Windows-Prüfungen fehlgeschlagen (Exitcode $LASTEXITCODE). Installation unverändert." }
 } finally {
+    $env:DOTNET_ROLL_FORWARD = $oldRollForward
     Pop-Location
 }
 Test-DomeOutput $outputDir 'Neu kompilierte DLL' $hash
-Assert-NinaClosed
-if (Test-Path -LiteralPath $target -PathType Container) {
-    $backup = Join-Path $env:LOCALAPPDATA ('Dome3D-Backups\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
-    New-Item -ItemType Directory -Path $backup -Force | Out-Null
-    Get-ChildItem -LiteralPath $target -Force | ForEach-Object {
-        Copy-Item -LiteralPath $_.FullName -Destination $backup -Recurse -Force
+
+# Prepare a verified, clean plugin outside N.I.N.A.'s discovery path.
+$backups = Join-Path $env:LOCALAPPDATA 'Dome3D-Backups'
+$stage = Join-Path $backups ('.stage-' + [Guid]::NewGuid().ToString('N'))
+$backup = Join-Path $backups (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
+$parent = Split-Path -Parent $target
+New-Item -ItemType Directory -Path $parent,$backups -Force | Out-Null
+New-Item -ItemType Directory -Path $stage | Out-Null
+$restart = $null
+$backedUp = $false
+$installed = $false
+try {
+    $dllHashes = @{}
+    foreach ($name in @('Dome3D.dll','HelixToolkit.Wpf.dll')) {
+        $source = Join-Path $outputDir $name
+        $dllHashes[$name] = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
+        Copy-Item -LiteralPath $source -Destination $stage
     }
-    Write-Host "Sicherung  $backup"
+    Copy-Item -LiteralPath (Join-Path $outputDir 'Resources') -Destination $stage -Recurse
+    $docFolder = New-Item -ItemType Directory -Path (Join-Path $stage 'docs')
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs\Verlauf.md') -Destination $docFolder.FullName
+    foreach ($name in @('LICENSE','UPSTREAM-README.md','CHANGELOG.md')) {
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage
+    }
+    function Test-DomePackage([string]$Folder, [string]$StepName) {
+        Test-DomeOutput $Folder $StepName $hash
+        foreach ($name in $dllHashes.Keys) {
+            $actual = (Get-FileHash -LiteralPath (Join-Path $Folder $name) -Algorithm SHA256).Hash
+            if ($actual -ne $dllHashes[$name]) { throw "Die Datei $name weicht vom Build ab." }
+        }
+    }
+    Test-DomePackage $stage 'Einbaufertige DLL'
+    $restart = Close-NinaForInstall
+    Assert-NinaClosed
+    if (Test-Path -LiteralPath $target -PathType Container) {
+        [IO.Directory]::Move($target, $backup)
+        $backedUp = $true
+        Write-Host "Sicherung  $backup"
+    }
+    try {
+        Assert-NinaClosed
+        [IO.Directory]::Move($stage, $target)
+        $installed = $true
+        Test-DomePackage $target 'Installierte DLL'
+    } catch {
+        if ($installed) {
+            [IO.Directory]::Move($target, (Join-Path $backups ('failed-' + [Guid]::NewGuid().ToString('N'))))
+        }
+        if ($backedUp) {
+            [IO.Directory]::Move($backup, $target)
+            Write-Warning 'Die vorherige Plugin-Version wurde wiederhergestellt.'
+        }
+        throw
+    }
+} finally {
+    if (Test-Path -LiteralPath $stage -PathType Container) {
+        Remove-Item -LiteralPath $stage -Recurse -Force
+    }
 }
-Assert-NinaClosed
-New-Item -ItemType Directory -Path $target -Force | Out-Null
-Get-ChildItem -LiteralPath $outputDir -Force | ForEach-Object {
-    Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force
-}
-Test-DomeOutput $target 'Installierte DLL' $hash
-$installedHash = (Get-FileHash -LiteralPath (Join-Path $target 'Dome3D.dll') -Algorithm SHA256).Hash
-$buildHash = (Get-FileHash -LiteralPath $buildDll -Algorithm SHA256).Hash
-if ($installedHash -ne $buildHash) {
-    throw 'Die installierte DLL weicht vom Build ab. Bitte die Sicherung prüfen.'
-}
-Write-Host '10 Modelle, beide Kompassgrafiken und DLL erfolgreich geprüft.' -ForegroundColor Green
+Write-Host '10 Modelle, beide Kompassgrafiken und beide DLLs erfolgreich geprüft.' -ForegroundColor Green
 Write-Host "Installed Dome3D $expected" -ForegroundColor Green
+if ($restart -and !$NoRestart -and !(Get-Process -Name NINA -ErrorAction SilentlyContinue)) {
+    try {
+        Start-Process -FilePath $restart -WorkingDirectory (Split-Path -Parent $restart) -ErrorAction Stop
+        Write-Host "N.I.N.A. gestartet  $restart"
+    } catch {
+        Write-Warning "Dome3D ist installiert. Bitte N.I.N.A. selbst starten. $($_.Exception.Message)"
+    }
+}

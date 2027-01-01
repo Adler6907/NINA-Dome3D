@@ -20,10 +20,14 @@ try {
     foreach ($attribute in 'AssemblyVersion','AssemblyFileVersion') {
         if (!$src.Contains($attribute + '("' + $version + '")')) { throw "Check $attribute for $version" }
     }
+    $artwork = 'https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/'
+    if ($manifest.Descriptions.FeaturedImageURL -cne ($artwork + 'Dome3D/Resources/Dome3D_Logo.png')) {
+        throw 'The plugin logo must be available before publishing the version tag.'
+    }
     foreach ($field in 'FeaturedImageURL','ScreenshotURL','AltScreenshotURL') {
         $url = $manifest.Descriptions.$field
         $prefix = "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v$version/"
-        if ($field -ne 'FeaturedImageURL' -and $url.StartsWith("https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/")) { $prefix = "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/" }
+        if ($url.StartsWith($artwork)) { $prefix = $artwork }
         if (!$url.StartsWith($prefix) -or !$src.Contains($url) -or
             !(Test-Path -LiteralPath ($url.Substring($prefix.Length)) -PathType Leaf)) { throw "Check $field" }
     }
@@ -41,6 +45,9 @@ try {
     if ([Reflection.AssemblyName]::GetAssemblyName("$out/Dome3D.dll").Version.ToString() -ne $version) {throw 'Unexpected DLL version'}
     $stage = (New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))).FullName
     Copy-Item -LiteralPath "$out/Dome3D.dll","$out/HelixToolkit.Wpf.dll","$out/Resources","LICENSE","UPSTREAM-README.md" -Destination $stage -Recurse
+    Copy-Item -LiteralPath 'CHANGELOG.md' -Destination $stage
+    $docFolder = New-Item -ItemType Directory -Path (Join-Path $stage 'docs')
+    Copy-Item -LiteralPath 'docs/Verlauf.md' -Destination $docFolder.FullName
     if (@(Get-ChildItem "$stage/Resources/*.obj").Count -ne 10) {throw 'Missing models'}
     foreach ($f in 'CompassN.png','CompassS.png') {if (!(Test-Path "$stage/Resources/$f")) {throw $f}}
     $nuget = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { "$HOME/.nuget/packages" }

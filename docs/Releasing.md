@@ -2,6 +2,10 @@
 
 The public release tag, asset name, package validation and installer use the four-component version from `manifest.template.json`. The plugin ID belongs to existing profiles and stays the same. Never repurpose a published tag.
 
+## Build the current version locally
+
+On Windows, run `BuildRelease.cmd` from the extracted source tree. It runs the Windows build and checks, collects the plugin files, dependency licence and both change histories, then creates the release ZIP and matching manifest in `artifacts`. It does not publish or install the plugin. Move an existing artifacts directory aside before building again.
+
 ## Prepare a later update
 
 1. Start with a clean branch based on the latest `main`. Review merged changes.

@@ -58,7 +58,16 @@ namespace NINA.Dome3D.TelescopeModel {
         }
 
         private void ActiveProfile_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e) {
-            if (DomePreviewOptions.IsRelevantProperty(e.PropertyName)) RefreshDomeFromMediator();
+            // The slider can send many changes per second. Neither of these
+            // visual preferences requires a fresh dome poll or an equipment build.
+            if (DomePreviewOptions.IsRelevantProperty(e.PropertyName)) {
+                if (e.PropertyName?.EndsWith(DomePreviewOptions.DomeFrontFade, StringComparison.Ordinal)==true ||
+                    e.PropertyName?.EndsWith(DomePreviewOptions.DomeShowTelescopeSwitch, StringComparison.Ordinal)==true) {
+                    RefreshViewOptions();
+                    return;
+                }
+                RefreshDomeFromMediator();
+            }
             LoadModel();
         }
 
@@ -215,20 +224,12 @@ namespace NINA.Dome3D.TelescopeModel {
             var ra = deviceInfo.RightAscension;
             var dec = deviceInfo.Declination;
             var alignMode = deviceInfo.AlignmentMode;
-            var sourthernHem = deviceInfo.SiteLatitude < 0;
+            var southernHem = deviceInfo.SiteLatitude < 0;
             var latitude = deviceInfo.SiteLatitude;
             var siderealTime = deviceInfo.SiderealTime;
             var sideOfPier = deviceInfo.SideOfPier;
 
             Logger.Trace($"RA={ra} DEC={dec} Lat={latitude}");
-
-            if (!_isSouthernHem.HasValue || _isSouthernHem.Value != sourthernHem) {
-                _isSouthernHem = sourthernHem;
-                Compass = MaterialHelper.CreateImageMaterial(Model3D.GetCompassFile(sourthernHem), 100);
-
-                RaisePropertyChanged(nameof(Compass));
-                RaisePropertyChanged(nameof(DomeGroundCompass));
-            }
 
             XAxisOffset = _pluginOptions.GetValueDouble(PluginOptions.XOffset, 0);
             YAxisOffset = _pluginOptions.GetValueDouble(PluginOptions.YOffset, 0);
@@ -250,7 +251,7 @@ namespace NINA.Dome3D.TelescopeModel {
             _hasTelescopePosition = deviceInfo.Connected && valid &&
                 double.IsFinite(xPos + XAxisOffset) && double.IsFinite(yPos + YAxisOffset) &&
                 double.IsFinite(zPos + ZAxisOffset);
-            LoadModel();
+            LoadModel(southern: southernHem);
 
             var msg = "Device position: ";
             msg += $"Latitude={AstroUtil.DegreesToDMS(latitude)}, ";
@@ -265,7 +266,7 @@ namespace NINA.Dome3D.TelescopeModel {
             msg += $"SiderealTime = {AstroUtil.HoursToHMS(siderealTime)}, ";
             msg += $"SideOfPier = {sideOfPier}, ";
             msg += $"UseSideOfPier = {_profileService.ActiveProfile.MeridianFlipSettings.UseSideOfPier}, ";
-            msg += $"Southern Hem = {sourthernHem}";
+            msg += $"Southern Hem = {southernHem}";
 
             if (DateTime.Now - _lastDebugLog >= TimeSpan.FromMinutes(5)) {
                 _lastDebugLog = DateTime.Now;
@@ -306,10 +307,21 @@ namespace NINA.Dome3D.TelescopeModel {
             }
         }
 
-        private void LoadModel(bool force = false) {
+        private void LoadModel(bool force = false, bool? southern = null) {
             var dispatcher=Application.Current?.Dispatcher;
             if (_domeDisposed || dispatcher==null || dispatcher.HasShutdownStarted) return;
             dispatcher.BeginInvoke(new Action(() => {
+                if (_domeDisposed || dispatcher.HasShutdownStarted) return;
+                // The polling thread passes a value only. Read and update the
+                // hemisphere cache alongside the WPF material on the UI thread.
+                if (southern.HasValue && _isSouthernHem != southern) {
+                    try {
+                        Compass = MaterialHelper.CreateImageMaterial(Model3D.GetCompassFile(southern.Value), 100);
+                        _isSouthernHem = southern;
+                        RaisePropertyChanged(nameof(Compass));
+                        RaisePropertyChanged(nameof(DomeGroundCompass));
+                    } catch (Exception ex) { Logger.Error(ex); }
+                }
                 try { UpdateEquipment(force); UpdateViews(); }
                 catch (Exception ex) { Logger.Error(ex); }
             }));

@@ -5,6 +5,12 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Page Include="../../Dome3D/Controls/TelescopeCards.xaml" Link="Controls/TelescopeCards.xaml" />
+    <Compile Include="../../Dome3D/Controls/TelescopeCards.xaml.cs" Link="Controls/TelescopeCards.xaml.cs" />
+    <Compile Include="../../Dome3D/TelescopeModel/TelescopeViewRenderer.cs" Link="TelescopeViewRenderer.cs" />
+    <Compile Include="../../Dome3D/Controls/HelpTopics.cs" Link="HelpTopics.cs" />
+    <Compile Include="../../Dome3D/Controls/HelpWords.cs" Link="HelpWords.cs" />
+    <Compile Include="../../Dome3D/Controls/OptionsScrollViewer.cs" Link="OptionsScrollViewer.cs" />
     <Compile Include="../../Dome3D/Controls/SettingsLayout.cs" Link="SettingsLayout.cs" />
     <Compile Include="../../Dome3D/Models/DomeScene.cs" Link="DomeScene.cs" />
     <Compile Include="../../Dome3D/Models/EnclosureScene.cs" Link="EnclosureScene.cs" />

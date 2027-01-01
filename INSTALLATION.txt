@@ -1,33 +1,42 @@
-﻿Dome3D 1.1.0.0 für N.I.N.A. unter Windows
+﻿Dome3D 1.2.0.0 für N.I.N.A. unter Windows
 =========================================
 
-A. Fertiges Plugin aus einem GitHub-Release installieren
+A. Auswahl des Pakets
 
-1. Lade unter https://github.com/Adler6907/NINA-Dome3D/releases
-   den Anhang Dome3D-1.1.0.0.zip herunter. Die automatisch angebotenen
-   Quellcodearchive enthalten keine fertige Plugin-DLL.
-2. Beende N.I.N.A. vollständig. Sichere einen vorhandenen Dome3D-Ordner
-   außerhalb des Pluginverzeichnisses. Entferne die alte Kopie aus dem
-   Pluginverzeichnis erst, wenn die Sicherung geprüft ist.
-3. Entpacke die Dateien direkt nach
-   %LOCALAPPDATA%\NINA\Plugins\3.0.0\Dome3D
-   Dort müssen Dome3D.dll, HelixToolkit.Wpf.dll und Resources auf derselben
-   Ebene liegen. Vermeide einen zweiten verschachtelten Dome3D-Ordner.
-4. Starte N.I.N.A. und kontrolliere unter Plugins die Version 1.1.0.0.
-   Zur Rückkehr beende N.I.N.A. und stelle die Sicherung wieder her.
-
+Im Quellpaket verwendest du Abschnitt B. Das fertige Plugin-Paket
+Dome3D-1.2.0.0.zip enthält direkt die DLLs und den Ordner Resources.
+Veröffentlichte Versionen stehen unter
+https://github.com/Adler6907/NINA-Dome3D/releases
 Die Plugin-ID bleibt gleich. Bestehende Dome3D-Profile behalten ihre Werte.
-Mit den neuen Optionen in der Grundeinstellung siehst du ein einzelnes
-Teleskop und die bisherige gerade, achteckige Säule.
 
-B. Lokaler Test aus dem Quellcode mit Installer 3
+B. Lokaler Test aus dem Quellcode mit Installer 4
 
-1. N.I.N.A. vollständig beenden.
-2. Das Quellpaket in einen neuen Ordner entpacken. Das bisherige
-   Entwicklungsverzeichnis kann unverändert bleiben.
-3. Im Ordner mit Dome3D.sln auf Install-Dome3D.cmd doppelklicken.
-4. Bei „Installed Dome3D 1.1.0.0“ N.I.N.A. starten und unter Plugins
-   die installierte Version prüfen. In der Modellliste „RC“ wählen.
+1. Wähle einen Zeitpunkt ohne laufende Aufnahme oder Sequenz. Speichere
+   offene Arbeiten. Eine einzelne N.I.N.A.-Instanz kann geöffnet bleiben.
+2. Entpacke die ganze ZIP-Datei in einen neuen Ordner. Öffne darin den
+   Unterordner Dome3D-1.2.0.0 mit der Datei Dome3D.sln.
+3. Doppelklicke auf Install-Dome3D.cmd oder starte in PowerShell
+   .\Install-Dome3D.cmd
+   Der Installer baut das Plugin und startet die Windows-Prüfungen.
+   Test-Dome3D.cmd ist optional und führt nur den Build und die Tests aus.
+4. Nach erfolgreichen Prüfungen fordert das Skript N.I.N.A. zum regulären
+   Beenden auf. Beantworte eventuelle Rückfragen innerhalb von zwei Minuten.
+   Bei mehreren Instanzen oder wenn N.I.N.A. weiterläuft, bricht das Skript
+   ohne Austausch des Plugins ab. Es erzwingt kein Prozessende.
+5. Nach „Installed Dome3D 1.2.0.0“ startet das Skript die zuvor laufende
+   NINA.exe ohne zusätzliche Startargumente. War N.I.N.A. geschlossen,
+   verwendet es eine eindeutig erkannte Standardinstallation. Findet es
+   keine eindeutige Programmdatei, starte N.I.N.A. selbst.
+6. Kontrolliere unter Plugins → Dome3D die Version 1.2.0.0.
+
+Optionale Parameter
+
+   .\Install-Dome3D.cmd -NoRestart
+   .\Install-Dome3D.cmd -NinaPath "D:\Astronomie\NINA\NINA.exe"
+
+-NoRestart verhindert nur den Neustart. -NinaPath gibt bei zuvor
+geschlossenem N.I.N.A. den Pfad zur gewünschten Programmdatei vor.
+Ersetze den Beispielpfad durch deinen Installationspfad.
 
 Vorausgesetzt wird ein installiertes .NET SDK mit Unterstützung für das
 Projekt net8.0-windows. Eine erstmalige Wiederherstellung der NuGet-Pakete
@@ -48,12 +57,50 @@ Nach dem Kopieren werden DLL und alle zwölf externen Ressourcen nochmals geprü
 
 Bei einem Fehler bleibt das Fenster bis zum Tastendruck geöffnet.
 Bitte die Zeilen mit den Versionsnummern und die Fehlermeldung sichern.
-Bei einem Fehler beim Kopieren kann das Plugin teilweise aktualisiert
-sein. Zum Wiederherstellen N.I.N.A. beenden, den Zielordner aus dem
-Plugin-Verzeichnis verschieben und die Sicherung als Dome3D zurückkopieren.
-Das Skript verändert keine N.I.N.A.-Profile.
+Der Installer bereitet den neuen Ordner außerhalb des Pluginpfads vor.
+Scheitert der Austausch nach der Sicherung, versucht er, den bisherigen
+Ordner wiederherzustellen. Zur manuellen Rückkehr N.I.N.A. beenden, den
+neuen Dome3D-Ordner aus dem Pluginverzeichnis verschieben und die Sicherung
+des gewünschten Zeitpunkts als Dome3D zurückkopieren. Die Profilwerte
+bleiben beim Austausch der Programmdateien erhalten.
 
-Offline-Vorschau in 1.1.0.0
+C. Bedienung und Maushinweise
+
+Öffne unter Plugins → Dome3D → Einstellungen mehrere Rubriken, schließe
+eine der anfangs geöffneten Rubriken und scrolle beispielsweise bis zum
+Kuppelspalt. Wechsle ins Aufnahmepanel und wieder zurück. Die Abschnitte
+und der Bildlauf sollten unverändert sein. Pro geladenem Profil gilt das
+für die laufende N.I.N.A.-Sitzung. Nach einem Neustart gelten wieder die
+ursprünglichen Rubriken. Deine gespeicherten Pluginwerte bleiben erhalten.
+
+Halte den Mauszeiger kurz über die Beschriftung oder das Eingabefeld.
+Probiere „Spaltunterkante“, „Öffnung hinter Zenit“, „Säulenhöhe“ und
+ein deaktiviertes Feld. Prüfe bei Bedarf auch das Farbfeld, den Farbwähler,
+die Vorschau und die Hilfe nach dem Wechsel der N.I.N.A.-Sprache.
+
+D. Schnelltest der neuen Bedienung
+
+1. Öffne Plugins → Dome3D → Einstellungen. Lass in der Vorschau die
+   Kuppel oder das Rolldach eingeblendet. Ziehe „Vorderseite transparenter“
+   von 0 auf 65 %. Drehe das Modell. Der Schnitt folgt deinem Blickwinkel.
+2. Doppelklicke mit der linken Maustaste auf das Modell. Pro Teleskop
+   erscheint ein Kreis. Ändere den simulierten Verschluss. Ein weiterer
+   Doppelklick in die Ansicht bringt dich zur bisherigen 3D-Perspektive zurück.
+3. Deaktiviere unter „Anzeige und Beschriftung“ die Option
+   „Schalter ‚Teleskopblick‘ anzeigen“. In beiden Fenstern verschwindet
+   der Schalter. Der Doppelklick bleibt aktiv. Bei Bedarf kannst du auch
+   die Statuszeile separat ausblenden.
+4. Prüfe beides im Aufnahmepanel mit verbundenen Geräten oder Simulatoren.
+   Der Teleskopblick braucht eine gültige Montierungsposition, eine
+   verbundene Kuppel bzw. ein Rolldach und gültige Geometrie. Ohne diese
+   Daten bleibt die 3D-Ansicht sichtbar. Die Vorschau funktioniert offline.
+5. Verkleinere das Aufnahmepanel. Prüfe, ob die ausgeblendete Leiste
+   keinen Platz mehr belegt. Wechsle zwischen Deutsch und Englisch und
+   prüfe die Beschriftung. Öffne das Profil erneut. Transparenz und
+   Schalter-Sichtbarkeit sollen erhalten bleiben. Der Ansichtswechsel
+   in der Vorschau wirkt sich nicht auf das Aufnahmepanel aus.
+
+Offline-Vorschau in 1.2.0.0
 
 Öffne Plugins → Dome3D → Einstellungen. Teleskop und Kuppel können
 getrennt bleiben. Die Vorschau verwendet eine simulierte Teleskopstellung.
@@ -75,13 +122,39 @@ getrennt bleiben. Die Vorschau verwendet eine simulierte Teleskopstellung.
 • Die linke Seite speichert die regulären Plugineinstellungen im Profil.
   Die Kamera rechts und die simulierten Gerätestellungen bleiben lokal.
 
+Spaltunterkante und RC-Gitterrohr
+
+• Unter Plugins → Dome3D → Einstellungen → Kuppel steht direkt unter der
+  Spaltbreite die Einstellung „Spaltunterkante über Drehkranz“.
+  Trage den senkrechten Abstand vom Drehkranz bis zur unteren freien
+  Spaltkante ein. Der Regler hat 5-mm-Schritte. Über das Zahlenfeld sind
+  auch Zwischenwerte möglich. Bestätige mit Enter.
+• Beispiel für eine hohe Pulsar-Kuppel mit 1360 mm Wandhöhe und einer
+  freien Öffnung ab 1765 mm über dem Boden. Gib 1765 − 1360 = 405 mm ein.
+  Prüfe die Maße vor Ort. Kuppelradius und Montierungsversätze im aktiven
+  N.I.N.A.-Profil bleiben unverändert.
+• Beim Wechsel zwischen 0 und 405 mm wandert nur die Unterkante des
+  Spalts. Der Kuppelansatz und die Säule behalten ihre Position. Wähle
+  in der Vorschau „Offen“, um die Unterkante zu sehen. Bei „Geschlossen“
+  endet der Verschluss dort. Bewegungen und Fehler zeigen symbolisch den
+  halben verbleibenden Weg. Der Teleskopblick berücksichtigt die feste
+  Kuppelfläche unter dem Spalt. Es gibt keine Steuerbefehle an die Kuppel.
+• Der Eingabebereich ist 0–3000 mm. Radius, Spaltbreite und das Ende des
+  Spalts begrenzen zusätzlich die mögliche Höhe. Ist sie überschritten,
+  zeigt die Vorschau einen Hinweis mit Ersatzwert. Im Aufnahmepanel bleibt
+  die ungültige Kuppel ausgeblendet. Verkleinere dann den Wert. Das
+  Rolldach ignoriert die Einstellung. Bestehende Profile starten bei 0 mm.
+• Das Gitterrohr hat ein längeres Gehäuse am Hauptspiegel. Einschließlich
+  beider Abschlussringe belegt es im Modell rund 36 % der Tubuslänge.
+  Dies ist eine visuelle Annäherung. Der geschlossene RC bleibt unverändert.
+
 Zahlenfelder und Farben
 
 Unter Plugins → Dome3D → Säule und Montierung kannst du die Säulenfarbe
 über Liste, Farbfeld oder HEX-Code auswählen. Standard ist #E8EBEE.
 Die Montageplatte, Schrauben und Öffnungen behalten ihre Farben.
 
-Die 53 Regler stehen neben den bisherigen Zahlenfeldern. Zum genauen
+Die 58 Regler stehen neben den bisherigen Zahlenfeldern. Zum genauen
 Einstellen eine Zahl ohne Tausendertrennzeichen eingeben. Punkt und
 Komma sind als Dezimalzeichen möglich. Eingabe oder Tab übernimmt den
 Wert. Esc stellt vor dem Übernehmen den gespeicherten Wert wieder her.
@@ -98,6 +171,10 @@ Teleskope und Kamerastrang
 • Miss den Kamerastrang vom Tubusende bis zur Rückseite der Kamera,
   einschließlich Auszug, Filterrad und Adaptern. Einstellbereich 100–2000 mm,
   Vorgabe 245 mm. Beim Newton sitzt der Anschluss seitlich.
+• Wähle „Reflektor“ (Reflector). Unter der Länge des Kamerastrangs
+  erscheint „Winkel des Kamerastrangs“ (Imaging train angle). Damit
+  drehst du Auszug und Kamera. Die Einstellung gilt für den jeweiligen
+  Tubus, auch beim zweiten Teleskop und beim Huckepack-Teleskop.
 • Aktiviere „Zwei Teleskope nebeneinander“. Stelle die Abstände von der
   DEC-Achse zur jeweiligen Tubusmitte ein (0–2000 mm, Vorgabe 150 und
   270 mm). Von den Kameras aus gesehen ist das Hauptteleskop bei unten
@@ -106,6 +183,15 @@ Teleskope und Kamerastrang
 • Über „Huckepack-Teleskop“ setzt du eine weitere Optik auf das
   Hauptteleskop. Im Doppelaufbau kannst du „Auf dem zweiten Teleskop“
   auswählen. Der Versatz bezieht sich auf den tragenden Tubus.
+• Der „Montagewinkel“ (Mounting angle) bewegt das Guidingteleskop mit
+  Halterung um diesen Tubus. Beide optischen Achsen bleiben parallel.
+  Die Winkel sind unabhängig und werden im Profil gespeichert.
+• Stell dir den Blick vom hinteren Tubusende zur Öffnung vor, mit dem
+  jeweiligen Sattel unten. 0° und 360° liegen oben, 90° rechts,
+  180° unten und 270° links. Zum Testen kannst du das Guidingteleskop
+  auf 90° und den Kamerastrang am Newton auf 270° einstellen. Beide
+  sollten jetzt auf gegenüberliegenden Seiten des Tubus zu sehen sein.
+  Mit 0° für beide Einstellungen erhältst du wieder die Ausgangslage.
 • Für jede Optik sind Typ, Farbe, Maße, Verschiebung, Kameradurchmesser
   und Kamerastrang getrennt einstellbar. Der Abstand in der Vorschau ist
   eine Schätzung anhand der Tuben mit Schellen und Tauschutz. Negative
@@ -122,10 +208,10 @@ Rolldach und Kuppel
   Gegenrichtung. Horizontale Versätze im N.I.N.A.-Profil kommen dazu.
 • Das Dach folgt dem Verschlusszustand des verbundenen Kuppeltreibers.
   Kuppelradius und Azimut werden dafür nicht gebraucht.
-• „Vorderseite transparenter“ unter der 3D-Ansicht im Aufnahmepanel blendet
+• „Vorderseite transparenter“ unter der Einstellungsvorschau blendet
   Kuppel oder Dach wie in einer Schnittzeichnung von vorn nach hinten
   aus. Der Schnitt folgt dem Blickwinkel.
-• „Teleskopblick“ daneben zeigt je Teleskop einen Kreis. Er entspricht dem
+• „Teleskopblick“ zeigt je Teleskop einen Kreis. Er entspricht dem
   Spiegel oder der Linse. Farbig ist der Teil, den Kuppel, Dach, Verschluss
   oder Wand verdecken. Öffnung und Bildfeld stehen in den Einstellungen.
   0 nutzt beim Hauptteleskop die Werte aus N.I.N.A.
@@ -151,7 +237,7 @@ Säule und Montierung
 
 Schnelltest in einem Simulatorprofil
 
-1. Unter Plugins → Dome3D die Version 1.1.0.0 und den Optiktyp RC wählen.
+1. Unter Plugins → Dome3D die Version 1.2.0.0 und „RC – Gitterrohr“ wählen.
 2. Zunächst eine gerade, achteckige Säule und ein Teleskop wählen.
    Ein Klick außerhalb eines Feldes übernimmt den Wert beim Fokuswechsel.
    Standard in mm
@@ -193,7 +279,9 @@ Schnelltest in einem Simulatorprofil
 10. Zweiten Tubus hinzufügen, Seiten tauschen und beide Abstände auf 0
     stellen. Die Vorschau sollte bei überlappenden Tuben warnen. Stelle
     anschließend wieder passende Abstände ein. Teste beide Träger der
-    Huckepack-Optik und ändere den Kamerastrang nur an der oberen Optik.
+    Huckepack-Optik. Prüfe, ob ihr Montagewinkel unabhängig vom Winkel
+    des Kamerastrangs am Newton bleibt. Bei der Auswahl eines Refraktors
+    verschwindet das Feld für den Winkel seines Kamerastrangs.
 11. Knicksäule, 300 mm Höhe, 600 mm Fußbreite, 300 mm obere Breite,
     600 mm Arm, Polhöhe 51,18° und Z-Offset 0 einstellen. Kontrolliere
     von beiden Seiten, ob die Unterkante am Boden steht. Die runde
@@ -208,3 +296,11 @@ Schnelltest in einem Simulatorprofil
 
 Alle Modelle sind geometrische Annäherungen für die Anzeige.
 Dome3D führt keine Kollisionsprüfung durch und steuert keine Geräte.
+
+
+Versionshistorie und Paketbau
+
+Die vollständige deutsche Änderungsliste steht in docs\Verlauf.md,
+die englische in CHANGELOG.md. BuildRelease.cmd erstellt unter Windows
+das Paket und die manifest.json im Unterordner artifacts. Das Skript
+lädt nichts auf GitHub hoch und verändert keine N.I.N.A.-Installation.

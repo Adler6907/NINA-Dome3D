@@ -1,6 +1,7 @@
-﻿﻿using System;
+﻿using System;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -34,7 +35,9 @@ namespace NINA.Dome3D.Controls {
             Azimuth.ValueChanged+=(s,e)=>Queue();
             Shutter.SelectionChanged+=(s,e)=>Queue();
             ShowDome.Checked+=(s,e)=>Queue();
-            ShowDome.Unchecked+=(s,e)=>Queue();
+            ShowDome.Unchecked+=(s,e)=>{ PreviewTelescope.IsChecked=false; Queue(); };
+            PreviewTelescope.Checked+=(s,e)=>Queue();
+            PreviewTelescope.Unchecked+=(s,e)=>Queue();
             Loaded+=(s,e)=>Connect();
             DataContextChanged+=(s,e)=>Connect();
             IsVisibleChanged+=(s,e)=>Connect();
@@ -90,7 +93,14 @@ namespace NINA.Dome3D.Controls {
             Queue();
         }
 
-        private void FitView(object sender,RoutedEventArgs e) => scene.ResetView();
+        private void ToggleView(object sender,EventArgs args) {
+            if (ShowDome.IsChecked==true) PreviewTelescope.IsChecked=PreviewTelescope.IsChecked!=true;
+        }
+
+        private void FitView(object sender,RoutedEventArgs e) {
+            PreviewTelescope.IsChecked=false;
+            scene.ResetView();
+        }
 
         private void RenderPreview(object sender,EventArgs args) {
             refresh.Stop();
@@ -99,6 +109,7 @@ namespace NINA.Dome3D.Controls {
                 RenderOptions(plugin);
                 lastError=null;
             } catch (Exception ex) {
+                scene.ShowViews(Array.Empty<TelescopeView>());
                 if (ex.Message!=lastError) NINA.Core.Utility.Logger.Error(ex);
                 lastError=ex.Message;
                 Note.Text=plugin.DomeText["Error"]+" · "+ex.Message;
@@ -174,14 +185,17 @@ namespace NINA.Dome3D.Controls {
             double slit=Number(nameof(p.DomeSlitWidth),p.DomeSlitWidth,50,10000);
             bool invalidSlit=slit>=2*radius*Math.Cos(.012);
             if (invalidSlit) slit=Math.Min(700,radius);
-            var appearance=new DomeAppearance(wall,slit,
-                Number(nameof(p.DomeSlitEnd),p.DomeSlitEnd,-85,85),
+            double end=Number(nameof(p.DomeSlitEnd),p.DomeSlitEnd,-85,85);
+            double bottom=rollOff ? 0 : Number(nameof(p.DomeSlitBottom),p.DomeSlitBottom,0,3000);
+            double maxBottom=DomeScene.MaxSlitBottom(radius,slit,end);
+            var appearance=new DomeAppearance(wall,slit,end,
                 Number(nameof(p.DomeWallOpacity),p.DomeWallOpacity,0,100),
                 Number(nameof(p.DomeOpacity),p.DomeOpacity,0,100),
                 Number(nameof(p.DomeShutterOpacity),p.DomeShutterOpacity,0,100),
                 p.DomeShowCardinals,p.DomeShowAzimuthTicks,south,
                 Paint(nameof(p.DomeObservatoryHex),p.DomeObservatoryColor),p.DomeWallFontFamily,
-                Number(nameof(p.DomeWallLetterHeight),p.DomeWallLetterHeight,DomeWallTypography.MinHeight,DomeWallTypography.MaxHeight));
+                Number(nameof(p.DomeWallLetterHeight),p.DomeWallLetterHeight,DomeWallTypography.MinHeight,DomeWallTypography.MaxHeight),
+                Math.Min(bottom,maxBottom));
 
             PreviewMountGeometry? m=null;
             if (calibration!=null && !exampleRadius) {
@@ -205,7 +219,8 @@ namespace NINA.Dome3D.Controls {
                     Number(nameof(p.DomeOtaOffset),p.DomeOtaOffset,0,2000),
                     Number(nameof(p.DomeOta2Offset),p.DomeOta2Offset,0,2000),p.DomeSideSwap,
                     Number(nameof(p.DomeOta2Shift),p.DomeOta2Shift,-1000,1000),
-                    Number(nameof(p.DomeOta2Train),p.DomeOta2Train,100,2000));
+                    Number(nameof(p.DomeOta2Train),p.DomeOta2Train,100,2000),
+                    Number(nameof(p.DomeOta2TrainAngle),p.DomeOta2TrainAngle,0,360));
             PiggyTube? piggy=null;
             if (p.DomePiggyback)
                 piggy=new PiggyTube(ModelFiles.GetModelFile(p.DomePiggyStyle),
@@ -214,7 +229,9 @@ namespace NINA.Dome3D.Controls {
                     Number(nameof(p.DomePiggyDiameter),p.DomePiggyDiameter,0,10000),
                     Number(nameof(p.DomePiggyCamera),p.DomePiggyCamera,40,220),
                     Number(nameof(p.DomePiggyShift),p.DomePiggyShift,-1000,1000),
-                    Number(nameof(p.DomePiggyTrain),p.DomePiggyTrain,100,2000),p.DomePiggyOnSecond);
+                    Number(nameof(p.DomePiggyTrain),p.DomePiggyTrain,100,2000),p.DomePiggyOnSecond,
+                    Number(nameof(p.DomePiggyAngle),p.DomePiggyAngle,0,360),
+                    Number(nameof(p.DomePiggyTrainAngle),p.DomePiggyTrainAngle,0,360));
             var rig=new RigSettings(layout.Height,
                 Number(nameof(p.DomePierTop),p.DomePierTop,240,600),
                 Number(nameof(p.DomePierFoot),p.DomePierFoot,240,2000,true),rise,
@@ -225,7 +242,8 @@ namespace NINA.Dome3D.Controls {
                 Paint(nameof(p.DomePierHex),p.DomePierColor),ModelFiles.GetModelFile(p.OTAStyle),
                 arm,Number(nameof(p.DomePierArmWidth),p.DomePierArmWidth,160,600),p.DomeRoundPier,side,
                 Number(nameof(p.DomeOtaShift),p.DomeOtaShift,-1000,1000),
-                Number(nameof(p.DomeTrainLength),p.DomeTrainLength,100,2000),piggy);
+                Number(nameof(p.DomeTrainLength),p.DomeTrainLength,100,2000),piggy,
+                Number(nameof(p.DomeTrainAngle),p.DomeTrainAngle,0,360));
             double x=-52+Number(nameof(p.XOffset),p.XOffset,double.MinValue,double.MaxValue)%360;
             double y=45+Number(nameof(p.YOffset),p.YOffset,double.MinValue,double.MaxValue)%360;
             if (p.DomeShowGroundCompass && (compass==null || southern!=south)) {
@@ -241,7 +259,29 @@ namespace NINA.Dome3D.Controls {
             string status=show && p.DomeShowStatus ? rollOff ? text["RollOffRoof"]+" "+text[state] :
                 text["Dome"]+" "+az.ToString("F1",text.Culture)+"°  |  "+text["Shutter"]+" "+text[state] : "";
             scene.Apply(rig,layout.Pivot,x,y,appearance,rollOff ? Math.Min(roof.Value.Length,roof.Value.Width)/2 : radius,show,az,"Shutter"+state,
-                p.DomeShowGroundCompass ? compass : null,status,roof);
+                p.DomeShowGroundCompass ? compass : null,status,roof,p.DomeFrontFade);
+            if (PreviewTelescope.IsChecked==true && scene.Enclosure!=null) {
+                // A piggyback tube may be the second optical axis.
+                (double Aperture,bool Estimated,double Field) ReadOptics(OpticalAxis axis,int i) {
+                    int index=i==1 && !side.HasValue ? 2 : i;
+                    double aperture=index switch {
+                        0=>Number(nameof(p.DomeAperture),p.DomeAperture,0,3000),
+                        1=>Number(nameof(p.DomeOta2Aperture),p.DomeOta2Aperture,0,3000),
+                        _=>Number(nameof(p.DomePiggyAperture),p.DomePiggyAperture,0,3000)
+                    };
+                    double degrees=index switch {
+                        0=>Number(nameof(p.DomeField),p.DomeField,0,60),
+                        1=>Number(nameof(p.DomeOta2Field),p.DomeOta2Field,0,60),
+                        _=>Number(nameof(p.DomePiggyField),p.DomePiggyField,0,60)
+                    };
+                    return DomeModelVM.ResolveOptics(index,axis.Diameter,aperture,degrees,active);
+                }
+                scene.ShowViews(TelescopeViewRenderer.Build(scene.Enclosure,scene.Axes,side.HasValue,
+                    scene.MountTranslation,scene.XAxis,scene.YAxis,scene.RigTilt,scene.Axes.Select(ReadOptics).ToArray(),
+                    text.Culture,label=>text[label]));
+            } else {
+                scene.ShowViews(Array.Empty<TelescopeView>());
+            }
             if (newProfile) scene.ResetView();
 
             double foot=EquipmentScene.BaseWidth(rig);
@@ -260,6 +300,8 @@ namespace NINA.Dome3D.Controls {
             if (rollOff && !roof.Value.ContainsPierCentre(layout.Pivot,rig,south))
                 Note.Text+="   ·   "+text.InvalidField("RoofPierAlong")+" / "+text["RoofPierAcross"];
             if (!rollOff && invalidSlit && show) Note.Text+="   ·   "+text.InvalidField("SlitWidth")+" → "+Mm(slit);
+            if (!rollOff && bottom>maxBottom)
+                Note.Text+="   ·   "+text.InvalidField("SlitBottom")+" → "+Mm(maxBottom);
             if (!exampleRadius && !m.HasValue) Note.Text+="   ·   "+text.InvalidField("Geometry");
         }
     }

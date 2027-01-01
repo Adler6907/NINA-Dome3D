@@ -1,5 +1,59 @@
 # Dome3D
 
+## 1.2.0.0
+
+Alle Änderungen seit 1.1.0.0 einschließlich der beiden lokalen Zwischenstände 1.1.0.1 und 1.1.0.2.
+
+### Montagewinkel für Guidingteleskop und Newton-Kamerastrang
+
+- Das Huckepack-Teleskop lässt sich mit Halterung und Sattel rund um den Haupttubus oder den zweiten Tubus verschieben. Seine optische Achse bleibt parallel. Der Teleskopblick und die Schätzung des Abstands zum Nachbartubus berücksichtigen die neue Position.
+- Bei jedem Newton lassen sich Okularauszug und Kamera unabhängig vom Guidingteleskop um den Tubus drehen. Die Grundplatte des Auszugs und der Fangspiegel drehen sich mit. Tubus und Sattel bleiben an ihrem Platz. Die Einstellung erscheint beim Haupt-, Zweit- und Huckepack-Teleskop jeweils nur für den Optiktyp Newton.
+- Beide Winkel sind per Regler und Zahlenfeld von 0 bis 360° einstellbar. Von hinten zur Öffnung gesehen, mit dem jeweiligen Sattel unten, liegt 0° oben, 90° rechts, 180° unten und 270° links. Alle Winkel werden im aktiven Profil gespeichert. Bestehende Profile starten mit der bisherigen Position bei 0°.
+- Beschriftungen, Maushinweise und die Beschreibung der neuen Funktion im Plugin liegen in allen 36 Sprachvarianten vor. Das Newton-Modell behält seine 21.004 Dreiecke.
+
+### Präsentation in N.I.N.A.
+
+- Das erste Bild zeigt die Plugin-Einstellungen mit Vorschau und Teleskopblick. Das zweite Bild zeigt vier Ansichten des Aufnahmepanels mit Rolldach und Kuppel.
+
+### Einstellungen und Bedienung
+
+- Beim Wechsel vom Aufnahmepanel zurück zu den Plugin-Einstellungen bleiben alle acht Rubriken genau so auf- oder zugeklappt wie zuvor. Auch der Zustand mit vollständig geschlossenen Rubriken bleibt erhalten. Die Überschriften erklären per Maushinweis, wie lange die Auswahl erhalten bleibt.
+- Der vertikale und horizontale Bildlauf wird nach dem Aufbau der Rubriken wiederhergestellt. Bei geänderter Fenstergröße begrenzt Dome3D die Position auf den verfügbaren Bereich. Jedes geladene Profil hat einen eigenen Zustand für die laufende N.I.N.A.-Sitzung.
+- Maushinweise erklären Einstellungen, Messpunkte, Einheiten, Wertebereiche, Vorzeichen und Automatikwerte. Sie stehen direkt an Beschriftungen, Reglern, Eingabefeldern, Schaltern, Auswahllisten, Farbfeldern und den Bedienelementen der Vorschau zur Verfügung. Auch deaktivierte Bedienelemente und der Farbwähler mit HSV, RGB und HEX haben Hilfetexte.
+- Texte und Maushinweise folgen den 36 unterstützten Sprachvarianten von N.I.N.A. Lange Hinweise werden umgebrochen. Arabisch und Hebräisch verwenden die Schreibrichtung von rechts nach links. Auch „Offline“ ist übersetzt.
+
+### Vorschau und Aufnahmepanel
+
+- Der Regler „Vorderseite transparenter“ befindet sich unter der Einstellungsvorschau. Der bisherige Profilwert bleibt erhalten und gilt in beiden 3D-Ansichten. Im Aufnahmepanel entfällt der Platzbedarf des Reglers.
+- Ein Doppelklick mit der linken Maustaste wechselt zum Teleskopblick. Der nächste führt zur vorherigen 3D-Perspektive zurück. Beide Fenster lassen sich unabhängig voneinander umschalten.
+- Unter „Anzeige und Beschriftung“ lässt sich der Schalter „Teleskopblick“ in beiden Fenstern ausblenden. Der Doppelklick bleibt aktiv. Bei ausgeblendetem Schalter verschwindet die gesamte untere Bedienzeile im Aufnahmepanel. Die Statuszeile ist separat schaltbar.
+- Der Teleskopblick nutzt den verfügbaren Platz. Mehrere Teleskope stehen je nach Fensterform neben- oder untereinander. Vorschau und Aufnahmepanel verwenden dieselbe Berechnung für Abschattung, Bildmitte und Bildfeldrand.
+- Die Vorschau arbeitet mit einer simulierten Position, dem eingestellten Verschluss und den Optikdaten des Profils. Sie sendet keine Gerätebefehle. Bei fehlenden gültigen Gerätedaten zeigt das Aufnahmepanel die 3D-Ansicht und blendet veraltete Abschattungswerte aus.
+
+### Kuppel und RC-Gitterrohr
+
+- Die „Spaltunterkante über Drehkranz“ lässt sich auf 0 bis 3000 mm einstellen. Der Regler hat 5-mm-Schritte, das Zahlenfeld erlaubt eine genaue Eingabe. Bei 0 mm beginnt der Spalt wie bisher am Drehkranz.
+- Die waagerechte Unterkante gilt über die gesamte Spaltbreite. Kuppelschale, Verschluss, Vorschau und Teleskopblick berücksichtigen sie. Bei einer unmöglichen Kombination aus Radius, Spaltbreite und Endwinkel erscheint ein Hinweis. Das Rolldach bleibt unverändert.
+- Beim RC-Gitterrohr wurde das Hauptspiegelgehäuse im 810-mm-Referenzmodell von 147 auf 294 mm verlängert. Außenmaße, 25.048 Dreiecke und 13 Materialgruppen bleiben gleich. Die Proportionen sind an Alluna angelehnt und keine Herstellerzeichnung.
+
+### Logo in der Pluginverwaltung
+
+- Die Pluginliste und der Kopfbereich laden das Farblogo über den Hauptzweig `main`. Dadurch steht es schon für lokal installierte Versionen vor der Veröffentlichung zur Verfügung. Die Einstellungsvorschau verwendet weiterhin die eingebettete Grafik.
+- Der Versionswechsel lässt die Logo-Adresse unverändert. Die Paketprüfung kontrolliert die Adresse in den Metadaten und im Manifest.
+
+### Hinweise von Stefan
+
+- In `Dome3D/Options.xaml.cs` ist der ungenutzte Handler `Hyperlink_RequestNavigate` samt `Process.Start` entfernt. Der nicht eingebundene Aufruf kann damit unter .NET 8 keinen Fehler mehr auslösen.
+- In `Dome3D/TelescopeModel/DomeModelVM.cs` übergibt die Teleskopabfrage die Hemisphäre an `LoadModel`. Der WPF-Dispatcher erstellt das Kompassmaterial mit `MaterialHelper.CreateImageMaterial`, aktualisiert die gespeicherte Hemisphäre und benachrichtigt die Anzeige. Eine neue Grafik wird nur beim ersten Aufruf und beim Halbkugelwechsel benötigt.
+
+### Lokale Installation und Tests
+
+- `Test-Dome3D.cmd` prüft das Projekt ohne Installation. `Install-Dome3D.cmd` führt den Build und die Windows-Prüfungen vor dem Schließen von N.I.N.A. aus.
+- Eine einzelne laufende Instanz wird regulär zum Beenden aufgefordert. Bei mehreren Instanzen oder ausbleibendem Schließen bricht der Installer ab. Er beendet keinen Prozess zwangsweise.
+- Sicherung außerhalb des Pluginverzeichnisses, Prüfung beider DLLs, aller zehn Modelle und beider Kompassgrafiken. Bei einem Fehler während des Austauschs versucht der Installer, die bisherige Version wiederherzustellen.
+- Nach erfolgreicher Installation startet die zuvor verwendete Programmdatei erneut. Bei zuvor geschlossenem N.I.N.A. wird ein eindeutiger Standardpfad verwendet. Die Parameter `-NinaPath` und `-NoRestart` erlauben eine eigene Vorgabe.
+- Neue Prüfungen für Spaltgeometrie, Teleskopblick, Vergrößerung und Verkleinerung der Vorschau, Profilwechsel, Rubriken, Bildlauf und Sprachabdeckung. `BuildRelease.cmd` erstellt das Versionspaket mit Prüfsumme, Manifest und Versionshistorien lokal.
+
 ## 1.1.0.0
 
 - Neue Option Rolldach statt Kuppel. Gebäudelänge, Gebäudebreite, Wandhöhe, Rollrichtung und maximale Öffnung sind einstellbar. Als Dachform stehen Satteldach mit Giebel, Pultdach und Flachdach zur Wahl, dazu Neigung, Seitenhöhe, Überstand, Dicke und Dachfarbe. Die Schienen laufen auf Auslegern mit Stützen weiter. Länge, Stützenzahl und Balkenbreite sind einstellbar.

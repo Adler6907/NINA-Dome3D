@@ -39,6 +39,7 @@ namespace NINA.Dome3D {
         }
 
         private void ProfileService_ProfileChanged(object sender, EventArgs e) {
+            RaisePropertyChanged(nameof(OptionsProfileKey));
             NotifyDomeOptionsChanged();
             DomeLocaleChanged(sender, e);
             NotifyModelColorChanged();

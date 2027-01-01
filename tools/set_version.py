@@ -19,7 +19,8 @@ def main(value):
     print("Dome3D",old,"->",value)
     files={}
     manifest["Version"]=dict(zip(fields,new))
-    for k in ("FeaturedImageURL","ScreenshotURL","AltScreenshotURL"):
+    # The plugin manager must be able to fetch the logo before a release tag exists.
+    for k in ("ScreenshotURL","AltScreenshotURL"):
         manifest["Descriptions"][k]=manifest["Descriptions"][k].replace("/v"+old+"/","/v"+value+"/")
     manifest["Installer"]["URL"]=manifest["Installer"]["URL"].replace("/v"+old+"/","/v"+value+"/").replace("Dome3D-"+old+".zip","Dome3D-"+value+".zip")
     files[f]=(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n").encode()
@@ -28,7 +29,7 @@ def main(value):
         data=p.read_bytes()
         if path=="README.md":
             # Never change historical screenshot captions or release notes.
-            for template in ("**New in {}**","**{} · Windows","Dome3D-{}.zip"):
+            for template in ("**New in {}**","**Local test build {}**","**{} · Windows","Dome3D-{}.zip"):
                 data=data.replace(template.format(old).encode(),template.format(value).encode())
         else:
             data=data.replace(old.encode(),value.encode())

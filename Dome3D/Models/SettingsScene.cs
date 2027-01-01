@@ -1,7 +1,9 @@
 ﻿// Independent scene for the options tab. The same HelixViewport3D bindings,
 // equipment, compass, dome and transforms are used in Imaging.
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using NINA.Dome3D.TelescopeModel;
 using System.Linq;
 using System.Windows.Media.Media3D;
 
@@ -20,6 +22,15 @@ namespace NINA.Dome3D.Classes {
 
         public event PropertyChangedEventHandler PropertyChanged;
         private void Notify(string name) => PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(name));
+        internal EnclosureScene Enclosure => DomeModel == null ? null : dome;
+        internal IReadOnlyList<OpticalAxis> Axes => equipment.Axes;
+        public IReadOnlyList<TelescopeView> TelescopeViews { get; private set; } = Array.Empty<TelescopeView>();
+        internal void ShowViews(IReadOnlyList<TelescopeView> views) {
+            if (views.Count == 0 && TelescopeViews.Count == 0) return;
+            TelescopeViews = views;
+            Notify(nameof(TelescopeViews));
+        }
+
         public string Name => "";
         public bool CameraVis => false;
         public Model3DGroup SupportModel { get; private set; }
@@ -61,7 +72,7 @@ namespace NINA.Dome3D.Classes {
 
         internal void Apply(RigSettings settings,Vector3D pivot,double x,double y,
                 DomeAppearance appearance,double radius,bool visible,double azimuth,string shutter,
-                Material rose,string status,RoofSettings? roof=null) {
+                Material rose,string status,RoofSettings? roof=null,double fade=0) {
             if (built!=settings) {
                 var parts=equipment.Build(settings);
                 SupportModel=parts.Stand;
@@ -92,7 +103,11 @@ namespace NINA.Dome3D.Classes {
                     dome=roof.HasValue ? new RoofScene(roof.Value,appearance) : new DomeScene(radius,appearance);
                     dome.ViewFrom(position);
                 }
+                dome.Fade=fade;
                 dome.Update(azimuth,shutter);
+            } else {
+                Stop();
+                ShowViews(Array.Empty<TelescopeView>());
             }
             var next=visible ? dome.Model : null;
             if (DomeModel!=next) { DomeModel=next; Notify(nameof(DomeModel)); }

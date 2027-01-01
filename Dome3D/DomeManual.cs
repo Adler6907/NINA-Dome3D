@@ -59,6 +59,10 @@ namespace NINA.Dome3D {
             string body = string.Join("\n\n", new[] {
                 "# Dome3D – " + a[0],
                 t["Intro"],
+                "## " + t["NewAngles1200"],
+                "**" + t["Piggyback"] + " · " + t["PiggyAngle"] + "**  \n" + t["PiggyAngleHint"],
+                "**" + t["TrainAngle"] + "**  \n" + t["TrainAngleHint"],
+                "0–360° · " + t["AngleGuide"],
                 "## " + Loc.Instance["LblImaging"], a[2],
                 "## " + t["ModelOptions"], a[3],
                 t["TrainHint"],
@@ -67,8 +71,9 @@ namespace NINA.Dome3D {
                 t["MainOffset"] + " 150 mm · " + t["SecondOffset"] + " 270 mm · " + t["SwapSides"] + " ↔",
                 "## " + t["Piggyback"], t["PiggyHint"],
                 "## " + t["Geometry"], a[4],
+                t["SlitBottom"] + " · " + t["SlitBottomHint"],
                 "## " + t["RollOffRoof"], t["RoofHint"],
-                t["RoofTravel"] + " 0–20000 mm · " + t["FrontFade"] + " 0–100 %",
+                t["RoofTravel"] + " 0–20000 mm",
                 "## " + t["RigTitle"],
                 t["RigHint"],
                 t["PolarAltitude"] + " · " + t["PolarAuto"] + " / " + t["PolarManual"] + " 0–90°",
@@ -80,6 +85,10 @@ namespace NINA.Dome3D {
                     t["PierArmWidth"] + " 160–600 mm (" + t["Default"] + " 240 mm)",
                 "## " + t["ModelColour"] + " / " + t["PierColour"] + " / " + t["ObservatoryColour"], a[5],
                 a[6],
+                "## " + t["Markings"],
+                t["Preview"] + " · " + t["FrontFade"] + " 0–100 %",
+                t["ShowViewSwitch"] + " · " + t["ViewSwitchHint"],
+                t["ViewHint"],
                 "## " + t["Shutter"], t["Opening"]+" 🟡 · "+t["Closing"]+" 🟢 · "+t["Error"]+" 🔴 · 50% ("+t["Symbolic"]+")",
                 "Point3D · Drew McDermott  /  Green Swamp Server · Rob Morgan  /  Dome3D · Andreas Schminder @adler_69, @adler & @photon. Developed with AI assistance.",
                 "**" + a[8] + "**"
@@ -106,7 +115,7 @@ namespace NINA.Dome3D {
     // PluginBase.Descriptions is not virtual. Reimplement the interface so both
     // NINA's interface consumer and WPF's concrete property binding get localized text.
     public partial class Dome3DPlugin : IPluginManifest {
-        public new IPluginDescription Descriptions => DomeManual.Describe(DomeText,base.Descriptions,"https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v" + typeof(Dome3DPlugin).Assembly.GetName().Version + "/Dome3D/Resources/Dome3D_Logo.png");
+        public new IPluginDescription Descriptions => DomeManual.Describe(DomeText,base.Descriptions,"https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/Dome3D/Resources/Dome3D_Logo.png");
         IPluginDescription IPluginManifest.Descriptions => Descriptions;
     }
 }

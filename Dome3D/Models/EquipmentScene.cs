@@ -13,20 +13,21 @@ namespace NINA.Dome3D.Classes {
     // positions of the two optical axes, measured from the DEC axis.
     internal readonly record struct SideTube(
         string Tube, Color Paint, double Length, double Diameter, double Camera,
-        double X, double MainX, double Shift, double Train) {
+        double X, double MainX, double Shift, double Train, double TrainAngle=0) {
         // Seen from the cameras with the plate below, +X is on the left. The
         // main telescope is there unless the sides are swapped.
         internal static SideTube Place(string tube, Color paint, double length, double diameter,
                 double camera, double mainDistance, double distance, bool swap,
-                double shift=0, double train=RigSettings.DefaultTrain) =>
-            new(tube,paint,length,diameter,camera,swap ? distance : -distance,swap ? -mainDistance : mainDistance,shift,train);
+                double shift=0, double train=RigSettings.DefaultTrain, double trainAngle=0) =>
+            new(tube,paint,length,diameter,camera,swap ? distance : -distance,swap ? -mainDistance : mainDistance,shift,train,trainAngle);
     }
 
-    // Telescope carried on top of the main or the second one. The shift is
-    // relative to the telescope below, positive to the front.
+    // The piggyback position is relative to the main or second telescope.
+    // Shift is positive to the front. Angle rotates its saddle around the host.
     internal readonly record struct PiggyTube(
         string Tube, Color Paint, double Length, double Diameter, double Camera,
-        double Shift=0, double Train=RigSettings.DefaultTrain, bool OnSecond=false);
+        double Shift=0, double Train=RigSettings.DefaultTrain, bool OnSecond=false,
+        double Angle=0, double TrainAngle=0);
 
     internal readonly record struct RigSettings(
         double Height, double Top, double Foot, double Rise, double Camera,
@@ -45,7 +46,9 @@ namespace NINA.Dome3D.Classes {
         // Tube end to the back of the camera.
         double Train=RigSettings.DefaultTrain,
         // Null shows no piggyback telescope.
-        PiggyTube? Piggy=null) {
+        PiggyTube? Piggy=null,
+        // Newtonian focuser angle relative to the tube’s own saddle.
+        double TrainAngle=0) {
         internal const double DefaultTrain=245;
     }
 
@@ -292,6 +295,22 @@ namespace NINA.Dome3D.Classes {
             return (r*scale,top*scale,(d[0]*.5+d[3])*scale);
         }
 
+        // From the rear towards the opening (-Y), looking with the saddle below,
+        // +Z is up and -X is right. Positive angles run clockwise in this frame.
+        private static Matrix3D AroundTube(double x,double z,double degrees) {
+            var turn=Matrix3D.Identity;
+            if (degrees%360!=0)
+                turn.RotateAt(new Quaternion(new Vector3D(0,-1,0),degrees),new Point3D(x,0,z));
+            return turn;
+        }
+
+        private static Transform3D Then(Transform3D local,Matrix3D turn) {
+            if (turn.IsIdentity) return local;
+            var result=local.Value;
+            result.Append(turn);
+            return new MatrixTransform3D(result);
+        }
+
         // Clear distance between telescopes standing next to each other. The
         // cameras are not included. Different diameters also separate the axes
         // in height. A piggyback telescope is checked against the neighbour of
@@ -301,13 +320,15 @@ namespace NINA.Dome3D.Classes {
             var side=s.Side.Value;
             var a=Extent(s.Tube,s.Diameter);
             var b=Extent(side.Tube,side.Diameter);
-            double x=side.X-side.MainX;
-            double Between(double za,double ra,double zb,double rb) => Math.Sqrt(x*x+(za-zb)*(za-zb))-ra-rb;
-            double gap=Between(a.Height,a.Radius,b.Height,b.Radius);
+            double Between(double x,double z,double ra,double rb) => Math.Sqrt(x*x+z*z)-ra-rb;
+            double gap=Between(side.X-side.MainX,b.Height-a.Height,a.Radius,b.Radius);
             if (s.Piggy is PiggyTube piggy) {
                 var c=Extent(piggy.Tube,piggy.Diameter);
                 var (host,other)=piggy.OnSecond ? (b,a) : (a,b);
-                gap=Math.Min(gap,Between(host.Height+host.Top+SaddleHeight+c.Height,c.Radius,other.Height,other.Radius));
+                var (x,otherX)=piggy.OnSecond ? (side.X,side.MainX) : (side.MainX,side.X);
+                var axis=AroundTube(x,host.Height,piggy.Angle).Transform(
+                    new Point3D(x,0,host.Height+host.Top+SaddleHeight+c.Height));
+                gap=Math.Min(gap,Between(axis.X-otherX,axis.Z-other.Height,c.Radius,other.Radius));
             }
             return gap;
         }
@@ -334,7 +355,8 @@ namespace NINA.Dome3D.Classes {
                 model.Transform=transform;
                 group.Children.Add(model);
             }
-            void PutTelescope(string file,Color paint,double length,double diameter,double camera,double x,double z,double shift,double trainLength) {
+            void PutTelescope(string file,Color paint,double length,double diameter,double camera,double x,double z,double shift,double trainLength,
+                    double trainAngle,Matrix3D placement) {
                 var ota=Telescope(file);
                 var size=ota.Dimensions;
                 double across=diameter>0 ? diameter/size[0] : 1;
@@ -343,7 +365,8 @@ namespace NINA.Dome3D.Classes {
                 // telescopes the primary at the rear limits the beam.
                 string design=Path.GetFileNameWithoutExtension(file);
                 bool front=design=="Refractor" || design=="SchmidtCassegrain";
-                axes.Add(new OpticalAxis(x,z,(front ? -size[1] : size[2])*along-shift,size[0]*across));
+                var centre=placement.Transform(new Point3D(x,0,z));
+                axes.Add(new OpticalAxis(centre.X,centre.Z,(front ? -size[1] : size[2])*along-shift,size[0]*across));
                 materials["Paint"]=new DiffuseMaterial(new SolidColorBrush(paint));
                 materials["Paint"].Freeze();
                 var shell=Map(across,along,across,x,-shift,z);
@@ -354,14 +377,24 @@ namespace NINA.Dome3D.Classes {
                 var train=size[5]==0
                     ? Map(cd,1,cd,x,size[2]*(along-1)-shift,z)
                     : Map(cd,cd,1,x,size[5]*(along-cd)-shift,z+sideBase*(across-1));
+                // Resize first. Rotate the Newtonian base, secondary mirror and
+                // camera about their own axis before placing the entire assembly.
+                var focus=placement;
+                if (size[5]!=0) {
+                    focus=AroundTube(x,z,trainAngle);
+                    focus.Append(placement);
+                }
+                var body=Then(shell,placement);
+                var adapter=Then(shell,focus);
+                var cameraTransform=Then(train,focus);
                 foreach (var part in ota.Parts) {
                     Put(tube,part,part.Motion switch {
-                        "Tube"=>shell,"Train"=>train,
+                        "Tube"=>body,"Focus"=>adapter,"Train"=>cameraTransform,
                         _=>throw new InvalidDataException("Unexpected OTA part " + part.Motion)
                     },part.Motion=="Train" ? Extend(part.Geometry,trainLength,size[5]==0 ? size[2] : sideBase,size[5]!=0) : null);
                 }
             }
-            PutTelescope(s.Tube,s.Paint,s.Length,s.Diameter,s.Camera,dx,axis,s.Shift,s.Train);
+            PutTelescope(s.Tube,s.Paint,s.Length,s.Diameter,s.Camera,dx,axis,s.Shift,s.Train,s.TrainAngle,Matrix3D.Identity);
 
             var root=Path.GetDirectoryName(s.Tube);
             RigAsset Common(string file) => Get(Path.Combine(root,file+".obj"));
@@ -373,7 +406,8 @@ namespace NINA.Dome3D.Classes {
             if (s.Side is SideTube second) {
                 // Both saddles stand on the plate. The plate sits on the DEC axis.
                 PutTelescope(second.Tube,second.Paint,second.Length,second.Diameter,second.Camera,
-                    second.X,seat+Extent(second.Tube,second.Diameter).Height,second.Shift,second.Train);
+                    second.X,seat+Extent(second.Tube,second.Diameter).Height,second.Shift,second.Train,
+                    second.TrainAngle,Matrix3D.Identity);
                 const double margin=95;
                 double x0=Math.Min(0,Math.Min(dx,second.X))-margin, x1=Math.Max(0,Math.Max(dx,second.X))+margin;
                 tube.Children.Add(new GeometryModel3D(Plate(x0,x1,join-PlateThickness,join),Finish("Metal")));
@@ -382,22 +416,24 @@ namespace NINA.Dome3D.Classes {
             }
             Transform3D piggyClamp=null;
             if (s.Piggy is PiggyTube piggy) {
-                // A saddle on top of the carrying telescope moves along with it.
+                // Roll the riser, saddle and piggyback telescope together about the host.
                 bool onSecond=piggy.OnSecond && s.Side.HasValue;
                 var (file,diameter,x,y)=onSecond
                     ? (s.Side.Value.Tube,s.Side.Value.Diameter,s.Side.Value.X,-s.Side.Value.Shift)
                     : (s.Tube,s.Diameter,dx,-s.Shift);
                 var host=Extent(file,diameter);
                 double centre=seat+host.Height, deck=centre+host.Top;
+                var placement=AroundTube(x,centre,piggy.Angle);
                 double radius=(diameter>0 ? diameter : Telescope(file).Dimensions[0])/2;
                 // Riser from the shell to the saddle, which clears the tube rings.
                 double half=Math.Min(50,radius*.6);
                 var riser=new GeometryModel3D(Plate(-half,half,centre+Math.Sqrt(radius*radius-half*half),deck+1,70,Math.Min(8,half/3)),Finish("Black"));
-                riser.Transform=new TranslateTransform3D(x,y,0);
+                riser.Transform=Then(new TranslateTransform3D(x,y,0),placement);
                 tube.Children.Add(riser);
-                piggyClamp=new TranslateTransform3D(x,y,deck+SaddleHeight-147);
+                piggyClamp=Then(new TranslateTransform3D(x,y,deck+SaddleHeight-147),placement);
                 PutTelescope(piggy.Tube,piggy.Paint,piggy.Length,piggy.Diameter,piggy.Camera,x,
-                    deck+SaddleHeight+Extent(piggy.Tube,piggy.Diameter).Height,piggy.Shift-y,piggy.Train);
+                    deck+SaddleHeight+Extent(piggy.Tube,piggy.Diameter).Height,piggy.Shift-y,piggy.Train,
+                    piggy.TrainAngle,placement);
             }
             double neckHeight=Math.Max(1,join-92);
             double shear=neckX/34;

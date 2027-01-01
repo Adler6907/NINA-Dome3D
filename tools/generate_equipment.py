@@ -118,7 +118,8 @@ def vanes(y,r,newton=False):
     ring('Metal',y-22,y-18,s*.74,e=1)
     bolts('Tube_Black',O,mul(Y,-1),-y+22,s*.45,2.7,3)
     if newton:
-        wheel('Tube_Glass',(0,y+26,0),unit(add(Y,mul(Z,-1))),-3,3,s*1.12,n=32)
+        # The diagonal and the focuser base follow the Newtonian imaging train.
+        wheel('Focus_Glass',(0,y+26,0),unit(add(Y,mul(Z,-1))),-3,3,s*1.12,n=32)
     else:
         turn('Tube_Shadow',O,Y,[(y+12,s*.92),(y+44,s*1.10),(y+44,s*1.10-3),(y+12,s*.92-3),(y+12,s*.92)])
 def rear_cell(r,b):
@@ -213,15 +214,19 @@ def tube(name):
         ring('Paint',f,f+58,r,r-12,2)
         ring('Black',f-0.1,f+12,r+1,r-12,1)
         ring('Black',f+50,f+68,r+1,r-13,1)
-        ring('Paint',b-135,b-21,r,r-10,2)
-        ring('Black',b-147,b-128,r+1,r-13,1)
+        # The primary sleeve extends towards the spider. Use the same
+        # ring and the same eight rods. Neither optical surface moves.
+        cell_front=b-294   # rear housing including both rims, in mm
+        joint=cell_front+5
+        ring('Paint',cell_front+12,b-21,r,r-10,2)
+        ring('Black',cell_front,cell_front+19,r+1,r-13,1)
         for i in range(4):
             t=pi*i/2+pi/4
             high=add(mul(radial(t),r-9),mul(Y,f+64))
-            low=add(mul(radial(t-pi/4),r-9),mul(Y,b-142))
+            low=add(mul(radial(t-pi/4),r-9),mul(Y,joint))
             for a in (high,low): wheel('Tube_Metal',a,Y,-12,12,13,n=12,e=2)
             for s in (-1,1):
-                q=add(mul(radial(t+s*pi/4),r-9),mul(Y,b-142))
+                q=add(mul(radial(t+s*pi/4),r-9),mul(Y,joint))
                 rod('Tube_Graphite',high,q,8.5,14)
                 for x,y in ((high,q),(q,high)):
                     rod('Tube_Bronze',x,add(x,mul(unit(sub(y,x)),36)),10,14)
@@ -261,7 +266,7 @@ def tube(name):
             for i in range(3):
                 q=radial(i*pi/3)
                 rod('Tube_Metal',add(mul(q,50),mul(Y,b+9)),add(mul(q,-50),mul(Y,b+9)),2.3)
-            block('Tube_Black',(0,side,r-5),(77,105,22),bevel=6)
+            block('Focus_Black',(0,side,r-5),(77,105,22),bevel=6)
         if sct: wheel('Tube_Metal',(-80,b,0),Y,0,29,12,n=20,e=2)
         rail(r,f,b,drop,not (rc or sct),sct)
     if side: camera((0,side,r+5),Z)

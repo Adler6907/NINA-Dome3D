@@ -1,5 +1,6 @@
 """Cross-platform source checks. Windows runs the production geometry separately."""
 import json
+import check_settings
 import math
 import re
 import sys
@@ -27,11 +28,19 @@ def check_manifest():
     assert meta["MinimumApplicationVersion"] == version("MinimumApplicationVersion")
     for k in ("License", "LicenseURL", "Homepage", "Repository", "Issues"):
         assert m[k] == meta[k],k
+    # Local test versions and release candidates have no published tag.
+    logo = "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/Dome3D/Resources/Dome3D_Logo.png"
+    assert meta["FeaturedImageURL"] == logo and logo in read("Dome3D/DomeManual.cs")
+    showcase = "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/docs/showcase/"
+    for index,key in enumerate(("ScreenshotURL","AltScreenshotURL"),1):
+        name=f"showcase{index}.png"
+        assert meta[key]==showcase+name, key
+        assert (root/"docs"/"showcase"/name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     for k in ("FeaturedImageURL","ScreenshotURL","AltScreenshotURL","LongDescription"):
         assert m["Descriptions"][k] == meta[k],k
         if k.endswith("URL"):
             prefix = f"https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/v{v}/"
-            if k != "FeaturedImageURL" and meta[k].startswith("https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/"):
+            if meta[k].startswith("https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/"):
                 prefix = "https://raw.githubusercontent.com/Adler6907/NINA-Dome3D/main/"
             assert meta[k].startswith(prefix) and (root/meta[k][len(prefix):]).is_file()
     assert m["Installer"] == dict(Type="ARCHIVE",ChecksumType="SHA256",Checksum="__SHA256__",
@@ -54,6 +63,19 @@ def check_locales():
         return {k:json.loads("["+s+"]") for k,s in pairs}
     words, guides = collect(strings), collect(manual)
     assert words.keys()==guides.keys() and len(words)==36
+    angles=read("Dome3D/DomeStrings.Enclosure.cs")
+    names=json.loads("["+re.search(r'EnclosureKeys = \{ (.*?) \};',angles)[1]+"]")
+    table=collect(angles)
+    assert table.keys()==words.keys() and set(names).isdisjoint(keys)
+    for k in ('PiggyAngle','TrainAngle','PiggyAngleHint','TrainAngleHint','AngleGuide','NewAngles1200'):
+        assert 't["'+k+'"]' in manual,k
+        pos=names.index(k)
+        for loc,row in table.items():
+            value=row[pos]
+            assert value.strip() and (loc=="en" or value!=table["en"][pos]),(k,loc)
+            if k=='AngleGuide': assert re.findall(r'\d+°',value)==['0°','90°','180°','270°'],loc
+            if k=='NewAngles1200': assert '1.2.0.0' in value,loc
+    print("Both angles, mouseover instructions and 1.2.0.0 feature notes verified for all 36 locales.")
     hints = ("SideHint","PiggyHint","RigHint","TrainHint","BentHint","Intro")
     for key in hints:
         assert 't["'+key+'"]' in manual and key in keys
@@ -64,7 +86,7 @@ def check_locales():
             for key in hints:
                 assert row[keys.index(key)]!=words["en"][keys.index(key)],(lang,key)
     options=ET.fromstring(read("Dome3D/Options.xaml"))
-    assert len(options.findall(".//{*}DomeSlider"))==53
+    assert len(options.findall(".//{*}DomeSlider"))==58
     assert len(options.findall(".//{*}Expander"))==8
     print("36 locales with",len(keys),"keys each, guides and settings verified.")
 
@@ -106,4 +128,5 @@ if __name__=="__main__":
     if not __debug__: sys.exit("Run without -O so assertions are enabled.")
     check_manifest()
     check_locales()
+    check_settings.main()
     check_floor()

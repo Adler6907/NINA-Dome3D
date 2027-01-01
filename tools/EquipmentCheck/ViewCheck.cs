@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using NINA.Dome3D.Classes;
 using NINA.Dome3D.Helpers;
+using NINA.Dome3D.TelescopeModel;
 
 internal static class ViewCheck {
     private static void Verify(bool value,string label) {
@@ -58,6 +59,14 @@ internal static class ViewCheck {
             ApertureView.Render(scene,axis with { X=x },new Vector3D(0,0,1300),0,0,tilt,aperture,field);
         // Negative tilt about X points the front, -Y, up.
         dome.Update(0,"ShutterOpen");
+        foreach (bool side in new[]{true,false}) {
+            var cards=TelescopeViewRenderer.Build(dome,new[]{axis,axis with {X=350}},side,
+                new Vector3D(0,0,1300),0,0,-45,new[]{(250.0,false,2.0),(250.0,true,2.0)},
+                System.Globalization.CultureInfo.InvariantCulture,key=>key);
+            Verify(cards.Count==2 && cards[1].Name==(side ? "SecondTube" : "Piggyback") &&
+                cards[1].Optics.StartsWith("≈") && cards[0].Obstacles.Count==0 &&
+                cards[1].Obstacles.Count>0,"Aperture cards and axis order");
+        }
         var clear=See(dome,-45,2);
         Verify(clear.Centre==1 && clear.Corner==1 && !clear.Blocked[2],"Clear slit");
         // The optical axis lies on the edge of the slit: half of the beam passes.

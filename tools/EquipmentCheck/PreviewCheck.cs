@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using NINA.Dome3D.Classes;
@@ -57,13 +59,32 @@ internal static class PreviewCheck {
         viewModel.Apply(spec,rig.Pivot,-52,45,appearance,1400,true,48,"ShutterClosed",material,"Test");
         Verify(viewModel.DomeModel!=null && viewModel.GroundZ==0 && viewModel.DomeGroundCompass!=null,"Missing scene");
         Verify(viewModel.DomeStatusText=="Test" && viewModel.Model.Children.Count>0,"Model and status");
+        var cards=new TelescopeCards();
+        cards.SetBinding(FrameworkElement.DataContextProperty,
+            new Binding(nameof(SettingsScene.TelescopeViews)) { Source=viewModel,Mode=BindingMode.OneWay });
+        Verify(cards.Visibility==Visibility.Collapsed && viewModel.Axes.Count==1,"Overlay blocks the 3D camera");
+        var views=TelescopeViewRenderer.Build(viewModel.Enclosure,viewModel.Axes,false,
+            viewModel.MountTranslation,viewModel.XAxis,viewModel.YAxis,viewModel.RigTilt,
+            new[]{(406.0,false,1.25)},CultureInfo.GetCultureInfo("de-DE"),key=>key);
+        viewModel.ShowViews(views);
+        Verify(cards.Visibility==Visibility.Visible && cards.Cards.Items.Count==1,"Preview did not switch");
+        Verify(views[0].Image.IsFrozen && views[0].Optics.Contains("1,25°") &&
+            views[0].Name=="MainTelescope" && views[0].Light.Contains("ImageCorner"),"Optics or translated labels");
+        foreach (var size in new[]{new Size(128,96),new Size(96,190),new Size(640,350)}) {
+            cards.Measure(size);
+            cards.Arrange(new Rect(size));
+            Verify(cards.RenderSize.Width<=size.Width && cards.RenderSize.Height<=size.Height,"Clipped telescope view");
+        }
+        viewModel.ShowViews(Array.Empty<TelescopeView>());
+        Verify(cards.Visibility==Visibility.Collapsed && cards.Cards.Items.Count==0,"Return to 3D");
         var tube=viewModel.Model;
         var dome=viewModel.DomeModel;
         var saved=viewModel.Position;
         viewModel.Resize(500,740);
         Verify(viewModel.Position!=saved && double.IsFinite(viewModel.LookDirection.Length),"Resize");
         viewModel.Position=new Point3D(-4000,0,2500);
-        viewModel.Apply(spec,rig.Pivot,-12,56,appearance,1400,true,270,"ShutterOpen",null,"");
+        viewModel.Apply(spec,rig.Pivot,-12,56,appearance,1400,true,270,"ShutterOpen",null,"",fade:65);
+        Verify(viewModel.Enclosure.Fade==65 && viewModel.Position.X==-4000,"Preview fade reset the camera");
         Verify(tube==viewModel.Model && dome==viewModel.DomeModel && viewModel.DomeGroundCompass==null,
             "Unnecessary rebuild or stale compass");
         viewModel.Apply(spec with {Height=1200},rig.Pivot+new Vector3D(0,0,200),-12,56,appearance with {DomeOpacity=64},
@@ -72,7 +93,9 @@ internal static class PreviewCheck {
         Verify(viewModel.Position.X==-4000,"Lost private camera position");
         viewModel.ResetView();
         Verify(viewModel.Position.X!=-4000,"Reset failed");
+        viewModel.ShowViews(views);
         viewModel.Apply(spec,rig.Pivot,-52,45,appearance,1400,false,48,"ShutterOpen",null,"");
+        Verify(viewModel.Enclosure==null && cards.Visibility==Visibility.Collapsed,"Stale view without enclosure");
         Verify(viewModel.DomeModel==null && viewModel.SupportModel!=null,"Equipment-only view");
         viewModel.Stop();
         Console.WriteLine("Passed preview, profile, resizing, camera and layer checks.");

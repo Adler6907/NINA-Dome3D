@@ -20,6 +20,17 @@ namespace NINA.Dome3D.Controls
     /// </summary>
     public partial class HelixViewport3D
     {
+        public event System.EventHandler ToggleTelescopeViewRequested;
+
+        // Preview runs before Helix handles camera gestures. Only intercept
+        // the second left click, including when it lands on a telescope card.
+        private void OnViewClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (e.ClickCount < 2 || e.ClickCount % 2 != 0 || ToggleTelescopeViewRequested == null) return;
+            e.Handled = true;
+            ToggleTelescopeViewRequested(this, System.EventArgs.Empty);
+        }
+
         public HelixViewport3D()
         {
             InitializeComponent();

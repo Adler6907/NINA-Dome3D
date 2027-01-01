@@ -8,8 +8,9 @@ internal static class Program {
     [STAThread]
     private static int Main() {
         string dir=Path.Combine(AppContext.BaseDirectory,"Resources");
-        int failures=0;
+        int failures=0, groups=0;
         void RunGroup(string name, Action check) {
+            ++groups;
             try {
                 check();
                 Console.WriteLine($"PASS {name}");
@@ -23,11 +24,15 @@ internal static class Program {
         // blocks the release before the Git push and package upload.
         RunGroup("Compass", OptionsCheck.CheckDisc);
         RunGroup("WPF editor", OptionsCheck.CheckEditor);
+        RunGroup("Options navigation", NavigationCheck.Run);
+        RunGroup("Localized hints", NavigationCheck.CheckHelp);
         RunGroup("Preview", () => PreviewCheck.Run(Path.Combine(dir,"RitcheyChretien.obj")));
         RunGroup("Roll-off roof", () => RoofCheck.Run(Path.Combine(dir,"RitcheyChretien.obj")));
         RunGroup("Telescope view", () => ViewCheck.Run(Path.Combine(dir,"RitcheyChretien.obj")));
+        RunGroup("Horizontal slit bottom", SlitCheck.Run);
+        RunGroup("Mounting and imaging train angles", () => AngleCheck.Run(dir));
         RunGroup("Equipment", () => CheckEquipment(dir));
-        Console.WriteLine($"WPF checks · {failures} failed groups out of 6");
+        Console.WriteLine($"WPF checks · {failures} failed groups out of {groups}");
         return failures == 0 ? 0 : 1;
     }
 

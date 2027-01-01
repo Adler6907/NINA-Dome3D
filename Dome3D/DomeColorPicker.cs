@@ -95,6 +95,8 @@ namespace NINA.Dome3D {
             var left = new StackPanel();
             columns.Children.Add(left);
             left.Children.Add(_sv);
+            _sv.ToolTip = Controls.SettingHelp.Content(t,"HSV");
+            _hue.ToolTip = Controls.SettingHelp.Content(t,"H");
             // Horizontal white-to-transparent and vertical transparent-to-black
             // overlays yield an exact HSV saturation/value plane.
             var white = new Rectangle { Width = _sv.Width, Height = _sv.Height, IsHitTestVisible = false,
@@ -150,6 +152,9 @@ namespace NINA.Dome3D {
             AddField(right,4,"G","");
             AddField(right,5,"B","");
             AddField(right,6,"HEX","");
+            string[] topics = { "H","S","V","R","G","B","HEX" };
+            for (int i=0; i<_values.Length; i++)
+                _values[i].ToolTip=Controls.SettingHelp.Content(t,topics[i]);
             container.Children.Add(columns);
 
             _error = Caption(t["Invalid"] + " · #RRGGBB / HSV / RGB", Bad);

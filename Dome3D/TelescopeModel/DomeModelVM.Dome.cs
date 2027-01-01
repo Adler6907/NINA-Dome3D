@@ -33,19 +33,7 @@ namespace NINA.Dome3D.TelescopeModel {
             }
         }
 
-        // Slider below the view. Saved in the profile like the other settings.
-        public string FrontFadeLabel => LocalText["FrontFade"];
-        public double DomeFrontFade {
-            get => PreviewValue(DomePreviewOptions.DomeFrontFade, 0, 0, 100);
-            set {
-                if (!double.IsFinite(value)) return;
-                value = Math.Clamp(Math.Round(value), 0, 100);
-                if (value == DomeFrontFade) return;
-                _pluginOptions.SetValueDouble(DomePreviewOptions.DomeFrontFade, value);
-                if (_domeScene != null) _domeScene.Fade = value;
-                RaisePropertyChanged(nameof(DomeFrontFade));
-            }
-        }
+        private double DomeFrontFade => PreviewValue(DomePreviewOptions.DomeFrontFade, 0, 0, 100);
 
         public GeometryModel3D DomeGroundCompass =>
             _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeShowGroundCompass, true)
@@ -102,11 +90,12 @@ namespace NINA.Dome3D.TelescopeModel {
         }
 
         private void DomeLocaleChanged(object sender, EventArgs e) {
-            RaisePropertyChanged(nameof(FrontFadeLabel));
+            RaisePropertyChanged(nameof(DomeText));
             RaisePropertyChanged(nameof(TelescopeViewLabel));
             RefreshDomeFromMediator();
         }
 
+        public DomeStrings DomeText => LocalText;
         private DomeStrings LocalText => new DomeStrings(_profileService.ActiveProfile?.ApplicationSettings?.Language);
 
         private void DomeProfileChanged(object sender, EventArgs e) {
@@ -114,8 +103,7 @@ namespace NINA.Dome3D.TelescopeModel {
                 return;
             }
             ObserveDomeSettings();
-            RaisePropertyChanged(nameof(DomeFrontFade));
-            RaisePropertyChanged(nameof(FrontFadeLabel));
+            RaisePropertyChanged(nameof(DomeText));
             RaisePropertyChanged(nameof(TelescopeViewLabel));
             RaisePropertyChanged(nameof(ShowTelescopeView));
             RefreshDomeFromMediator();
@@ -133,15 +121,22 @@ namespace NINA.Dome3D.TelescopeModel {
             }
         }
 
+        private void RefreshViewOptions(bool includeCompass=false) {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (_domeDisposed || dispatcher == null || dispatcher.HasShutdownStarted) return;
+            void RefreshDisplay() {
+                if (_domeDisposed) return;
+                RaisePropertyChanged(nameof(ShowTelescopeSwitch));
+                if (includeCompass) RaisePropertyChanged(nameof(DomeGroundCompass));
+                if (_domeScene != null) _domeScene.Fade = DomeFrontFade;
+            }
+            if (dispatcher.CheckAccess()) RefreshDisplay();
+            else dispatcher.BeginInvoke(new Action(RefreshDisplay));
+        }
+
         private void RefreshDomeFromMediator() {
             if (_domeDisposed) return;
-            var dispatcher = Application.Current?.Dispatcher;
-            if (dispatcher != null && !dispatcher.HasShutdownStarted) {
-                if (dispatcher.CheckAccess()) RaisePropertyChanged(nameof(DomeGroundCompass));
-                else dispatcher.BeginInvoke(new Action(() => {
-                    if (!_domeDisposed) RaisePropertyChanged(nameof(DomeGroundCompass));
-                }));
-            }
+            RefreshViewOptions(includeCompass:true);
             if (_domeMediator == null) return;
             try {
                 UpdateDeviceInfo(_domeMediator.GetInfo());
@@ -260,9 +255,15 @@ namespace NINA.Dome3D.TelescopeModel {
                 DomeWallTypography.ResolveFamily(_pluginOptions.GetValueString(
                     DomePreviewOptions.DomeWallFontFamily,DomeWallTypography.DefaultFamily)),
                 PreviewValue(DomePreviewOptions.DomeWallLetterHeight,DomeWallTypography.DefaultHeight,
-                    DomeWallTypography.MinHeight,DomeWallTypography.MaxHeight));
+                    DomeWallTypography.MinHeight,DomeWallTypography.MaxHeight),
+                roof.HasValue ? 0 : PreviewValue(DomePreviewOptions.DomeSlitBottom, 0, 0, 3000));
             if (!roof.HasValue && appearance.SlitWidth >= 2.0*radius*Math.Cos(0.012)) {
                 HideDome(t.InvalidField("SlitWidth"));
+                return;
+            }
+            if (!roof.HasValue && appearance.SlitBottom > DomeScene.MaxSlitBottom(
+                    radius, appearance.SlitWidth, appearance.SlitBeyondZenith)) {
+                HideDome(t.InvalidField("SlitBottom"));
                 return;
             }
             bool current = _domeScene != null && _domeScene.Appearance == appearance && (roof.HasValue
@@ -277,7 +278,7 @@ namespace NINA.Dome3D.TelescopeModel {
                 DomeModel = _domeScene.Model;
                 if (roof.HasValue)
                     Logger.Info($"Dome3D: roll-off roof {roof.Value.Length:F0} x {roof.Value.Width:F0} mm, wall={appearance.WallHeight:F0} mm, opening={roof.Value.Travel:F0} mm.");
-                else Logger.Info($"Dome3D: scene radius={radius:F1} mm, wall={appearance.WallHeight:F1} mm, slit={appearance.SlitWidth:F1} mm.");
+                else Logger.Info($"Dome3D: scene radius={radius:F1} mm, wall={appearance.WallHeight:F1} mm, slit={appearance.SlitWidth:F1} mm, bottom={appearance.SlitBottom:F1} mm above ring.");
             } else {
                 _domeScene.Fade = DomeFrontFade;
                 _domeScene.Update(azimuth, shutter);

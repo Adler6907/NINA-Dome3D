@@ -6,11 +6,12 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 import generate_equipment as gen
+import check_slit
 
 root=gen.ROOT.parent
 files={**gen.SPECS,'Pier':(),'MountBase':(),'Polar':(),'Drive':()}
 expected={'Pier':{'Body','Cap','Foot'},'MountBase':{'Base','Hub','Fork'},
-          'Drive':{'Drive','Neck','Clamp'},'Polar':{'Polar'}}
+          'Drive':{'Drive','Neck','Clamp'},'Polar':{'Polar'},'Reflector':{'Tube','Train','Focus'}}
 materials={'Glass','White','Black','Graphite','Metal','Paint','Bronze','Shadow','Camera'}
 def check(name,dims):
     path=gen.ROOT/(name+'.obj')
@@ -64,6 +65,21 @@ def check(name,dims):
                     seat=axis+(dia/2+drop)*(sd-1)-(dia/2+drop)*sd
                     assert abs(seat-(axis-dia/2-drop))<1e-6
                     assert abs(cd*110-camera)<1e-7
+    if name=='Reflector':
+        # The base and diagonal were regrouped without adding any faces.
+        assert (len(vertices)-1,len(faces))==(10644,21004)
+        assert sorted(k for k in lines if k.startswith('o Focus_'))==['o Focus_Black','o Focus_Glass']
+        assert all(abs(vertices[i][1]-side)<53 for i in bounds['Focus'])
+        assert min(vertices[i][2] for i in bounds['Focus'])<0
+        assert max(vertices[i][2] for i in bounds['Focus'])>=lo
+        assert max(vertices[i][2] for i in bounds['Tube'] if abs(vertices[i][1]-side)<53)<lo
+    if name=='RitcheyChretienTruss':
+        assert len(faces)<=25048 and len(vertices)-1<=12670
+        assert sum(line.startswith('o ') for line in lines)==13
+        assert dims==(336,427,383,36,365,0)
+        # Rim on the sky-facing end of the primary housing.
+        rim=[v[1] for v in vertices[1:] if v[1]>0 and abs(math.hypot(v[0],v[2])-169)<1e-4]
+        assert abs(min(rim)-(rear-294+1))<.001
     if name=='Pier':
         assert min(a[2] for a in vertices[1:])==0 and max(a[2] for a in vertices[1:])==1000
         assert abs(max(math.hypot(*vertices[i][:2]) for i in bounds['Cap'] if vertices[i][2]>=990)-145)<1e-5
@@ -84,6 +100,8 @@ def check(name,dims):
     return len(faces)
 
 def main():
+    check_slit.compare()
+    check_slit.check_asset()
     assert set(p.stem for p in gen.ROOT.glob('*.obj'))==set(files)
     print(sum(check(*item) for item in files.items()),'triangles in ten source meshes')
     for lat in (0,-35,-51.18,-65,-90):
@@ -116,6 +134,7 @@ def main():
     for field in ('PierHeight','PierTop','PierFoot','MountRise','CameraDiameter','PierArm','PierArmWidth',
                   'OtaOffset','Ota2Offset','Ota2Length','Ota2Diameter','Ota2Camera',
                   'OtaShift','TrainLength','Ota2Shift','Ota2Train',
+                  'TrainAngle','Ota2TrainAngle','PiggyAngle','PiggyTrainAngle',
                   'PiggyLength','PiggyDiameter','PiggyCamera','PiggyShift','PiggyTrain'):
         assert 'Binding Dome'+field+',' in view
         assert 'public double Dome'+field in options
@@ -128,7 +147,7 @@ def main():
     expected={
         'XOffset':(-360,360,1), 'YOffset':(-360,360,1), 'ZOffset':(-360,360,1),
         'DomeWallHeight':(100,10000,10), 'DomeSlitWidth':(50,10000,10),
-        'DomeSlitEnd':(-85,85,1), 'DomeWallOpacity':(0,100,1), 'DomeOpacity':(0,100,1),
+        'DomeSlitBottom':(0,3000,5), 'DomeSlitEnd':(-85,85,1), 'DomeWallOpacity':(0,100,1), 'DomeOpacity':(0,100,1),
         'DomeShutterOpacity':(0,100,1), 'DomeOtaLength':(0,10000,10),
         'DomeOtaDiameter':(0,10000,5), 'DomePierHeight':(300,5000,10),
         'DomePierTop':(240,600,5), 'DomePierFoot':(240,2000,10),
@@ -138,6 +157,8 @@ def main():
         'DomeOtaOffset':(0,2000,5), 'DomeOta2Offset':(0,2000,5), 'DomeOta2Length':(0,10000,10),
         'DomeOta2Diameter':(0,10000,5), 'DomeOta2Camera':(40,220,1),
         'DomeOtaShift':(-1000,1000,5), 'DomeOta2Shift':(-1000,1000,5),
+        'DomeTrainAngle':(0,360,1), 'DomeOta2TrainAngle':(0,360,1),
+        'DomePiggyAngle':(0,360,1), 'DomePiggyTrainAngle':(0,360,1),
         'DomeTrainLength':(100,2000,5), 'DomeOta2Train':(100,2000,5),
         'DomeRoofLength':(1000,20000,10),
         'DomeRoofWidth':(1000,20000,10),
@@ -174,6 +195,18 @@ def main():
         assert (lower+zero*step,upper,step)==expected.pop(key)
         assert (upper-lower)%step==0 and float(slider.get('SmallChange'))==step
     assert not fields and not expected
+    # The three camera angles only appear for the corresponding reflector.
+    angle_rows={}
+    for grid in template.findall('.//{*}Grid'):
+        trigger=grid.find('./{*}Grid.Style/{*}Style/{*}Style.Triggers/{*}DataTrigger')
+        if trigger is None or trigger.get('Value')!='{x:Static helpers:Model3DType.Reflector}': continue
+        slider=grid.find('./{*}DomeSlider')
+        assert slider is not None
+        angle_rows[slider.get('Editor').split('=')[1].split('Field')[0]]=trigger.get('Binding')
+        assert grid.find('./{*}Grid.Style/{*}Style/{*}Setter').get('Value')=='Collapsed'
+        assert trigger.find('./{*}Setter').get('Value')=='Visible'
+    assert angle_rows=={'DomeTrainAngle':'{Binding OTAStyle}','DomeOta2TrainAngle':'{Binding DomeOta2Style}',
+                        'DomePiggyTrainAngle':'{Binding DomePiggyStyle}'}
     assert 'DomePierColor' in rig and 'NotifyPierColorChanged()' in options
     assert 'PierColour' in keys and 'PierColor_Click' in view and 'DomePierHex' in view
     assert all(v.split('", "')[-1].strip() for lang,v in rows)
@@ -190,11 +223,10 @@ def main():
     views=(root/'TelescopeModel/DomeModelVM.View.cs').read_text(encoding='utf-8-sig')
     for box in (e for e in template.iter() if e.tag.endswith('}TextBox')):
         prop=box.get('Text').split()[1].split(',')[0]
-        # Aperture and field only affect the telescope view in Imaging.
+        # Pending edits must affect the offline telescope view as well.
         assert 'RaisePropertyChanged(nameof('+prop+'))' in options or prop.endswith('Offset') or prop.endswith('Hex'),prop
         if re.fullmatch(r'Dome(Ota2|Piggy)?(Aperture|Field)',prop):
             assert 'DomePreviewOptions.'+prop in views,prop
-            continue
         assert 'nameof(p.'+prop+')' in preview,prop
     for key in ('DomeShowStatus','DomeShowCardinals','DomeShowAzimuthTicks',
                 'DomeShowGroundCompass','DomeWallFontFamily','OTAStyle','DomeBentPier','DomeRoundPier',
@@ -202,14 +234,56 @@ def main():
                 'DomePiggyback','DomePiggyOnSecond','DomePiggyStyle',
                 'DomeRollOffRoof','DomeRoofForm','DomeRoofTurned','DomeRoofReversed','DomeRoofTrack'):
         assert 'p.'+key in preview,key
+    assert 'DomePreviewOptions.DomeSlitBottom, 0, 0, 3000' in dome
+    assert 'DomePreviewOptions.DomeSlitBottom, 0)' in options
+    assert 'SlitBottom' in names and 'SlitBottomHint' in names
+    for s in (dome,preview):
+        assert 'DomeScene.MaxSlitBottom(' in s and 'InvalidField("SlitBottom")' in s
     # The panel around the viewport binds to the Imaging view model only.
     imaging=''.join(f.read_text(encoding='utf-8-sig') for f in sorted((root/'TelescopeModel').glob('*.cs')))
     panel=(root/'TelescopeModel/DataTemplate.xaml').read_text(encoding='utf-8-sig')
     for key in re.findall(r'[{]Binding (\w+)',panel):
         assert re.search(r'public [\w<>]+ '+key+r'\b',imaging) or re.search(r'record \w+\([^)]*\b'+key+r'\b',imaging),key
-    for key in re.findall(r'[{]Binding (\w+)',viewport):
+    assert 'x:Name="ViewCards"' in viewport and 'ElementName=ViewCards, Path=Visibility' in viewport
+    for key in re.findall(r'[{]Binding (\w+)(?=[.,}])',viewport):
         assert re.search(r'public [\w<>]+ '+key+r'\b',model),key
     for method in ('RegisterConsumer','SetValueString','SetValueDouble','SetValueBoolean','SetValueColor','GetInfo('):
         assert method not in preview+model
-    print('Passed dimensions, profiles, XML, 36 language rows, 53 slider pairs, compass and preview bindings.')
+    # Both surfaces share a click target, renderer and profile visibility
+    # option. Only the settings preview may contain the front slider.
+    overlay=(root/'Controls/TelescopeCards.xaml').read_text(encoding='utf-8-sig')
+    frame=(root/'Controls/HelixViewport3D.xaml.cs').read_text(encoding='utf-8-sig')
+    dock=(root/'TelescopeModel/DataTemplate.xaml.cs').read_text(encoding='utf-8-sig')
+    assert '<Slider' not in panel and 'FrontFade' not in panel
+    assert 'Binding DomeFrontFade, Mode=TwoWay' in page and 'p.DomeFrontFade' in preview
+    assert 'dome.Fade=fade' in model and '_domeScene.Fade = DomeFrontFade' in dome
+    assert 'DomeShowTelescopeSwitch' in view and 'DomeShowTelescopeSwitch' in page
+    assert 'Binding ShowTelescopeSwitch' in panel and 'ShowTelescopeSwitch' in views
+    assert 'DomeText[ViewSwitchHint]' in view and 'DomeText[ShowViewSwitch]' in view
+    assert 'PreviewMouseLeftButtonDown="OnViewClick"' in viewport and 'ClickCount' in frame
+    assert 'ToggleTelescopeViewRequested="ToggleView"' in panel and 'ToggleTelescopeViewRequested="ToggleView"' in page
+    assert 'vm.ToggleTelescopeView()' in dock and 'PreviewTelescope.IsChecked' in preview
+    assert 'Binding TelescopeViews' in viewport and '<Viewbox Stretch="Uniform"' in overlay
+    assert 'TelescopeViewRenderer.Build(' in preview and 'TelescopeViewRenderer.Build(' in views
+    optics=(root/'TelescopeModel/TelescopeViewRenderer.cs').read_text(encoding='utf-8-sig')
+    for key in re.findall(r'[{]Binding (\w+)',overlay):
+        assert re.search(r'record \w+\([^)]*\b'+key+r'\b',optics),key
+    for key in ('ViewSwitchHint','ShowViewSwitch','ViewHint','PreviewOffline','SlitBottom','SlitBottomHint'):
+        pos=names.index(key)
+        english=dict(more)['en'].split('", "')[pos]
+        for lang,v in more:
+            value=v.split('", "')[pos]
+            assert value.strip() and (lang=='en' or key=='PreviewOffline' or value!=english),(key,lang)
+    vm=(root/'TelescopeModel/DomeModelVM.cs').read_text(encoding='utf-8-sig')
+    assert vm.count('MaterialHelper.CreateImageMaterial(')==1
+    assert vm.index('private void LoadModel(')<vm.index('dispatcher.BeginInvoke(')<vm.index('MaterialHelper.CreateImageMaterial(')
+    handlers=(root/'Options.xaml.cs').read_text(encoding='utf-8-sig')
+    assert 'Hyperlink_RequestNavigate' not in view+handlers and 'Process.Start' not in handlers
+    installer=(root.parent/'Install-Dome3D.ps1').read_text(encoding='utf-8-sig')
+    assert 'CloseMainWindow()' in installer and 'WaitForExit(' in installer and 'Stop-Process' not in installer
+    steps=['& dotnet build','& dotnet run','Test-DomePackage $stage','$restart = Close-NinaForInstall',
+           'Move($target, $backup)','Move($stage, $target)','Test-DomePackage $target','Start-Process -FilePath $restart']
+    assert [installer.index(step) for step in steps]==sorted(installer.index(step) for step in steps)
+    print('Passed dimensions, profiles, XML, 36 languages, 58 slider pairs, compass and preview bindings.')
+    print('Verified both view bindings, translations, dispatcher and installer ordering.')
 if __name__=='__main__': main()

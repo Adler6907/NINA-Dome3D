@@ -19,6 +19,7 @@ namespace NINA.Dome3D {
         internal const string DomeCameraDiameter = "DomeCameraDiameter";
         internal const string DomeWallHeight = "DomeWallHeight";
         internal const string DomeSlitWidth = "DomeSlitWidth";
+        internal const string DomeSlitBottom = "DomeSlitBottom";
         internal const string DomeSlitEnd = "DomeSlitEnd";
         internal const string DomeWallOpacity = "DomeWallOpacity";
         internal const string DomeOpacity = "DomeOpacity";
@@ -36,10 +37,13 @@ namespace NINA.Dome3D {
         internal const string DomeOta2Camera = "DomeOta2Camera";
         internal const string DomeOtaShift = "DomeOtaShift";
         internal const string DomeTrainLength = "DomeTrainLength";
+        internal const string DomeTrainAngle = "DomeTrainAngle";
         internal const string DomeOta2Shift = "DomeOta2Shift";
         internal const string DomeOta2Train = "DomeOta2Train";
+        internal const string DomeOta2TrainAngle = "DomeOta2TrainAngle";
         internal const string DomePiggyback = "DomePiggyback";
         internal const string DomePiggyOnSecond = "DomePiggyOnSecond";
+        internal const string DomePiggyAngle = "DomePiggyAngle";
         internal const string DomePiggyStyle = "DomePiggyStyle";
         internal const string DomePiggyColor = "DomePiggyColor";
         internal const string DomePiggyLength = "DomePiggyLength";
@@ -47,6 +51,7 @@ namespace NINA.Dome3D {
         internal const string DomePiggyCamera = "DomePiggyCamera";
         internal const string DomePiggyShift = "DomePiggyShift";
         internal const string DomePiggyTrain = "DomePiggyTrain";
+        internal const string DomePiggyTrainAngle = "DomePiggyTrainAngle";
         internal const string DomeRollOffRoof = "DomeRollOffRoof";
         internal const string DomeRoofTurned = "DomeRoofTurned";
         internal const string DomeRoofReversed = "DomeRoofReversed";
@@ -70,6 +75,7 @@ namespace NINA.Dome3D {
         internal static readonly Color DefaultRoofColor = Color.FromRgb(128,134,140);
         internal static readonly Color DefaultSecondColor = Colors.White;
         internal const string DomeFrontFade = "DomeFrontFade";
+        internal const string DomeShowTelescopeSwitch = "DomeShowTelescopeSwitch";
         internal const string DomeTelescopeView = "DomeTelescopeView";
         internal const string DomeAperture = "DomeAperture";
         internal const string DomeField = "DomeField";
@@ -94,6 +100,7 @@ namespace NINA.Dome3D {
     public partial class Dome3DPlugin {
         // A simulation reads site and dome calibration only. No device mediator is needed.
         internal IProfile PreviewProfile => _profileService.ActiveProfile;
+        public object OptionsProfileKey => PreviewProfile;
 
         public bool DomePolarAuto {
             get => _pluginOptions.GetValueBoolean("DomePolarAuto", true);
@@ -171,6 +178,12 @@ namespace NINA.Dome3D {
         public double DomeSlitWidth {
             get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeSlitWidth, 700);
             set => SetDomeOption(DomePreviewOptions.DomeSlitWidth, value, 50, 10000);
+        }
+
+        // Vertical distance above the rotation ring, in mm. Existing profiles start at the ring.
+        public double DomeSlitBottom {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeSlitBottom, 0);
+            set => SetDomeOption(DomePreviewOptions.DomeSlitBottom, value, 0, 3000);
         }
 
         // Negative if the shutter stops before the zenith.
@@ -293,6 +306,11 @@ namespace NINA.Dome3D {
             set => SetDomeOption(DomePreviewOptions.DomeTrainLength, value, 100, 2000);
         }
 
+        public double DomeTrainAngle {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeTrainAngle, 0);
+            set => SetDomeOption(DomePreviewOptions.DomeTrainAngle, value, 0, 360);
+        }
+
         public double DomeOta2Shift {
             get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOta2Shift, 0);
             set => SetDomeOption(DomePreviewOptions.DomeOta2Shift, value, -1000, 1000);
@@ -301,6 +319,11 @@ namespace NINA.Dome3D {
         public double DomeOta2Train {
             get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOta2Train, 245);
             set => SetDomeOption(DomePreviewOptions.DomeOta2Train, value, 100, 2000);
+        }
+
+        public double DomeOta2TrainAngle {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomeOta2TrainAngle, 0);
+            set => SetDomeOption(DomePreviewOptions.DomeOta2TrainAngle, value, 0, 360);
         }
 
         public bool DomePiggyback {
@@ -317,6 +340,11 @@ namespace NINA.Dome3D {
                 _pluginOptions.SetValueBoolean(DomePreviewOptions.DomePiggyOnSecond, value);
                 RaisePropertyChanged();
             }
+        }
+
+        public double DomePiggyAngle {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePiggyAngle, 0);
+            set => SetDomeOption(DomePreviewOptions.DomePiggyAngle, value, 0, 360);
         }
 
         public Model3DType DomePiggyStyle {
@@ -350,6 +378,11 @@ namespace NINA.Dome3D {
         public double DomePiggyTrain {
             get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePiggyTrain, 245);
             set => SetDomeOption(DomePreviewOptions.DomePiggyTrain, value, 100, 2000);
+        }
+
+        public double DomePiggyTrainAngle {
+            get => _pluginOptions.GetValueDouble(DomePreviewOptions.DomePiggyTrainAngle, 0);
+            set => SetDomeOption(DomePreviewOptions.DomePiggyTrainAngle, value, 0, 360);
         }
 
         public bool DomeRollOffRoof {
@@ -466,6 +499,27 @@ namespace NINA.Dome3D {
             set => SetDomeOption(DomePreviewOptions.DomeRoofBeam, value, 40, 400);
         }
 
+        public double DomeFrontFade {
+            get {
+                double value = _pluginOptions.GetValueDouble(DomePreviewOptions.DomeFrontFade, 0);
+                return double.IsFinite(value) ? Math.Clamp(Math.Round(value), 0, 100) : 0;
+            }
+            set {
+                if (!double.IsFinite(value)) return;
+                value = Math.Clamp(Math.Round(value), 0, 100);
+                if (value != DomeFrontFade) SetDomeOption(DomePreviewOptions.DomeFrontFade, value, 0, 100);
+            }
+        }
+
+        public bool DomeShowTelescopeSwitch {
+            get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeShowTelescopeSwitch, true);
+            set {
+                if (value == DomeShowTelescopeSwitch) return;
+                _pluginOptions.SetValueBoolean(DomePreviewOptions.DomeShowTelescopeSwitch, value);
+                RaisePropertyChanged();
+            }
+        }
+
         public bool DomeShowStatus {
             get => _pluginOptions.GetValueBoolean(DomePreviewOptions.DomeShowStatus, true);
             set {
@@ -534,11 +588,14 @@ namespace NINA.Dome3D {
             RaisePropertyChanged(nameof(DomeShowGroundCompass));
             NotifyObservatoryColorChanged();
             NotifyPierColorChanged();
+            RaisePropertyChanged(nameof(DomeFrontFade));
+            RaisePropertyChanged(nameof(DomeShowTelescopeSwitch));
             RaisePropertyChanged(nameof(DomeShowStatus));
             RaisePropertyChanged(nameof(DomeShowCardinals));
             RaisePropertyChanged(nameof(DomeShowAzimuthTicks));
             RaisePropertyChanged(nameof(DomeWallHeight));
             RaisePropertyChanged(nameof(DomeSlitWidth));
+            RaisePropertyChanged(nameof(DomeSlitBottom));
             RaisePropertyChanged(nameof(DomeSlitEnd));
             RaisePropertyChanged(nameof(DomeWallOpacity));
             RaisePropertyChanged(nameof(DomeOpacity));
@@ -555,17 +612,21 @@ namespace NINA.Dome3D {
             RaisePropertyChanged(nameof(DomeOta2Camera));
             RaisePropertyChanged(nameof(DomeOtaShift));
             RaisePropertyChanged(nameof(DomeTrainLength));
+            RaisePropertyChanged(nameof(DomeTrainAngle));
             RaisePropertyChanged(nameof(DomeOta2Shift));
             RaisePropertyChanged(nameof(DomeOta2Train));
+            RaisePropertyChanged(nameof(DomeOta2TrainAngle));
             NotifySecondColorChanged();
             RaisePropertyChanged(nameof(DomePiggyback));
             RaisePropertyChanged(nameof(DomePiggyOnSecond));
+            RaisePropertyChanged(nameof(DomePiggyAngle));
             RaisePropertyChanged(nameof(DomePiggyStyle));
             RaisePropertyChanged(nameof(DomePiggyLength));
             RaisePropertyChanged(nameof(DomePiggyDiameter));
             RaisePropertyChanged(nameof(DomePiggyCamera));
             RaisePropertyChanged(nameof(DomePiggyShift));
             RaisePropertyChanged(nameof(DomePiggyTrain));
+            RaisePropertyChanged(nameof(DomePiggyTrainAngle));
             NotifyPiggyColorChanged();
             RaisePropertyChanged(nameof(DomeAperture));
             RaisePropertyChanged(nameof(DomeField));

@@ -10,33 +10,34 @@
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <DockPanel Margin="9,6">
-                <Button DockPanel.Dock="Right" Content="{Binding DomeText[ResetView]}" Padding="9,3" Click="FitView"/>
+                <Button local:SettingHelp.Topic="ResetView" DockPanel.Dock="Right" Content="{Binding DomeText[ResetView]}" Padding="9,3" Click="FitView"/>
                 <Image Width="24" Height="24" Margin="0,0,8,0" Source="/Dome3D;component/Resources/Dome3D_Logo.png"/>
-                <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                    <Run Text="{Binding DomeText[Preview], Mode=OneWay}"/><Run Text="  ·  Offline"/>
+                <TextBlock local:SettingHelp.Topic="PreviewEnclosure" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding DomeText[Preview], Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding DomeText[PreviewOffline], Mode=OneWay}"/>
                 </TextBlock>
             </DockPanel>
             <Border Grid.Row="1" ClipToBounds="True" Background="#20252B">
-                <local:HelixViewport3D x:Name="SceneView"/>
+                <local:HelixViewport3D x:Name="SceneView" ToggleTelescopeViewRequested="ToggleView"/>
             </Border>
             <WrapPanel Grid.Row="2" Margin="8,4,8,0" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Margin="0,3,14,3">
-                    <TextBlock x:Name="EnclosureLabel" Text="{Binding DomeText[Dome]}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <CheckBox x:Name="ShowDome" IsChecked="True" VerticalAlignment="Center"
+                    <TextBlock local:SettingHelp.Topic="PreviewEnclosure" x:Name="EnclosureLabel" Text="{Binding DomeText[Dome]}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <CheckBox local:SettingHelp.Topic="PreviewEnclosure" x:Name="ShowDome" IsChecked="True" VerticalAlignment="Center"
                               AutomationProperties.Name="{Binding DomeText[Dome]}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,3,14,3" IsEnabled="{Binding IsChecked,ElementName=ShowDome}">
-                    <TextBlock Text="{Binding DomeText[Azimuth]}" VerticalAlignment="Center"/>
-                    <Slider x:Name="Azimuth" Minimum="0" Maximum="360" TickFrequency="1" IsSnapToTickEnabled="True"
+                    <TextBlock local:SettingHelp.Topic="PreviewAzimuth" Text="{Binding DomeText[Azimuth]}" VerticalAlignment="Center"/>
+                    <Slider local:SettingHelp.Topic="PreviewAzimuth" x:Name="Azimuth" Minimum="0" Maximum="360" TickFrequency="1" IsSnapToTickEnabled="True"
                             IsMoveToPointEnabled="True" Value="48" SmallChange="1" LargeChange="15"
                             VerticalAlignment="Center" Width="115" Margin="8,0,5,0" AutomationProperties.Name="{Binding DomeText[Azimuth]}"/>
-                    <TextBlock Width="38" VerticalAlignment="Center"><Run Text="{Binding Value, ElementName=Azimuth, Mode=OneWay}"/><Run Text="°"/></TextBlock>
+                    <TextBlock local:SettingHelp.Topic="PreviewAzimuth" Width="38" VerticalAlignment="Center"><Run Text="{Binding Value, ElementName=Azimuth, Mode=OneWay}"/><Run Text="°"/></TextBlock>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,3,0,3" IsEnabled="{Binding IsChecked,ElementName=ShowDome}">
-                    <TextBlock Text="{Binding DomeText[Shutter]}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ComboBox x:Name="Shutter" MinWidth="94" SelectedIndex="1" AutomationProperties.Name="{Binding DomeText[Shutter]}">
+                <StackPanel Orientation="Horizontal" Margin="0,3,14,3" IsEnabled="{Binding IsChecked,ElementName=ShowDome}">
+                    <TextBlock local:SettingHelp.Topic="PreviewShutter" Text="{Binding DomeText[Shutter]}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox local:SettingHelp.Topic="PreviewShutter" x:Name="Shutter" MinWidth="94" SelectedIndex="1" AutomationProperties.Name="{Binding DomeText[Shutter]}">
                         <ComboBoxItem Content="{Binding DomeText[Closed]}"/>
                         <ComboBoxItem Content="{Binding DomeText[Open]}"/>
                         <ComboBoxItem Content="{Binding DomeText[Opening]}"/>
@@ -45,7 +46,36 @@
                     </ComboBox>
                 </StackPanel>
             </WrapPanel>
-            <TextBlock x:Name="Note" Grid.Row="3" Margin="9,1,9,7" Opacity="0.82" FontSize="12" TextWrapping="Wrap"/>
+            <Grid Grid.Row="3" Margin="8,3,8,3" IsEnabled="{Binding IsChecked, ElementName=ShowDome}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" MaxWidth="145"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="44"/>
+                    <ColumnDefinition Width="Auto" MaxWidth="170"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock local:SettingHelp.Topic="DomeFrontFade" Text="{Binding DomeText[FrontFade]}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <Slider local:SettingHelp.Topic="DomeFrontFade" Grid.Column="1" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="10"
+                        IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" VerticalAlignment="Center"
+                        Value="{Binding DomeFrontFade, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        AutomationProperties.Name="{Binding DomeText[FrontFade]}"/>
+                <TextBlock local:SettingHelp.Topic="DomeFrontFade" Grid.Column="2" Text="{Binding DomeFrontFade, Mode=OneWay, StringFormat={}{0:0} %}"
+                           TextAlignment="Right" VerticalAlignment="Center"/>
+                <DockPanel Grid.Column="3" Margin="12,0,0,0">
+                    <DockPanel.Style>
+                        <Style TargetType="DockPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding DomeShowTelescopeSwitch}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DockPanel.Style>
+                    <CheckBox local:SettingHelp.Topic="PreviewTelescope" DockPanel.Dock="Right" x:Name="PreviewTelescope" IsChecked="False" VerticalAlignment="Center"
+                              AutomationProperties.Name="{Binding DomeText[TelescopeView]}"/>
+                    <TextBlock local:SettingHelp.Topic="PreviewTelescope" Text="{Binding DomeText[TelescopeView]}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                </DockPanel>
+            </Grid>
+            <TextBlock x:Name="Note" Grid.Row="4" Margin="9,1,9,7" Opacity="0.82" FontSize="12" TextWrapping="Wrap"/>
         </Grid>
     </Border>
 </UserControl>
