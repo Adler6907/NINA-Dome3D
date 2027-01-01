@@ -4,8 +4,8 @@ using System.Runtime.InteropServices;
 // Original: Point3D by Drew McDermott (GPL-3.0), based on Green Swamp Server.
 // See LICENSE and UPSTREAM-README.md in the repository root.
 [assembly: Guid("dce7efdb-0ece-4abf-8021-975a3c14a36c")]
-[assembly: AssemblyVersion("1.2.0.1")]
-[assembly: AssemblyFileVersion("1.2.0.1")]
+[assembly: AssemblyVersion("1.2.0.2")]
+[assembly: AssemblyFileVersion("1.2.0.2")]
 [assembly: AssemblyTitle("Dome3D")]
 [assembly: AssemblyDescription("Live 3D view of up to three telescopes, your mount and an optional dome or roll-off roof.")]
 [assembly: AssemblyCompany("Andreas Schminder @adler_69")]
