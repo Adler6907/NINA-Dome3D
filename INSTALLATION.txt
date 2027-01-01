@@ -1,10 +1,10 @@
-﻿Dome3D 1.2.0.0 für N.I.N.A. unter Windows
+﻿Dome3D 1.2.0.1 für N.I.N.A. unter Windows
 =========================================
 
 A. Auswahl des Pakets
 
 Im Quellpaket verwendest du Abschnitt B. Das fertige Plugin-Paket
-Dome3D-1.2.0.0.zip enthält direkt die DLLs und den Ordner Resources.
+Dome3D-1.2.0.1.zip enthält direkt die DLLs und den Ordner Resources.
 Veröffentlichte Versionen stehen unter
 https://github.com/Adler6907/NINA-Dome3D/releases
 Die Plugin-ID bleibt gleich. Bestehende Dome3D-Profile behalten ihre Werte.
@@ -14,7 +14,7 @@ B. Lokaler Test aus dem Quellcode mit Installer 4
 1. Wähle einen Zeitpunkt ohne laufende Aufnahme oder Sequenz. Speichere
    offene Arbeiten. Eine einzelne N.I.N.A.-Instanz kann geöffnet bleiben.
 2. Entpacke die ganze ZIP-Datei in einen neuen Ordner. Öffne darin den
-   Unterordner Dome3D-1.2.0.0 mit der Datei Dome3D.sln.
+   Unterordner Dome3D-1.2.0.1 mit der Datei Dome3D.sln.
 3. Doppelklicke auf Install-Dome3D.cmd oder starte in PowerShell
    .\Install-Dome3D.cmd
    Der Installer baut das Plugin und startet die Windows-Prüfungen.
@@ -23,11 +23,11 @@ B. Lokaler Test aus dem Quellcode mit Installer 4
    Beenden auf. Beantworte eventuelle Rückfragen innerhalb von zwei Minuten.
    Bei mehreren Instanzen oder wenn N.I.N.A. weiterläuft, bricht das Skript
    ohne Austausch des Plugins ab. Es erzwingt kein Prozessende.
-5. Nach „Installed Dome3D 1.2.0.0“ startet das Skript die zuvor laufende
+5. Nach „Installed Dome3D 1.2.0.1“ startet das Skript die zuvor laufende
    NINA.exe ohne zusätzliche Startargumente. War N.I.N.A. geschlossen,
    verwendet es eine eindeutig erkannte Standardinstallation. Findet es
    keine eindeutige Programmdatei, starte N.I.N.A. selbst.
-6. Kontrolliere unter Plugins → Dome3D die Version 1.2.0.0.
+6. Kontrolliere unter Plugins → Dome3D die Version 1.2.0.1.
 
 Optionale Parameter
 
@@ -100,7 +100,7 @@ D. Schnelltest der neuen Bedienung
    Schalter-Sichtbarkeit sollen erhalten bleiben. Der Ansichtswechsel
    in der Vorschau wirkt sich nicht auf das Aufnahmepanel aus.
 
-Offline-Vorschau in 1.2.0.0
+Offline-Vorschau in 1.2.0.1
 
 Öffne Plugins → Dome3D → Einstellungen. Teleskop und Kuppel können
 getrennt bleiben. Die Vorschau verwendet eine simulierte Teleskopstellung.
@@ -237,7 +237,7 @@ Säule und Montierung
 
 Schnelltest in einem Simulatorprofil
 
-1. Unter Plugins → Dome3D die Version 1.2.0.0 und „RC – Gitterrohr“ wählen.
+1. Unter Plugins → Dome3D die Version 1.2.0.1 und „RC – Gitterrohr“ wählen.
 2. Zunächst eine gerade, achteckige Säule und ein Teleskop wählen.
    Ein Klick außerhalb eines Feldes übernimmt den Wert beim Fokuswechsel.
    Standard in mm
