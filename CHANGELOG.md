@@ -1,3 +1,7 @@
+## 1.2.0.1
+
+- Fix #6: load compass PNGs into memory and release file handles for in-place plugin updates.
+
 # Dome3D 1.2.0.0
 
 Changes since 1.1.0.0, including the two local builds 1.1.0.1 and 1.1.0.2.
